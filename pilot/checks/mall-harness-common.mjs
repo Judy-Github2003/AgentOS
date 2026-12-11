@@ -18,7 +18,7 @@ export const DEFAULT_CONTRACT = {
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{3,111}$/;
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const ORDER = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
-const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract"]);
+const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract", "setup-only"]);
 const SAFE_FIELDS = new Set([
   "ok", "code", "state", "status", "actor", "result", "operation",
   "run_id", "runId", "idempotency_key", "idempotencyKey", "operation_id", "operationId",
@@ -60,6 +60,7 @@ export async function options(argv, hostFlags) {
     ensure(Object.hasOwn(args, name), "MISSING_" + name.toUpperCase().replaceAll("-", "_"));
   }
   ensure(ID.test(args["run-id"]) && ID.test(args["idempotency-key"]), "INVALID_RUN_OR_OPERATION_ID");
+  ensure(args["setup-only"] === undefined || args["setup-only"] === "true", "INVALID_SETUP_ONLY_FLAG");
   const contract = { ...DEFAULT_CONTRACT };
   if (args.contract) {
     const supplied = JSON.parse((await readFile(args.contract, "utf8")).replace(/^\uFEFF/, ""));
@@ -79,7 +80,16 @@ export async function options(argv, hostFlags) {
   for (const key of ["workflowOrderPath", "operationOrderPath"]) {
     ensure(contract[key] === null || typeof contract[key] === "string" && contract[key].split(".").every((field) => FIELD.test(field)), "INVALID_ORDER_PATH");
   }
-  return { ...args, out: resolve(args.out), contract };
+  return { ...args, out: resolve(args.out), contract, setupOnly: args["setup-only"] === "true" };
+}
+
+export function requiredTools(contract, setupOnly) {
+  const names = ["runtime.health", "acp.list"];
+  if (!setupOnly) {
+    names.push(contract.workflowTool, contract.operationTool);
+    if (contract.verifyTool) names.push(contract.verifyTool);
+  }
+  return names;
 }
 
 function canonical(value) {
@@ -181,7 +191,7 @@ export async function runTrial({ actor, harness, config, connect, mode = "live" 
   const filename = join(config.out, actor + "-" + runId.replace(/:/g, "-") + ".json");
   const started = performance.now();
   const receipt = {
-    mode,
+    mode: config.setupOnly ? "setup-only" : mode,
     actor, harness, runId, idempotencyKey: key,
     startedAt: new Date().toISOString(), state: "STARTED",
     calls: [],
@@ -199,8 +209,7 @@ export async function runTrial({ actor, harness, config, connect, mode = "live" 
     receipt.harnessVersion = session.version;
     receipt.tools = session.tools;
     const lookup = new Map(session.tools.map((tool) => [tool.name, tool]));
-    const required = ["runtime.health", "acp.list", contract.workflowTool, contract.operationTool];
-    if (contract.verifyTool) required.push(contract.verifyTool);
+    const required = requiredTools(contract, config.setupOnly);
     ensure(required.every((name) => lookup.get(name)?.inputSchema), "REQUIRED_TOOL_OR_SCHEMA_MISSING");
 
     async function call(label, tool, args) {
@@ -221,40 +230,48 @@ export async function runTrial({ actor, harness, config, connect, mode = "live" 
 
     const health = await call("HEALTH", "runtime.health", {});
     const acps = await call("ACP", "acp.list", {});
-    Object.assign(receipt, contractEvidence(health, acps));
-    const workflowArgs = { [contract.runIdArgument]: runId, [contract.workflowKeyArgument]: key };
-    const lookupArgs = { [contract.operationKeyArgument]: key };
-    stage = "WORKFLOW";
-    receipt.workflowStarted = true;
-    await save();
-    let first;
-    try {
-      first = await call("WORKFLOW", contract.workflowTool, workflowArgs);
-      receipt.workflow = filtered(first);
-    } catch {
-      receipt.workflow = { ok: false, code: "NATIVE_WORKFLOW_RESPONSE_MISSING" };
-    }
-    const order = first ? orderReference(first, contract.workflowOrderPath) : null;
+    if (config.setupOnly) {
+      ensure(health.ok && health.result?.version === "0.2.3" && health.result?.profile === "mall-lab", "MALL_GATEWAY_NOT_READY");
+      ensure(acps.ok && Array.isArray(acps.result), "MALL_ACP_LIST_FAILED");
+      receipt.gateway = { profile: health.result.profile, version: health.result.version, url: SOCKET };
+      receipt.acpCount = acps.result.length;
+      receipt.acpRegistered = health.result.acpRegistered === true;
+    } else {
+      Object.assign(receipt, contractEvidence(health, acps));
+      const workflowArgs = { [contract.runIdArgument]: runId, [contract.workflowKeyArgument]: key };
+      const lookupArgs = { [contract.operationKeyArgument]: key };
+      stage = "WORKFLOW";
+      receipt.workflowStarted = true;
+      await save();
+      let first;
+      try {
+        first = await call("WORKFLOW", contract.workflowTool, workflowArgs);
+        receipt.workflow = filtered(first);
+      } catch {
+        receipt.workflow = { ok: false, code: "NATIVE_WORKFLOW_RESPONSE_MISSING" };
+      }
+      const order = first ? orderReference(first, contract.workflowOrderPath) : null;
 
-    const operation = await call("OPERATION_READBACK", contract.operationTool, lookupArgs);
-    receipt.operation = filtered(operation);
-    ensure(first?.ok && order, "WORKFLOW_RESULT_UNCONFIRMED");
-    const reportedActor = first.result?.actor ?? first.actor;
-    ensure(reportedActor == null || reportedActor === actor, "WORKFLOW_ACTOR_MISMATCH");
-    ensure(operation.ok, "OPERATION_READBACK_FAILED");
-    const state = operation.result?.state ?? operation.result?.status ?? operation.result?.operation?.state;
-    if (typeof state === "string") ensure(SUCCESS.has(state.toUpperCase()), "OPERATION_IS_NOT_COMPLETED");
-    ensure(orderReference(operation, contract.operationOrderPath) === order, "READBACK_ORDER_MISMATCH");
-    receipt.orderReference = order;
-    await save();
+      const operation = await call("OPERATION_READBACK", contract.operationTool, lookupArgs);
+      receipt.operation = filtered(operation);
+      ensure(first?.ok && order, "WORKFLOW_RESULT_UNCONFIRMED");
+      const reportedActor = first.result?.actor ?? first.actor;
+      ensure(reportedActor == null || reportedActor === actor, "WORKFLOW_ACTOR_MISMATCH");
+      ensure(operation.ok, "OPERATION_READBACK_FAILED");
+      const state = operation.result?.state ?? operation.result?.status ?? operation.result?.operation?.state;
+      if (typeof state === "string") ensure(SUCCESS.has(state.toUpperCase()), "OPERATION_IS_NOT_COMPLETED");
+      ensure(orderReference(operation, contract.operationOrderPath) === order, "READBACK_ORDER_MISMATCH");
+      receipt.orderReference = order;
+      await save();
 
-    const replay = await call("REPLAY", contract.workflowTool, workflowArgs);
-    ensure(replay.ok && orderReference(replay, contract.workflowOrderPath) === order, "REPLAY_ORDER_MISMATCH");
-    receipt.replay = { sameOrder: true };
-    if (contract.verifyTool) {
-      const verify = await call("VERIFIER", contract.verifyTool, { [contract.verifyOrderArgument]: order });
-      receipt.verify = filtered(verify);
-      ensure(verify.ok, "ADAPTER_VERIFIER_FAILED");
+      const replay = await call("REPLAY", contract.workflowTool, workflowArgs);
+      ensure(replay.ok && orderReference(replay, contract.workflowOrderPath) === order, "REPLAY_ORDER_MISMATCH");
+      receipt.replay = { sameOrder: true };
+      if (contract.verifyTool) {
+        const verify = await call("VERIFIER", contract.verifyTool, { [contract.verifyOrderArgument]: order });
+        receipt.verify = filtered(verify);
+        ensure(verify.ok, "ADAPTER_VERIFIER_FAILED");
+      }
     }
     receipt.state = "SUCCEEDED";
   } catch (error) {

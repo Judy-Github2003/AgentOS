@@ -1,0 +1,176 @@
+name: agentos-mall-lab
+
+x-backend: &backend
+  image: docker.io/library/eclipse-temurin:17.0.19_10-jre-jammy@sha256:1e38389ecd9e5c444e40d4385be4a4a5f56a836a38a6e41c099810c32ec1c595
+  platform: linux/amd64
+  init: true
+  restart: "no"
+  networks: [business]
+  mem_limit: 720m
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  entrypoint: ["java", "-jar", "/app/mall.jar"]
+
+x-backend-env: &backend-env
+  JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m -XX:ActiveProcessorCount=2"
+  SPRING_PROFILES_ACTIVE: dev
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/mall?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false"
+  SPRING_DATASOURCE_USERNAME: mall_app
+  SPRING_DATASOURCE_PASSWORD: ${MALL_APP_DB_PASSWORD:?private environment required}
+  SPRING_DATASOURCE_DRUID_INITIALSIZE: "1"
+  SPRING_DATASOURCE_DRUID_MINIDLE: "1"
+  SPRING_DATASOURCE_DRUID_MAXACTIVE: "8"
+  SPRING_DATASOURCE_DRUID_STATVIEWSERVLET_ENABLED: "false"
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PASSWORD: ${MALL_REDIS_PASSWORD:?private environment required}
+  SPRING_DATA_REDIS_TIMEOUT: "3000ms"
+  SPRINGDOC_SWAGGERUI_ENABLED: "false"
+  SPRINGDOC_APIDOCS_ENABLED: "false"
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health
+  LOGGING_LEVEL_COM_MACRO_MALL: info
+  LOGSTASH_ENABLEINNERLOG: "false"
+
+services:
+  mysql:
+    image: docker.io/library/mysql:5.7.44@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
+    platform: linux/amd64
+    restart: "no"
+    command: ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-buffer-pool-size=64M"]
+    environment:
+      MYSQL_DATABASE: mall
+      MYSQL_USER: mall_app
+      MYSQL_PASSWORD: ${MALL_APP_DB_PASSWORD:?private environment required}
+      MYSQL_ROOT_PASSWORD: ${MALL_ROOT_DB_PASSWORD:?private environment required}
+    networks: [business]
+    mem_limit: 440m
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ${MALL_PRIVATE_RUN:?}/mysql-init:/docker-entrypoint-initdb.d:ro
+      - /opt/agentos-mall/credentials/mysql-audit.cnf:/run/mall-audit.cnf:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" --batch --skip-column-names -e "SELECT COUNT(*) FROM ums_admin" >/dev/null'
+      start_period: 35s
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  redis:
+    image: docker.io/library/redis:7.4.8-alpine@sha256:7aec734b2bb298a1d769fd8729f13b8514a41bf90fcdd1f38ec52267fbaa8ee6
+    platform: linux/amd64
+    restart: "no"
+    command: ["redis-server", "/opt/mall/redis.conf"]
+    environment:
+      REDISCLI_AUTH: ${MALL_REDIS_PASSWORD:?private environment required}
+    networks: [business]
+    mem_limit: 96m
+    volumes:
+      - redis-data:/data
+      - ${MALL_PRIVATE_RUN:?}/redis.conf:/opt/mall/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  mongo:
+    image: docker.io/library/mongo:4.4.29@sha256:52c42cbab240b3c5b1748582cc13ef46d521ddacae002bbbda645cebed270ec0
+    platform: linux/amd64
+    restart: "no"
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mall_mongo
+      MONGO_INITDB_ROOT_PASSWORD: ${MALL_MONGO_PASSWORD:?private environment required}
+    networks: [business]
+    mem_limit: 560m
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok===1?0:1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+
+  rabbitmq:
+    image: docker.io/library/rabbitmq:3.9.11-management@sha256:4c4b66ad5ec40b2c27943b9804d307bf31c17c8537cd0cd107236200a9cd2814
+    platform: linux/amd64
+    restart: "no"
+    environment:
+      RABBITMQ_DEFAULT_USER: mall_queue
+      RABBITMQ_DEFAULT_PASS: ${MALL_RABBIT_PASSWORD:?private environment required}
+      RABBITMQ_DEFAULT_VHOST: /mall
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    networks: [business]
+    mem_limit: 380m
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      start_period: 20s
+      interval: 10s
+      timeout: 8s
+      retries: 16
+
+  mall-admin:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      JWT_SECRET: ${MALL_ADMIN_JWT_SECRET:?private environment required}
+    volumes:
+      - ${MALL_PRIVATE_RUN:?}/mall-admin.jar:/app/mall.jar:ro
+
+  mall-portal:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      JWT_SECRET: ${MALL_PORTAL_JWT_SECRET:?private environment required}
+      SPRING_DATA_MONGODB_URI: "mongodb://mall_mongo:${MALL_MONGO_PASSWORD:?private environment required}@mongo:27017/mall-port?authSource=admin"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: mall_queue
+      SPRING_RABBITMQ_PASSWORD: ${MALL_RABBIT_PASSWORD:?private environment required}
+      ALIPAY_GATEWAYURL: "http://127.0.0.1:1/disabled"
+      ALIPAY_RETURNURL: "http://127.0.0.1:1/disabled"
+      ALIPAY_NOTIFYURL: "http://127.0.0.1:1/disabled"
+    volumes:
+      - ${MALL_PRIVATE_RUN:?}/mall-portal.jar:/app/mall.jar:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    image: docker.io/library/nginx:1.29.8-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    platform: linux/amd64
+    restart: "no"
+    mem_limit: 64m
+    depends_on:
+      - mall-admin
+      - mall-portal
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${MALL_PRIVATE_RUN:?}/admin-web:/srv/admin:ro
+      - ${MALL_PRIVATE_RUN:?}/portal-web:/srv/portal:ro
+    ports:
+      - "127.0.0.1:${MALL_ADMIN_PORT:?}:8080"
+      - "127.0.0.1:${MALL_PORTAL_PORT:?}:8085"
+    networks: [business, frontend]
+
+networks:
+  business:
+    internal: true
+  frontend: {}
+
+volumes:
+  mysql-data: {}
+  redis-data: {}
+  mongo-data: {}
+  rabbit-data: {}

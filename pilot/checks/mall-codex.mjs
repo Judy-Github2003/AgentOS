@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { SOCKET, descriptor, ensure, options, runTrial, unwrap } from "./mall-harness-common.mjs";
 
-const usage = "node mall-codex.mjs --codex <codex.exe> --profile <generated lab config.toml> --run-id <synthetic id> --idempotency-key <operation key> --out <directory> [--contract <JSON>]";
+const usage = "node mall-codex.mjs --codex <codex.exe> --profile <generated lab config.toml> --run-id <synthetic id> --idempotency-key <operation key> --out <directory> [--contract <JSON>] [--setup-only true]";
 if (process.argv.length === 3 && process.argv[2] === "--help") {
   console.log(usage);
 } else {

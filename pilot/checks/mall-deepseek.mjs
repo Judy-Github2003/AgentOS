@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { descriptor, ensure, options, runTrial, unwrap } from "./mall-harness-common.mjs";
+import { descriptor, ensure, options, requiredTools, runTrial, unwrap } from "./mall-harness-common.mjs";
 
-const usage = "node mall-deepseek.mjs --modules <installed Cordis dependency directory> --profile <generated lab cordis.patch.yml> --run-id <synthetic id> --idempotency-key <operation key> --out <directory> [--contract <JSON>]";
+const usage = "node mall-deepseek.mjs --modules <installed Cordis dependency directory> --profile <generated lab cordis.patch.yml> --run-id <synthetic id> --idempotency-key <operation key> --out <directory> [--contract <JSON>] [--setup-only true]";
 if (process.argv.length === 3 && process.argv[2] === "--help") {
   console.log(usage);
 } else {
@@ -35,7 +35,7 @@ async function start() {
       actor: "deepseek",
       harness: "DeepSeek Harness Cordis / official MCP plugin / native tool executor",
       config,
-      connect: () => connect(moduleRoot, { command: entry.command, args }, config.contract),
+      connect: () => connect(moduleRoot, { command: entry.command, args }, requiredTools(config.contract, config.setupOnly)),
     });
   } catch (error) {
     console.error(JSON.stringify({ actor: "deepseek", outcome: "FAILED", code: typeof error.code === "string" ? error.code : "RUNNER_SETUP_FAILED" }));
@@ -48,7 +48,7 @@ function boundName(raw) {
   return "mcp__agentos__" + raw.replaceAll(".", "_") + "_" + hash;
 }
 
-async function connect(moduleRoot, relay, contract) {
+async function connect(moduleRoot, relay, expected) {
   const require = createRequire(join(moduleRoot, "package.json"));
   const modules = [
     "cordis", "dsh-tools", "dsh-system-prompt", "dsh-tool-executor-native", "dsh-mcp-client",
@@ -90,8 +90,6 @@ async function connect(moduleRoot, relay, contract) {
       fibers.push(fiber);
       await fiber.await();
     }
-    const expected = ["runtime.health", "acp.list", contract.workflowTool, contract.operationTool];
-    if (contract.verifyTool) expected.push(contract.verifyTool);
     let defs = new Map();
     for (let attempt = 0; attempt < 80; attempt++) {
       defs = new Map((ctx.tools?.definitions() ?? []).map((definition) => [definition.name, definition]));
