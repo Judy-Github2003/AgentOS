@@ -1,0 +1,151 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #e4e9ef;
+  background: #10161d;
+  font:
+    15px "Inter",
+    "Segoe UI",
+    sans-serif;
+}
+main {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  min-height: 100vh;
+}
+aside {
+  background: #172029;
+  border-right: 1px solid #36424b;
+  padding: 33px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand i {
+  width: 14px;
+  height: 18px;
+  display: inline-block;
+  background: #70d8b4;
+  border-radius: 3px;
+  transform: skew(-12deg);
+}
+nav {
+  margin-top: 45px;
+  display: grid;
+  gap: 6px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 5px;
+}
+nav button {
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: #aebbc8;
+  padding: 12px;
+}
+.selected {
+  background: #263c3e;
+  color: #9be1c9;
+}
+footer {
+  margin-top: auto;
+  color: #94a4b2;
+  font-size: 13px;
+}
+article {
+  padding: 38px clamp(24px, 4vw, 64px);
+}
+header {
+  margin-bottom: 29px;
+}
+.eyebrow {
+  font:
+    12px "Consolas",
+    monospace;
+  letter-spacing: 1.5px;
+  color: #82cbb1;
+}
+h1 {
+  font-size: 33px;
+  margin: 8px 0;
+}
+h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+section {
+  border: 1px solid #33434d;
+  border-radius: 9px;
+  padding: 22px;
+  background: #18222a;
+  margin-bottom: 18px;
+}
+p,
+dt,
+label {
+  color: #acbac6;
+}
+dl {
+  display: flex;
+  gap: 36px;
+  margin: 24px 0;
+}
+dd {
+  margin: 5px 0;
+  font-family: Consolas, "Segoe UI", sans-serif;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.action,
+.primary {
+  border: 1px solid #4a5b68;
+  background: #202e38;
+  color: #dce4ea;
+  padding: 8px 13px;
+}
+.primary {
+  background: #9ae4ca;
+  border-color: #9ae4ca;
+  color: #12342c;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input {
+  width: 100%;
+  margin: 8px 0 18px;
+  padding: 11px;
+  border: 1px solid #536777;
+  border-radius: 5px;
+  background: #101921;
+  color: white;
+  font: inherit;
+}
+pre {
+  font:
+    13px/1.58 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 38vh;
+  overflow: auto;
+  color: #bfd4d9;
+}
+.err {
+  color: #ffb8ae;
+}
