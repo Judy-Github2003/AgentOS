@@ -5,10 +5,11 @@ use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
     env,
+    fs::File,
     io::{Read, Write},
     net::{Ipv4Addr, SocketAddrV4, TcpStream},
     os::windows::process::CommandExt,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::mpsc,
     thread,
@@ -16,6 +17,7 @@ use std::{
 };
 
 const HIDDEN: u32 = 0x08000000;
+const MALL_DISTRO: &str = "AgentOS-Mall-Lab";
 const OUTPUT_CAP: usize = 64 * 1024;
 const CATALOG: &str = include_str!("../environment/catalog.json");
 const HOST_PROBE: &str = include_str!("../environment/host-probe.ps1");
@@ -395,7 +397,20 @@ fn inventory() -> (Vec<Distro>, Observation, bool) {
 
 fn inspect_guest(name: &str) -> Result<Observations, String> {
     let mut cmd = Command::new(system32().join("wsl.exe"));
-    cmd.args(["--distribution", name, "--exec", "/bin/sh", "-s"]);
+    let preset = if name == MALL_DISTRO {
+        "mall"
+    } else {
+        "general"
+    };
+    cmd.args([
+        "--distribution",
+        name,
+        "--exec",
+        "/bin/sh",
+        "-s",
+        "--",
+        preset,
+    ]);
     let input = GUEST_PROBE.trim_start_matches('\u{feff}').as_bytes();
     let output = bounded(cmd, Some(input), Duration::from_secs(50))?;
     if !output.success {
@@ -638,26 +653,26 @@ fn capacity(value: &Value, minimum_gib: u64, name: &str) -> Observation {
 
 // The gateway's loopback route replies with an authentication challenge without
 // requiring the scan to read private credentials or write an audit event.
-fn gateway() -> Observation {
-    let address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 8765);
+fn gateway(port: u16) -> Observation {
+    let address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, port);
     let deadline = Duration::from_millis(600);
     let Ok(mut socket) = TcpStream::connect_timeout(&address.into(), deadline) else {
         return Observation::problem(
             Status::ManualAction,
-            "本机 Gateway 未响应，可在 AgentOS MCP 页面手动启动。",
+            format!("127.0.0.1:{port} 上的 Gateway 未响应。"),
         );
     };
     let _ = socket.set_read_timeout(Some(deadline));
     let _ = socket.set_write_timeout(Some(deadline));
-    let request = b"GET /mcp HTTP/1.1\r\nHost: 127.0.0.1:8765\r\nConnection: close\r\n\r\n";
+    let request = format!("GET /mcp HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n");
     let mut buffer = [0_u8; 1024];
     let response = socket
-        .write_all(request)
+        .write_all(request.as_bytes())
         .and_then(|()| socket.read(&mut buffer));
     match response {
         Ok(len) if buffer[..len].starts_with(b"HTTP/1.1 401 ") => Observation::ready(
-            "127.0.0.1:8765/mcp",
-            "本机路由按预期要求认证。可在客户端配置页完成带身份的 MCP 测试。",
+            format!("{address}/mcp"),
+            "本机路由返回预期的 HTTP 401 认证质询。工具调用由对应客户端验证。",
         ),
         Ok(_) => Observation::problem(
             Status::CheckFailed,
@@ -710,6 +725,161 @@ fn authenticated_pilot_health() -> Result<(Observation, Observation), String> {
         ),
         Observation::ready(sqlite, "Runtime 已确认 SQLite 快速完整性检查通过。"),
     ))
+}
+
+fn mall_distro(distros: &[Distro]) -> Observation {
+    match distros.iter().find(|entry| entry.name == MALL_DISTRO) {
+        Some(entry) if entry.version != 2 => Observation::problem(
+            Status::Incompatible,
+            format!("{MALL_DISTRO} 必须使用 WSL 2。"),
+        ),
+        Some(_) => Observation::problem(
+            Status::ManualAction,
+            format!("{MALL_DISTRO} 已注册，请运行专用环境检查并确认标记。"),
+        ),
+        None => Observation::problem(Status::Missing, "未检测到注册的 Mall 专用 WSL 2 发行版。"),
+    }
+}
+
+fn dedicated_scope(area: &str, entry: &Distro) -> bool {
+    (area == "managed-wsl" && entry.managed) || (area == "mall-wsl" && entry.name == MALL_DISTRO)
+}
+
+fn small_json(path: &Path) -> Result<Value, String> {
+    let file = File::open(path).map_err(|error| error.to_string())?;
+    const LIMIT: u64 = 64 * 1024;
+    let metadata = file.metadata().map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() > LIMIT {
+        return Err("诊断清单不是受支持的小型文件。".into());
+    }
+    serde_json::from_reader(file.take(LIMIT)).map_err(|error| error.to_string())
+}
+
+fn mall_playwright(root: &Path) -> Observation {
+    let installed = root.join("node_modules");
+    let package = small_json(&installed.join("playwright/package.json"));
+    let core = small_json(&installed.join("playwright-core/package.json"));
+    let lock = small_json(&root.join("package-lock.json"));
+    let (Ok(package), Ok(core), Ok(lock)) = (package, core, lock) else {
+        return Observation::problem(
+            Status::Missing,
+            "需要 Mall 私有目录中的 Playwright、Core 与 npm 锁文件。",
+        );
+    };
+    let Some(version) = package["version"].as_str() else {
+        return Observation::problem(Status::CheckFailed, "已安装的 Playwright 清单缺少版本。");
+    };
+    if core["version"] != version
+        || lock["packages"]["node_modules/playwright"]["version"] != version
+        || lock["packages"]["node_modules/playwright-core"]["version"] != version
+    {
+        return Observation {
+            status: Status::VersionMismatch,
+            data: version.into(),
+            reason: "已安装的 Playwright、Core 与本机 npm 锁文件版本不一致。".into(),
+        };
+    }
+    Observation::ready(version, "Mall 私有目录中的两个 npm 包与锁文件版本一致。")
+}
+
+fn mall_chromium(root: &Path) -> Observation {
+    let receipt = small_json(&root.join("browser-provenance.json"));
+    let browsers = small_json(&root.join("node_modules/playwright-core/browsers.json"));
+    let (Ok(receipt), Ok(browsers)) = (receipt, browsers) else {
+        return Observation::problem(
+            Status::Missing,
+            "需要商城 Browser Pack 的 Chromium 回执和 Playwright 浏览器清单。",
+        );
+    };
+    let pinned = browsers["browsers"].as_array().and_then(|list| {
+        list.iter()
+            .find(|browser| browser["name"] == "chromium-headless-shell")
+    });
+    let Some((version, pinned)) = receipt["version"].as_str().zip(pinned) else {
+        return Observation::problem(Status::CheckFailed, "Chromium 回执或浏览器清单缺少版本。");
+    };
+    const REVISION: &str = "1200";
+    const ARCHIVE_SHA256: &str = "3b08b20d099466704d036d27d0d86507fa5a9a616ecafbc704632f5bb3898379";
+    if receipt["revision"] != 1200
+        || pinned["revision"] != REVISION
+        || pinned["browserVersion"] != version
+        || receipt["sha256"] != ARCHIVE_SHA256
+    {
+        return Observation {
+            status: Status::VersionMismatch,
+            data: version.into(),
+            reason: "Chromium 回执中的版本、修订号或源包哈希与 Mall Browser Pack 的锁定值不符。"
+                .into(),
+        };
+    }
+    let exe = root
+        .join("chromium-headless-shell-1200/chrome-headless-shell-win64/chrome-headless-shell.exe");
+    let receipt_exe = receipt["executable"].as_str().map(PathBuf::from);
+    // Path comparison tolerates case and separator differences on Windows.
+    if !receipt_exe.is_some_and(|path| {
+        path.to_string_lossy()
+            .replace('/', "\\")
+            .eq_ignore_ascii_case(&exe.to_string_lossy().replace('/', "\\"))
+    }) {
+        return Observation::problem(
+            Status::CheckFailed,
+            "Chromium 回执未指向预期的私有安装位置。",
+        );
+    }
+    let is_exe = File::open(exe).is_ok_and(|mut file| {
+        let mut header = [0; 2];
+        file.metadata()
+            .is_ok_and(|data| data.is_file() && data.len() > 1024 * 1024)
+            && file.read_exact(&mut header).is_ok()
+            && header == *b"MZ"
+    });
+    if !is_exe {
+        return Observation::problem(
+            Status::Missing,
+            "私有目录中的 Chromium Headless Shell 程序不可用。",
+        );
+    }
+    Observation::ready(
+        version,
+        "已核对安装回执、锁定修订号及程序文件，浏览器启动另行验证。",
+    )
+}
+
+fn mall_browser_checks() -> Observations {
+    let absent = || {
+        Observation::problem(
+            Status::Missing,
+            "未定位到用户的 Mall Browser Pack 安装目录。",
+        )
+    };
+    let root = env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .map(|path| path.join("AgentOS-Discovery-Lab/mall-browser-023"));
+    let (playwright, chromium) = match root {
+        Some(root) => (mall_playwright(&root), mall_chromium(&root)),
+        None => (absent(), absent()),
+    };
+    let pack = if playwright.status == Status::Ready
+        && chromium.status == Status::Ready
+        && playwright.data == "1.57.0"
+        && chromium.data == "143.0.7499.4"
+    {
+        Observation::ready(
+            "Playwright 1.57.0 / Chromium 143.0.7499.4",
+            "已核对 Windows 私有安装，浏览器启动及业务操作另行验证。",
+        )
+    } else {
+        Observation::problem(
+            Status::ManualAction,
+            "请核对 Playwright 和 Chromium 两项的安装状态。",
+        )
+    };
+    [
+        ("mall-browser-pack".into(), pack),
+        ("mall-playwright".into(), playwright),
+        ("mall-chromium".into(), chromium),
+    ]
+    .into()
 }
 
 fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observations {
@@ -827,7 +997,7 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
             ),
         ),
         ("wsl2", wsl),
-        ("gateway", gateway()),
+        ("mall-distro", mall_distro(distros)),
     ];
     data.extend(values.into_iter().map(|(id, value)| (id.into(), value)));
     data
@@ -930,10 +1100,12 @@ fn read_catalog() -> Result<Vec<Item>, String> {
             || item.license.is_empty()
             || item.publisher.is_empty()
             || item.scopes.is_empty()
-            || item
-                .scopes
-                .iter()
-                .any(|scope| !matches!(scope.as_str(), "windows" | "wsl" | "managed-wsl"))
+            || item.scopes.iter().any(|scope| {
+                !matches!(
+                    scope.as_str(),
+                    "windows" | "wsl" | "managed-wsl" | "mall-wsl"
+                )
+            })
             || item
                 .profiles
                 .iter()
@@ -944,7 +1116,10 @@ fn read_catalog() -> Result<Vec<Item>, String> {
                 .any(|profile| !item.profiles.contains(profile))
             || item.version_policy.as_ref().is_some_and(|policy| {
                 policy.value.is_empty()
-                    || !matches!(policy.kind.as_str(), "exact" | "major" | "mall-node" | "compose-cli")
+                    || !matches!(
+                        policy.kind.as_str(),
+                        "exact" | "major" | "mall-node" | "compose-cli"
+                    )
             })
         {
             return Err(format!("环境组件目录规则无效：{}", item.id));
@@ -983,6 +1158,9 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
             );
         }
     }
+    if profile == Some("mall-lab") && distro.is_some_and(|name| name != MALL_DISTRO) {
+        return Err(format!("Mall 实验室配置使用专用发行版 {MALL_DISTRO}。"));
+    }
     if !observed_running {
         for entry in &mut distros {
             entry.state = "unknown";
@@ -994,6 +1172,7 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
             .iter()
             .filter(|entry| {
                 !engine_distro(&entry.name)
+                    && (profile != Some("mall-lab") || entry.name == MALL_DISTRO)
                     && (distro == Some(entry.name.as_str())
                         || (distro.is_none() && entry.state == "running"))
             })
@@ -1060,6 +1239,27 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
         });
     let mut win = windows_checks(&host, wsl, &distros);
     win.extend(tool_runs);
+    for (id, port) in [("gateway", 8765), ("mall-gateway", 18765)] {
+        if selected.iter().any(|item| item.id == id) {
+            win.insert(id.into(), gateway(port));
+        }
+    }
+    if selected.iter().any(|item| item.id == "mall-browser-pack") {
+        win.extend(mall_browser_checks());
+    }
+    if let Some(Ok(guest)) = guest_runs.get(MALL_DISTRO).filter(|_| {
+        distros
+            .iter()
+            .any(|entry| entry.name == MALL_DISTRO && entry.version == 2)
+    }) {
+        let state = guest
+            .get("mall-identity")
+            .map(|_| Observation::ready(MALL_DISTRO, "已核对专用发行版标记。"))
+            .unwrap_or_else(|| {
+                Observation::problem(Status::Incompatible, "专用发行版标记未通过核对。")
+            });
+        win.insert("mall-distro".into(), state);
+    }
     let pilot_health = if selected.iter().any(|item| item.id == "runtime-health")
         && win
             .get("gateway")
@@ -1105,7 +1305,7 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
                 if item
                     .scopes
                     .iter()
-                    .any(|area| area == "wsl" || (entry.managed && area == "managed-wsl"))
+                    .any(|area| area == "wsl" || dedicated_scope(area, entry))
                 {
                     let previous = guest.get(&item.id).unwrap_or(&fail);
                     let observation = if entry.name == "AgentOS-Debian-Pilot" {
@@ -1128,7 +1328,7 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
         } else {
             for item in &selected {
                 if item.id == "wsl-distro"
-                    || (entry.managed && item.scopes.iter().any(|area| area == "managed-wsl"))
+                    || item.scopes.iter().any(|area| dedicated_scope(area, entry))
                 {
                     checks.push(check(item, &scope, &not_inspected));
                 }

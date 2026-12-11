@@ -186,7 +186,13 @@ try {
   if (checkEnvironment) {
     await until(() => click("环境与组件"));
     await until(() => heading("环境与组件"));
-    await until(() => click("检查全部环境"));
+    const mallLab = process.argv.includes("--mall-lab");
+    if (mallLab) {
+      await until(() => click("Mall 实验"));
+      await until(() => click("检查选定配置"));
+    } else {
+      await until(() => click("检查全部环境"));
+    }
     await until(() => contains(".env-categories", "Windows"), 75000);
     await screenshot("environment-manager.png");
 
@@ -199,6 +205,13 @@ try {
     assert.ok(before.checks.some((item) => item.componentId === "java"));
     assert.ok(before.checks.some((item) => item.componentId === "maven"));
     assert.ok(before.checks.every((item) => item.componentId && item.scope && item.status && item.reason));
+    if (mallLab) {
+      const mustReady = ["mall-distro", "mall-docker", "mall-compose", "mall-gateway", "mall-browser-pack", "mall-playwright", "mall-chromium"];
+      for (const id of mustReady) {
+        const row = before.checks.find((item) => item.componentId === id);
+        assert.equal(row?.status, "ready", JSON.stringify(row));
+      }
+    }
     const scanFile = process.argv.includes("--install-maven") ? "environment-before.json" : "environment-current.json";
     await writeFile(join(outputDir, scanFile), JSON.stringify(before, null, 2) + "\n");
 
@@ -265,15 +278,16 @@ try {
     app: await evaluate("document.title"),
     surface: target.url,
     monochrome: true,
-    liveGatewayHealth: !environmentOnly,
-    codexPreviewWriteRollback: !environmentOnly,
-    preservedUnrelatedConfig: !environmentOnly,
-    deepSeekProfilePreview: !environmentOnly,
-    toolsList: !environmentOnly,
+    liveGatewayHealth: environmentOnly ? null : true,
+    codexPreviewWriteRollback: environmentOnly ? null : true,
+    preservedUnrelatedConfig: environmentOnly ? null : true,
+    deepSeekProfilePreview: environmentOnly ? null : true,
+    toolsList: environmentOnly ? null : true,
     purchasePagesAbsent: true,
     compactWidth: 800,
     environmentScanAndExport: checkEnvironment,
-    environmentApprovedInstall: process.argv.includes("--install-maven"),
+    environmentApprovedInstall: process.argv.includes("--install-maven") ? true : null,
+    mallProfilePrivateComponentsReady: process.argv.includes("--mall-lab") ? true : null,
   };
   await writeFile(
     join(outputDir, "studio-ui-check.json"),

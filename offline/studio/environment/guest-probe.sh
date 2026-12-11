@@ -4,7 +4,7 @@ export LANG=C LC_ALL=C
 
 row() {
     printf '%s\t%s\t' "$1" "$2"
-    printf '%s' "$3" | tr '\r\n\t' '   ' | cut -c 1-350
+    printf '%s' "$3" | tr '\n\t' '   ' | cut -c 1-350
     printf '\n'
 }
 has() {
@@ -77,12 +77,43 @@ run pnpm pnpm --version
 run java javac -version
 run maven mvn -B -version
 run git git --version
-if has docker && has timeout; then
-    server=$(timeout -k 1s 2s docker version --format '{{.Server.Version}}' 2>/dev/null)
-    if test "$?" -eq 0 && test -n "$server"; then row docker ready "$server"
-    else row docker manual_action "Docker CLI exists; server is unavailable to the current user"; fi
-else row docker missing "Docker CLI not installed"; fi
+run docker-cli docker --version
 run compose docker compose version --short
+if test "$1" = mall; then
+    mall_docker() {
+        timeout -k 1s 2s env -u DOCKER_CONTEXT -u DOCKER_HOST -u DOCKER_TLS \
+            -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH -u DOCKER_API_VERSION \
+            /usr/bin/docker --host=unix:///run/agentos-mall/docker.sock \
+            --config /run/agentos-mall/docker-cli "$@"
+    }
+    marker=$(cat /opt/agentos-mall/dedicated-distro 2>/dev/null)
+    if test "$marker" = AgentOS-Mall-Lab; then
+        row mall-identity ready "$marker"
+    fi
+    if test "$marker" != AgentOS-Mall-Lab; then
+        row mall-docker incompatible "专用发行版标记未通过核对"
+        row mall-compose manual_action "先核对 Mall 专用发行版"
+    elif ! test -x /usr/bin/docker || ! has timeout; then
+        row mall-docker missing "专用环境的 Docker CLI 或超时工具缺失"
+        row mall-compose missing "专用环境的 Docker CLI 或超时工具缺失"
+    else
+        compose_version=$(mall_docker compose version --short 2>/dev/null)
+        if test "$?" -eq 0 && test -n "$compose_version"; then
+            row mall-compose ready "$compose_version"
+        else row mall-compose missing "未检测到可运行的 Compose 命令"; fi
+        if ! test -S /run/agentos-mall/docker.sock; then
+            row mall-docker manual_action "Mall 专用套接字不可见"
+        else
+            identity=$(mall_docker info --format '{{.DockerRootDir}} {{.ServerVersion}}' 2>/dev/null)
+            case "$identity" in
+                '/var/lib/agentos-mall/docker '*)
+                    row mall-docker ready "$(printf '%s' "$identity" | cut -d ' ' -f 2)" ;;
+                '') row mall-docker manual_action "专用套接字未在时限内响应，请检查 daemon 和权限" ;;
+                *) row mall-docker incompatible "套接字返回非 Mall 的 Docker 数据目录" ;;
+            esac
+        fi
+    fi
+fi
 
 run bpftool bpftool version
 run bpftrace bpftrace --version

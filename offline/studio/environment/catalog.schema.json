@@ -78,7 +78,7 @@
           "enum": [
             "windows",
             "wsl",
-            "managed-wsl"
+            "managed-wsl", "mall-wsl"
           ]
         }
       },
