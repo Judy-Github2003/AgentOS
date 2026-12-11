@@ -1,6 +1,6 @@
 {
   "productName": "AgentOS Studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "local.agentos.studio.pilot",
   "build": {
     "frontendDist": "../ui/dist"
@@ -9,8 +9,8 @@
     "windows": [
       {
         "title": "AgentOS Studio",
-        "width": 1024,
-        "height": 720,
+        "width": 1180,
+        "height": 800,
         "minWidth": 800,
         "minHeight": 560
       }

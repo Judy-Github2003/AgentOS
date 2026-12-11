@@ -14,7 +14,11 @@ async fn control(action: String, bundle: Option<String>) -> Result<String, Strin
                 "connection".into(),action.trim_start_matches("connection-").into(),
                 bundle.clone().ok_or("连接参数为空")?,
             ]),
-            "profile" | "permission" => {
+            "profile-test" => {
+                let host=bundle.as_deref().filter(|s| matches!(*s,"codex"|"deepseek"|"claude")).ok_or("未知 AI 客户端")?;
+                Some(vec![action.clone(),host.into()])
+            }
+            "profile" | "profile-user" | "permission" => {
                 let value: serde_json::Value =
                     serde_json::from_str(&bundle.clone().ok_or("参数为空")?)
                         .map_err(|e| e.to_string())?;

@@ -511,6 +511,12 @@ async fn main() -> Result<()> {
         [cmd] if cmd == "connections" => serde_json::to_value(connections::read(&dir)?)?,
         [cmd, action, data] if cmd == "connection" => connections::manage(&dir, action, data)?,
         [cmd, host, action] if cmd == "profile" => hosts::manage(&dir, host, action)?,
+        [cmd, host, action] if cmd == "profile-user" => hosts::manage_user(host, action)?,
+        [cmd, host] if cmd == "profile-test" && ["codex", "deepseek", "claude"].contains(&host.as_str()) => {
+            let probe = Relay { dir: dir.clone(), id: host.clone() };
+            timeout(Duration::from_secs(25), query(probe.connect().await?,
+                json!({"action":"call","tool":"runtime.health","arguments":{}}))).await??
+        }
         [cmd, id] if cmd == "relay" && ["deepseek", "claude", "codex"].contains(&id.as_str()) => {
             Relay {
                 dir,

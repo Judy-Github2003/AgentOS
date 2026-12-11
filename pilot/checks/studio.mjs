@@ -2,7 +2,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  writeFile,
+  appendFile,
+} from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,16 +23,23 @@ await once(reservation, "listening");
 const port = reservation.address().port;
 await new Promise((resolve) => reservation.close(resolve));
 const profile = await mkdtemp(join(tmpdir(), "agentos-studio-test-"));
+const config = join(profile, "config.toml");
+await writeFile(
+  config,
+  'model = "fixture-model"\n\n[mcp_servers.keep]\ncommand = "node"\n',
+);
 const app = spawn(exe, [], {
   windowsHide: true,
   env: {
     ...process.env,
+    CODEX_HOME: profile,
     WEBVIEW2_USER_DATA_FOLDER: profile,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
       "--remote-debugging-address=127.0.0.1 --remote-debugging-port=" + port,
   },
 });
 let socket;
+const pageErrors = [];
 const pending = new Map();
 let seq = 0;
 async function until(fn) {
@@ -58,12 +71,29 @@ async function evaluate(expression) {
   if (r.exceptionDetails) throw Error(r.exceptionDetails.text);
   return r.result.value;
 }
-const click = (text) =>
+const click = (text, partial = false) =>
   evaluate(
-    "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent===" +
+    "(()=>{const match=" +
       JSON.stringify(text) +
-      ");if(!b||b.disabled)return false;b.click();return true})()",
+      ";const b=[...document.querySelectorAll('button')].find(x=>" +
+      "(x.getAttribute('aria-label')??x.textContent.trim())===match || (" +
+      partial +
+      " && x.textContent.trim().startsWith(match)));if(!b||b.disabled)return false;b.click();return true})()",
   );
+const heading = (text) =>
+  evaluate("document.querySelector('h1')?.innerText===" + JSON.stringify(text));
+const contains = (selector, text) =>
+  evaluate(
+    "document.querySelector(" +
+      JSON.stringify(selector) +
+      ")?.innerText.includes(" +
+      JSON.stringify(text) +
+      ")",
+  );
+async function screenshot(file) {
+  const result = await cdp("Page.captureScreenshot", { format: "png" });
+  await writeFile(join(outputDir, file), Buffer.from(result.data, "base64"));
+}
 try {
   const target = await until(async () => {
     const tabs = await (
@@ -78,94 +108,112 @@ try {
   await once(socket, "open");
   socket.onmessage = (event) => {
     const m = JSON.parse(event.data);
+    if (m.method === "Runtime.exceptionThrown")
+      pageErrors.push(
+        m.params.exceptionDetails.exception?.description ??
+          m.params.exceptionDetails.text,
+      );
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
+      pageErrors.push(
+        m.params.args.map((arg) => arg.description ?? arg.value).join(" "),
+      );
     const job = pending.get(m.id);
     if (!job) return;
     pending.delete(m.id);
     if (m.error) job.reject(Error(m.error.message));
     else job.resolve(m.result);
   };
-  await until(() =>
-    evaluate(
-      "!!document.querySelector('nav') && document.querySelector('section.result pre')?.innerText.includes('registered')",
-    ),
-  );
-  assert.equal(
-    await evaluate("document.querySelectorAll('nav button').length"),
-    12,
-  );
-  await until(() => click("检查运行时"));
-  await until(() =>
-    evaluate(
-      "document.querySelector('section.result pre')?.innerText.includes('0.2.0')",
-    ),
-  );
-  await until(() => click("MCP 连接"));
-  await until(() => click("连接并读取能力"));
-  await until(() =>
-    evaluate(
-      "document.querySelector('section.result pre')?.innerText.includes('runtime.health')",
-    ),
-  );
-  const list = JSON.parse(
-    await evaluate("document.querySelector('section.result pre').innerText"),
-  );
-  assert.ok(list.tools.some((t) => t.name === "runtime.health"));
-  await until(() => click("ACP"));
-  await until(() => click("读取 ACP 能力目录"));
-  await until(() =>
-    evaluate(
-      "document.querySelector('section.result pre')?.innerText.includes('dolibarr-purchase')",
-    ),
-  );
-  const acps = JSON.parse(
-    await evaluate("document.querySelector('section.result pre').innerText"),
-  ).structuredContent.result;
-  assert.equal(acps.length, 2);
-  await until(() => click("工具试用"));
-  await until(() => click("调用工具"));
-  await until(() =>
-    evaluate(
-      "document.querySelector('section.result pre')?.innerText.includes('structuredContent')",
-    ),
-  );
-  const health = JSON.parse(
-    await evaluate("document.querySelector('section.result pre').innerText"),
-  ).structuredContent;
-  assert.equal(health.result.version, "0.2.0");
-  assert.equal(health.result.journal, "ok");
-  await until(() => click("任务与事件"));
-  await until(() => click("刷新任务"));
-  await until(() =>
-    evaluate("!!document.querySelector('.task-list tr[data-state=SUCCEEDED]')"),
-  );
-  const tasks = await evaluate(
-    "[...document.querySelectorAll('.task-list tr[data-actor]')].map(r=>({actor:r.dataset.actor,state:r.dataset.state}))",
-  );
+  await cdp("Runtime.enable", {});
+  await until(() => heading("AI 客户端"));
+  await until(() => contains(".profile-body", "config.toml"));
+  await until(() => contains(".sidebar-footer", "服务已就绪"));
+  assert.ok(!(await contains(".sidebar-nav", "采购任务")));
+  const colors =
+    await evaluate(`[...document.querySelectorAll("main *, .sidebar *")].flatMap(e => {
+    const s=getComputedStyle(e);return [s.color,s.backgroundColor,s.borderColor];
+  }).filter(s=>/^rgba?\\(/.test(s)).map(s=>s.match(/\\d+/g).map(Number))`);
   assert.ok(
-    tasks.some((t) => t.actor === "codex") &&
-      tasks.some((t) => t.actor === "deepseek"),
+    colors.every(([r, g, b]) => r === g && g === b),
+    "non-monochrome theme",
   );
-  const picture = await cdp("Page.captureScreenshot", { format: "png" });
+  await screenshot("mcp-console.png");
+
+  await until(() => click("预览配置"));
+  await until(() => contains(".preview", "mcp_servers.agentos"));
+  assert.ok(await contains(".preview", 'args = ["relay", "codex"]'));
+  await until(() => click("写入配置"));
+  await until(() => contains("dialog", "写入 AgentOS MCP 配置"));
+  await until(() => click("确认写入"));
+  await until(() => contains(".profile-head", "已写入"));
+  let saved = await readFile(config, "utf8");
+  assert.ok(
+    saved.includes("[mcp_servers.keep]") &&
+      saved.includes("fixture-model") &&
+      saved.includes("[mcp_servers.agentos]"),
+  );
+  await until(() => click("测试连接"));
+  await until(() => contains(".notice.good", "连接测试"));
+  await screenshot("mcp-codex-configured.png");
+  await appendFile(config, '\n[mcp_servers.extra]\ncommand="node"\n');
+  await until(() => click("恢复上一份"));
+  await until(() => click("确认恢复"));
+  await until(() => contains(".notice.good", "已恢复"));
+  saved = await readFile(config, "utf8");
+  assert.ok(
+    !saved.includes("[mcp_servers.agentos]") &&
+      saved.includes("[mcp_servers.keep]") &&
+      saved.includes("[mcp_servers.extra]"),
+  );
+
+  await until(() => click("DeepSeek Harness", true));
+  await until(() => contains(".profile-body", "cordis.patch.yml"));
+  await until(() => click("预览配置"));
+  await until(() => contains(".preview", "@deepseek-ai/dsh-mcp-client"));
+
+  await until(() => click("AgentOS MCP"));
+  await until(() => heading("AgentOS MCP"));
+  await until(() => click("读取工具目录"));
+  await until(() => contains(".tool-panel", "runtime.health"));
+  await screenshot("mcp-tools.png");
+
+  await until(() => click("使用说明"));
+  await until(() => heading("使用说明"));
+  assert.ok(await contains(".help-panel", "测试连接"));
+  await until(() => click("AI 客户端"));
+  await until(() => heading("AI 客户端"));
+  await cdp("Emulation.setDeviceMetricsOverride", {
+    width: 800,
+    height: 580,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth"));
+
+  const evidence = {
+    app: await evaluate("document.title"),
+    surface: target.url,
+    monochrome: true,
+    liveGatewayHealth: true,
+    codexPreviewWriteRollback: true,
+    preservedUnrelatedConfig: true,
+    deepSeekProfilePreview: true,
+    toolsList: true,
+    purchasePagesAbsent: true,
+    compactWidth: 800,
+  };
   await writeFile(
-    join(outputDir, "studio.png"),
-    Buffer.from(picture.data, "base64"),
+    join(outputDir, "studio-ui-check.json"),
+    JSON.stringify(evidence, null, 2) + "\n",
   );
-  console.log(
-    JSON.stringify({
-      title: await evaluate("document.title"),
-      url: target.url,
-      tools: list.tools.map((t) => t.name),
-      acps: acps.map((x) => x.id),
-      actors: [...new Set(tasks.map((t) => t.actor))],
-      health,
-    }),
-  );
+  console.log(JSON.stringify(evidence));
 } catch (error) {
   if (socket?.readyState === WebSocket.OPEN) {
     const body = await evaluate(
-      "document.querySelector('article')?.innerText ?? ''",
+      "document.querySelector('#main-content')?.innerText ?? ''",
     );
     console.error(body.slice(0, 1600));
+    if (pageErrors.length) console.error(pageErrors);
+    await screenshot("studio-diagnostic.png");
   }
   throw error;
 } finally {

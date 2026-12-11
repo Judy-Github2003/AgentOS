@@ -1,597 +1,837 @@
-import React, { useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
-import { components } from "./library";
+import {
+  ArrowRight,
+  Cable,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  Code2,
+  Command,
+  Copy,
+  FileCog,
+  FolderOpen,
+  ListTree,
+  Play,
+  Plug,
+  RefreshCw,
+  RotateCcw,
+  Server,
+  Settings2,
+  Sparkles,
+  Terminal,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { version } from "../package.json";
 
+const clients = [
+  {
+    id: "codex",
+    name: "Codex",
+    note: "OpenAI",
+    icon: Terminal,
+    tone: "codex",
+    user: true,
+    format: "TOML",
+  },
+  {
+    id: "deepseek",
+    name: "DeepSeek Harness",
+    note: "DeepSeek",
+    icon: Sparkles,
+    tone: "deepseek",
+    user: false,
+    format: "YAML",
+  },
+  {
+    id: "claude",
+    name: "Claude Code",
+    note: "Anthropic",
+    icon: Command,
+    tone: "claude",
+    user: true,
+    format: "JSON",
+  },
+] as const;
 const pages = [
-  "概览",
-  "运行时",
-  "MCP 连接",
-  "工具目录",
-  "工具试用",
-  "Gateway",
-  "AI Host",
-  "ACP",
-  "任务与事件",
-  "审计",
-  "组件库",
-  "设置",
-];
-const hostNames = {
-  codex: "Codex",
-  deepseek: "DeepSeek Harness",
-  claude: "Claude Code",
+  { id: "clients", label: "AI 客户端", icon: Settings2 },
+  { id: "service", label: "AgentOS MCP", icon: Plug },
+  { id: "guide", label: "使用说明", icon: CircleHelp },
+] as const;
+const endpoint = "http://127.0.0.1:8765/mcp";
+type Host = (typeof clients)[number]["id"];
+type Page = (typeof pages)[number]["id"];
+type Scope = "user" | "pilot";
+type ServiceState =
+  | "checking"
+  | "ready"
+  | "stopped"
+  | "disconnected"
+  | "unavailable";
+type Profile = {
+  path: string;
+  changed: boolean;
+  configured?: boolean;
+  backup: boolean;
+  preview: string;
 };
-type Json = Record<string, any>;
+type Feedback = { type: "good" | "warn"; text: string; raw?: string };
 
-function App() {
-  const [page, select] = useState("概览");
-  const [pending, setPending] = useState("");
-  const [result, setResult] = useState<any>(null);
-  const [error, setError] = useState("");
-  const [health, setHealth] = useState<Json | null>(null);
-  const [directory, setDirectory] = useState("");
-  const [acpDirectory, setAcpDirectory] = useState("");
-  const [acpId, setAcpId] = useState("odoo-purchase");
-  const [transport, setTransport] = useState("http");
-  const [server, setServer] = useState("");
-  const [url, setUrl] = useState("");
-  const [exports, setExports] = useState("");
-  const [name, setName] = useState("runtime.health");
-  const [input, setInput] = useState("{}");
-  const [tools, setTools] = useState<Json[]>([]);
-  const [host, setHost] = useState("codex");
-  const [search, setSearch] = useState("");
-  const [component, setComponent] = useState(components[0]);
-  const [task, setTask] = useState("");
-  const [taskRows, setTaskRows] = useState<Json[]>([]);
+async function control<T>(
+  action: string,
+  bundle?: object | string,
+): Promise<T> {
+  const raw = await invoke<string>("control", {
+    action,
+    bundle:
+      typeof bundle === "string"
+        ? bundle
+        : bundle
+          ? JSON.stringify(bundle)
+          : null,
+  });
+  return JSON.parse(raw) as T;
+}
+function readHealth(result: {
+  isError?: boolean;
+  structuredContent?: {
+    ok: boolean;
+    result?: { version?: string };
+    code?: string;
+  };
+}) {
+  const answer = result.structuredContent;
+  if (result.isError || !answer?.ok)
+    throw Error(answer?.code ?? "无法读到服务状态");
+  return answer.result?.version ?? "";
+}
+const serviceNames: Record<ServiceState, string> = {
+  checking: "正在检查",
+  ready: "服务已就绪",
+  stopped: "服务未启动",
+  disconnected: "等待连接",
+  unavailable: "环境待检查",
+};
 
-  async function run(action: string, arg?: string | Json) {
-    setPending(action);
-    setError("");
-    try {
-      const raw = await invoke<string>("control", {
-        action,
-        bundle:
-          typeof arg === "string" ? arg : arg ? JSON.stringify(arg) : null,
-      });
-      const data = JSON.parse(raw);
-      setResult(data);
-      if (
-        typeof arg === "object" &&
-        arg.tool === "task.list" &&
-        Array.isArray(data.structuredContent?.result)
-      ) {
-        setTaskRows(data.structuredContent.result);
-      }
-      if ((action === "health" || action === "start") && data.ok)
-        setHealth(data.result);
-      if (action.startsWith("client-") && Array.isArray(data.tools))
-        setTools(data.tools);
-      if (action === "stop") setHealth(null);
-    } catch (e) {
-      setError(String(e));
-      setResult(null);
-    } finally {
-      setPending("");
-    }
-  }
-  useEffect(() => {
-    void run("status");
-  }, []);
-  const browse = () => run("client-" + transport, { action: "list", server });
-  const call = (tool: string, args: Json = {}) =>
-    run("client-" + transport, {
-      action: "call",
-      tool,
-      arguments: args,
-      server,
-    });
-  const act = (
-    id: string,
-    title: string,
-    arg?: string | Json,
-    confirm?: string,
-  ) => (
-    <button
-      key={title}
-      className="action"
-      disabled={!!pending}
-      onClick={() => {
-        if (!confirm || window.confirm(confirm)) void run(id, arg);
-      }}
+const profileKey = (host: Host, scope: Scope) => host + ":" + scope;
+
+function Pill({
+  text,
+  tone = "quiet",
+}: {
+  text: string;
+  tone?: "quiet" | "good" | "warn";
+}) {
+  return (
+    <span className={`pill ${tone}`}>
+      <i aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
+function ProfileState({ profile }: { profile?: Profile }) {
+  if (!profile) return <Pill text="待检查" />;
+  if (!profile.changed) return <Pill text="已写入" tone="good" />;
+  return <Pill text={profile.configured ? "可更新" : "待写入"} tone="warn" />;
+}
+
+function Notice({ message }: { message: Feedback }) {
+  return (
+    <div
+      className={`notice ${message.type}`}
+      role={message.type === "warn" ? "alert" : "status"}
     >
-      {title}
-    </button>
-  );
-  const primary = (title: string, fn: () => void) => (
-    <button className="primary" disabled={!!pending} onClick={fn}>
-      {title}
-    </button>
-  );
-  function playground() {
-    try {
-      const args = JSON.parse(input);
-      if (!args || Array.isArray(args) || typeof args !== "object")
-        throw Error("参数必须是 JSON 对象");
-      if (
-        ["task.start", "task.cancel", "operation.reconcile"].includes(name) &&
-        !window.confirm("对试点 ERP 任务执行 " + name + "？")
-      )
-        return;
-      void call(name, args);
-    } catch (e) {
-      setError(String(e));
-    }
-  }
-
-  const selectedTool = tools.find((t) => t.name === name);
-  const body: Record<string, React.ReactNode> = {
-    概览: (
-      <section>
-        <h2>Debian Core</h2>
-        <dl>
-          <div>
-            <dt>实例</dt>
-            <dd>AgentOS-Debian-Pilot</dd>
-          </div>
-          <div>
-            <dt>运行时版本</dt>
-            <dd>{health?.version ?? "待检查"}</dd>
-          </div>
-          <div>
-            <dt>SQLite</dt>
-            <dd>{health?.journal ?? "待检查"}</dd>
-          </div>
-        </dl>
-        <div className="buttons">
-          {act("health", "检查运行时")}
-          {act("gateway-start", "启动并连接 Gateway")}
-        </div>
-      </section>
-    ),
-    运行时: (
-      <>
-        <section>
-          <h2>WSL 2</h2>
-          <div className="buttons">
-            {act("status", "读取状态")}
-            {act("start", "启动")}
-            {act(
-              "stop",
-              "停止",
-              undefined,
-              "停止 AgentOS-Debian-Pilot？正在运行的任务会进入待核验状态。",
-            )}
-            {act("backup", "导出备份")}
-            {act("providers", "检测平台")}
-          </div>
-        </section>
-        <section>
-          <h2>安装和版本管理</h2>
-          <label htmlFor="bundle">签名包目录</label>
-          <input
-            id="bundle"
-            value={directory}
-            onChange={(e) => setDirectory(e.target.value)}
-            placeholder="输入含 manifest.json 的包目录"
-          />
-          <div className="buttons">
-            {act("verify", "校验", directory)}
-            {act(
-              "install",
-              "导入 Core",
-              directory,
-              "导入专用 AgentOS-Debian-Pilot 实例？",
-            )}
-            {act("update", "升级", directory, "切换 Core 版本？")}
-            {act("rollback", "回滚", undefined, "恢复上一版本？")}
-          </div>
-        </section>
-      </>
-    ),
-    "MCP 连接": (
-      <section>
-        <label htmlFor="transport">传输方式</label>
-        <select
-          id="transport"
-          value={transport}
-          onChange={(e) => setTransport(e.target.value)}
-        >
-          <option value="http">Streamable HTTP · 127.0.0.1:8765/mcp</option>
-          <option value="stdio">stdio · Debian Core</option>
-          <option value="external">已登记上游 · HTTP</option>
-        </select>
-        <div className="buttons">
-          {primary("连接并读取能力", browse)}
-          {act("gateway-start", "启动 Gateway")}
-          {act("connections", "已登记连接")}
-        </div>
-        <details open={transport === "external"}>
-          <summary>管理上游连接</summary>
-          <label htmlFor="server">连接名称</label>
-          <input
-            id="server"
-            value={server}
-            onChange={(e) => setServer(e.target.value)}
-            placeholder="例如 knowledge"
-          />
-          <label htmlFor="url">MCP 地址</label>
-          <input
-            id="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.org/mcp"
-          />
-          <label htmlFor="exports">
-            Gateway 允许名单（逗号分隔，留空仅本机使用）
-          </label>
-          <input
-            id="exports"
-            value={exports}
-            onChange={(e) => setExports(e.target.value)}
-          />
-          <div className="buttons">
-            {act(
-              "connection-save",
-              "保存连接",
-              {
-                id: server,
-                url,
-                exports: exports
-                  .split(",")
-                  .map((x) => x.trim())
-                  .filter(Boolean),
-              },
-              "确认连接该地址，并向 Gateway 授权所填写的工具？",
-            )}
-            {act(
-              "connection-remove",
-              "移除连接",
-              server,
-              "从连接目录移除该地址及 Gateway 工具？",
-            )}
-          </div>
-        </details>
-      </section>
-    ),
-    工具目录: (
-      <section>
-        {primary("刷新工具列表", browse)}
-        <ul className="items">
-          {tools.map((t) => (
-            <li key={t.name}>
-              <button
-                className="action"
-                onClick={() => {
-                  setName(t.name);
-                  setInput("{}");
-                  select("工具试用");
-                }}
-              >
-                {t.name}
-              </button>
-              <span>{t.description}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ),
-    工具试用: (
-      <section>
-        <label htmlFor="toolName">工具名</label>
-        <input
-          id="toolName"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          list="tool-names"
-        />
-        <datalist id="tool-names">
-          {tools.map((t) => (
-            <option key={t.name} value={t.name} />
-          ))}
-        </datalist>
-        <label htmlFor="arguments">JSON 参数</label>
-        <textarea
-          id="arguments"
-          rows={5}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        {selectedTool && (
+      {message.type === "good" ? (
+        <Check size={17} aria-hidden="true" />
+      ) : (
+        <CircleHelp size={17} aria-hidden="true" />
+      )}
+      <div>
+        {message.text}
+        {message.raw && (
           <details>
-            <summary>输入结构和注解</summary>
-            <pre>
-              {JSON.stringify(
-                {
-                  schema: selectedTool.inputSchema,
-                  annotations: selectedTool.annotations,
-                },
-                null,
-                2,
-              )}
-            </pre>
+            <summary>查看诊断信息</summary>
+            <pre>{message.raw}</pre>
           </details>
         )}
-        <div className="buttons">{primary("调用工具", playground)}</div>
-      </section>
-    ),
-    Gateway: (
-      <section>
-        <h2>127.0.0.1:8765/mcp</h2>
-        <label htmlFor="identity">权限主体</label>
-        <select
-          id="identity"
-          value={host}
-          onChange={(e) => setHost(e.target.value)}
-        >
-          {Object.entries({ ...hostNames, studio: "Studio" }).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
-        <div className="buttons">
-          {act("gateway-start", "启动")}
-          {act("policy", "读取策略")}
-          {act(
-            "permission",
-            "允许采购工作流",
-            { host, mode: "enable" },
-            "允许该 Host 在已启用的合成 ERP 试点提交采购任务？",
-          )}
-          {act("permission", "撤销写权限", { host, mode: "disable" })}
-        </div>
-      </section>
-    ),
-    "AI Host": (
-      <section>
-        <label htmlFor="host">目标客户端</label>
-        <select
-          id="host"
-          value={host}
-          onChange={(e) => setHost(e.target.value)}
-        >
-          {Object.entries(hostNames).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
-        <div className="buttons">
-          {act("profile", "预览配置差异", { host, mode: "preview" })}
-          {act(
-            "profile",
-            "写入试点配置",
-            { host, mode: "apply" },
-            "将配置写入独立 AgentOS 试点配置目录？",
-          )}
-          {act("profile", "回滚配置", { host, mode: "rollback" })}
-        </div>
-      </section>
-    ),
-    ACP: (
-      <section>
-        <h2>能力包管理</h2>
-        <label htmlFor="acpDirectory">签名 ACP 包目录</label>
-        <input
-          id="acpDirectory"
-          value={acpDirectory}
-          onChange={(e) => setAcpDirectory(e.target.value)}
-        />
-        <label htmlFor="acpId">目标能力包</label>
-        <select
-          id="acpId"
-          value={acpId}
-          onChange={(e) => setAcpId(e.target.value)}
-        >
-          <option value="odoo-purchase">Odoo 采购</option>
-          <option value="dolibarr-purchase">Dolibarr 采购</option>
-        </select>
-        <div className="buttons">
-          {primary("读取 ACP 能力目录", () => {
-            void call("acp.list");
-          })}
-          {act(
-            "acp-install",
-            "校验并导入",
-            acpDirectory,
-            "安装或更新签名能力包？",
-          )}
-          {act(
-            "acp-toggle",
-            "启用",
-            { id: acpId, mode: "enable" },
-            "允许试点任务使用此能力包？",
-          )}
-          {act("acp-toggle", "禁用", { id: acpId, mode: "disable" })}
-          {act(
-            "acp-rollback",
-            "回滚配置",
-            undefined,
-            "恢复前一次 ACP 目录设置？",
-          )}
-        </div>
-      </section>
-    ),
-    任务与事件: (
-      <>
-        <section>
-          <div className="buttons">
-            {primary("刷新任务", () => {
-              void call("task.list");
-            })}
-          </div>
-          <label htmlFor="task">任务 ID</label>
-          <input
-            id="task"
-            value={task}
-            onChange={(e) => setTask(e.target.value)}
-          />
-          <div className="buttons">
-            {["task.status", "task.events", "task.result"].map((t) => (
-              <button
-                className="action"
-                key={t}
-                disabled={!!pending || !task}
-                onClick={() => void call(t, { task_id: task })}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </section>
-        {taskRows.length > 0 && (
-          <section>
-            <h2>最近任务</h2>
-            <div className="table-scroll">
-              <table className="task-list">
-                <thead>
-                  <tr>
-                    <th>任务</th>
-                    <th>来源</th>
-                    <th>状态</th>
-                    <th>订单</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {taskRows.map((row) => (
-                    <tr
-                      key={row.task_id}
-                      data-actor={row.actor}
-                      data-state={row.state}
-                    >
-                      <td>
-                        <button
-                          className="task-link"
-                          onClick={() => setTask(row.task_id)}
-                        >
-                          {row.task_id}
-                        </button>
-                      </td>
-                      <td>
-                        {hostNames[row.actor as keyof typeof hostNames] ??
-                          row.actor}
-                      </td>
-                      <td>
-                        <span className="task-state">{row.state}</span>
-                      </td>
-                      <td>
-                        {row.output?.order?.name ??
-                          row.output?.order?.ref ??
-                          "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-      </>
-    ),
-    审计: (
-      <section>
-        <h2>Gateway 调用记录</h2>
-        <div className="buttons">{act("audit", "读取最近 100 条")}</div>
-      </section>
-    ),
-    组件库: (
-      <section>
-        <label htmlFor="search">搜索组件</label>
-        <input
-          id="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="名称、环境或用途"
-        />
-        <ul className="items">
-          {components
-            .filter((c) =>
-              c.join(" ").toLowerCase().includes(search.toLowerCase()),
-            )
-            .map((c) => (
-              <li key={c[0]}>
-                <button className="action" onClick={() => setComponent(c)}>
-                  {c[0]}
-                </button>
-              </li>
-            ))}
-        </ul>
-        <h2>{component[0]}</h2>
-        <p>{component[1]}</p>
-        <pre>{component[2]}</pre>
-        <p>{component[3]}</p>
-      </section>
-    ),
-    设置: (
-      <section>
-        <h2>本机试点</h2>
-        <div className="buttons">
-          {act("preflight", "检查本机")}
-          {act("providers", "检查 Provider")}
-        </div>
-      </section>
-    ),
-  };
+      </div>
+    </div>
+  );
+}
+
+function useCopy() {
+  const [copied, setCopied] = useState<"none" | "yes" | "manual">("none");
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("yes");
+    } catch {
+      setCopied("manual");
+    }
+  }
+  return { copied, copy, reset: () => setCopied("none") };
+}
+
+function Confirm({
+  mode,
+  path,
+  onClose,
+  onAccept,
+}: {
+  mode: "apply" | "rollback";
+  path: string;
+  onClose: () => void;
+  onAccept: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  const apply = mode === "apply";
+  return (
+    <dialog ref={dialog} onCancel={onClose} aria-labelledby="confirm-title">
+      <div className="panel-heading">
+        <h2 id="confirm-title">
+          {apply ? "写入 AgentOS MCP 配置？" : "恢复上一份 AgentOS 配置？"}
+        </h2>
+        <button className="icon-button" aria-label="关闭" onClick={onClose}>
+          <X size={18} />
+        </button>
+      </div>
+      <p>
+        {apply
+          ? "将 AgentOS MCP 条目保存到这个文件。已有的设置会保留，并备份这次涉及的原配置。"
+          : "将这个文件中的 AgentOS 条目恢复到上次保存前的版本。"}
+      </p>
+      <code className="path-box">{path}</code>
+      <div className="buttons dialog-buttons">
+        <button className="action" autoFocus onClick={onClose}>
+          取消
+        </button>
+        <button className="primary" onClick={onAccept}>
+          {apply ? "确认写入" : "确认恢复"}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function App() {
+  const [page, setPage] = useState<Page>("clients");
+  const [host, setHost] = useState<Host>("codex");
+  const [scopes, setScopes] = useState<Record<Host, Scope>>({
+    codex: "user",
+    deepseek: "pilot",
+    claude: "user",
+  });
+  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const [profileError, setProfileError] = useState("");
+  const [service, setService] = useState<ServiceState>("checking");
+  const [serviceError, setServiceError] = useState("");
+  const [runtime, setRuntime] = useState("");
+  const [busy, setBusy] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [confirm, setConfirm] = useState<"apply" | "rollback" | null>(null);
+  const [message, setMessage] = useState<Feedback | null>(null);
+  const [tools, setTools] = useState<
+    { name: string; description?: string; inputSchema?: unknown }[] | null
+  >(null);
+  const { copied, copy, reset } = useCopy();
+  const client = clients.find((item) => item.id === host)!;
+  const scope = scopes[host];
+  const activeProfile = profiles[profileKey(host, scope)];
+  const nav = pages.find((item) => item.id === page)!;
+
+  async function profileAction(
+    action: "preview" | "apply" | "rollback",
+    who: Host,
+    target: Scope,
+  ) {
+    const info = await control<Profile>(
+      target === "user" ? "profile-user" : "profile",
+      { host: who, mode: action },
+    );
+    setProfiles((old) => ({ ...old, [profileKey(who, target)]: info }));
+    return info;
+  }
+
+  async function refreshService(start = false) {
+    setService("checking");
+    setServiceError("");
+    try {
+      if (start) {
+        await control("start");
+        await control("gateway-start");
+      }
+      const local = await control<{
+        registered: boolean;
+        managed: boolean;
+        running: boolean;
+      }>("status");
+      if (!local.registered || !local.managed) {
+        setRuntime("");
+        setService("unavailable");
+        return;
+      }
+      if (!local.running) {
+        setRuntime("");
+        setService("stopped");
+        return;
+      }
+      try {
+        const answer = await control<Parameters<typeof readHealth>[0]>(
+          "client-http",
+          { action: "call", tool: "runtime.health" },
+        );
+        setRuntime(readHealth(answer));
+        setService("ready");
+      } catch (error) {
+        setRuntime("");
+        setService("disconnected");
+        setServiceError(String(error));
+      }
+    } catch (error) {
+      setRuntime("");
+      setService("unavailable");
+      setServiceError(String(error));
+    }
+  }
+
+  useEffect(() => {
+    void refreshService();
+    for (const item of clients) {
+      const target = item.user ? "user" : "pilot";
+      if (item.id !== "codex")
+        void profileAction("preview", item.id, target).catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setProfileError("");
+    setPreviewOpen(false);
+    setMessage(null);
+    profileAction("preview", host, scope).catch((error) => {
+      if (active) setProfileError(String(error));
+    });
+    return () => {
+      active = false;
+    };
+  }, [host, scope]);
+
+  function go(target: Page) {
+    setPage(target);
+    setMessage(null);
+    reset();
+    window.scrollTo(0, 0);
+  }
+  async function apply(action: "apply" | "rollback") {
+    setConfirm(null);
+    setBusy(action);
+    setMessage(null);
+    try {
+      await profileAction(action, host, scope);
+      await profileAction("preview", host, scope);
+      setMessage({
+        type: "good",
+        text:
+          action === "apply"
+            ? "配置已保存。请在目标客户端刷新 MCP 工具，或重新启动该客户端。"
+            : "已恢复上一份 AgentOS 配置。请刷新目标客户端。",
+      });
+    } catch (error) {
+      setMessage({
+        type: "warn",
+        text: "配置操作未完成。请查看诊断信息后再试。",
+        raw: String(error),
+      });
+    } finally {
+      setBusy("");
+    }
+  }
+  async function testConnection() {
+    setBusy("test");
+    setMessage(null);
+    try {
+      const answer = await control<Parameters<typeof readHealth>[0]>(
+        "profile-test",
+        host,
+      );
+      const current = readHealth(answer);
+      setService("ready");
+      setRuntime(current);
+      setMessage({
+        type: "good",
+        text: `${client.name} 的接入身份已通过 AgentOS MCP 连接测试。若刚写入配置，请在客户端刷新 MCP 工具。`,
+      });
+    } catch (error) {
+      setMessage({
+        type: "warn",
+        text: "连接测试未通过。请先到「AgentOS MCP」检查本机服务。",
+        raw: String(error),
+      });
+    } finally {
+      setBusy("");
+    }
+  }
+  async function loadTools() {
+    setBusy("tools");
+    setMessage(null);
+    try {
+      const result = await control<{ tools: typeof tools }>("client-http", {
+        action: "list",
+      });
+      setTools(result.tools ?? []);
+    } catch (error) {
+      setMessage({
+        type: "warn",
+        text: "暂时读不到工具目录。请检查本机服务。",
+        raw: String(error),
+      });
+    } finally {
+      setBusy("");
+    }
+  }
 
   return (
-    <main>
-      <aside>
-        <div className="brand">
-          <i />
-          AgentOS Studio
-        </div>
-        <nav aria-label="工作区">
-          {pages.map((n) => (
+    <div className="app-shell">
+      <a className="sr-only focus-link" href="#main-content">
+        跳到主要内容
+      </a>
+      <aside className="sidebar">
+        <button
+          className="brand"
+          onClick={() => go("clients")}
+          aria-label="AgentOS MCP 控制台"
+        >
+          <span className="brand-mark">
+            <Cable size={23} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span>
+            AgentOS<span className="brand-sub">MCP 控制台</span>
+          </span>
+        </button>
+        <nav aria-label="主导航" className="sidebar-nav">
+          {pages.map(({ id, label, icon: Icon }) => (
             <button
-              key={n}
-              className={page === n ? "selected" : ""}
-              onClick={() => {
-                select(n);
-                setError("");
-                setResult(null);
-              }}
+              key={id}
+              aria-label={label}
+              aria-current={page === id ? "page" : undefined}
+              onClick={() => go(id)}
             >
-              {n}
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+              <span>{label}</span>
             </button>
           ))}
         </nav>
-        <footer>0.2.0 · 客户试点</footer>
+        <div className="sidebar-footer">
+          <Pill
+            text={serviceNames[service]}
+            tone={service === "ready" ? "good" : "quiet"}
+          />
+          <small>Studio {version}</small>
+        </div>
       </aside>
-      <article>
-        <header>
-          <h1>{page}</h1>
-        </header>
-        {body[page]}
-        {page !== "组件库" && (
-          <section className="result" aria-live="polite">
-            <h2>操作结果</h2>
-            {error ? (
-              <pre className="err">{error}</pre>
-            ) : page === "任务与事件" &&
-              Array.isArray(result?.structuredContent?.result) &&
-              result.structuredContent.result[0]?.task_id &&
-              !pending ? (
-              <details>
-                <summary>查看任务原始 JSON</summary>
-                <pre>
-                  {JSON.stringify(result.structuredContent.result, null, 2)}
-                </pre>
-              </details>
-            ) : (
-              <pre>
-                {pending
-                  ? "正在执行…"
-                  : result
-                    ? JSON.stringify(result, null, 2)
-                    : "等待操作"}
-              </pre>
-            )}
-          </section>
-        )}
-      </article>
-    </main>
+      <div className="app-body">
+        <div className="topbar">
+          <span>{nav.label}</span>
+          <div className="topbar-actions">
+            <span className="endpoint-tag">
+              <span className="endpoint-dot" />
+              AgentOS MCP
+            </span>
+            <button
+              className="icon-button"
+              aria-label="重新检查本机服务"
+              title="重新检查本机服务"
+              disabled={service === "checking" || !!busy}
+              onClick={() => void refreshService()}
+            >
+              <RefreshCw size={16} />
+            </button>
+          </div>
+        </div>
+        <main id="main-content" className="content">
+          {page === "clients" && (
+            <>
+              <header className="page-head">
+                <div>
+                  <h1>AI 客户端</h1>
+                  <p>把 AgentOS MCP 接入你使用的 AI 客户端。</p>
+                </div>
+                <button className="action" onClick={() => go("guide")}>
+                  <CircleHelp size={16} />
+                  怎么接入
+                </button>
+              </header>
+              {service !== "ready" && service !== "checking" && (
+                <div className="service-nudge">
+                  <span>
+                    {serviceNames[service]}
+                    。配置可以先保存，启动服务后即可测试。
+                  </span>
+                  <button className="link-button" onClick={() => go("service")}>
+                    检查服务 <ArrowRight size={15} />
+                  </button>
+                </div>
+              )}
+              <div className="config-grid">
+                <nav className="client-list" aria-label="选择 AI 客户端">
+                  {clients.map(({ id, name, note, icon: Icon, tone }) => (
+                    <button
+                      key={id}
+                      className="client-option"
+                      aria-pressed={host === id}
+                      disabled={!!busy || !!confirm}
+                      onClick={() => setHost(id)}
+                    >
+                      <span className={`client-icon ${tone}`}>
+                        <Icon size={21} strokeWidth={1.8} />
+                      </span>
+                      <span className="client-label">
+                        <strong>{name}</strong>
+                        <small>{note}</small>
+                      </span>
+                      <ChevronRight
+                        className="client-arrow"
+                        size={16}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </nav>
+                <section className="panel profile-panel">
+                  <header className="profile-head">
+                    <span className={`client-icon large ${client.tone}`}>
+                      <client.icon size={23} />
+                    </span>
+                    <div>
+                      <h2>{client.name}</h2>
+                      <p>配置 AgentOS MCP</p>
+                    </div>
+                    <ProfileState profile={activeProfile} />
+                  </header>
+                  <div className="profile-body">
+                    <div className="target-row">
+                      <div>
+                        <h3>写入位置</h3>
+                        <p>
+                          {client.user
+                            ? "选择日常使用的客户端配置或试点配置。"
+                            : "生成补丁后，将它应用到所用的 Harness Profile。"}
+                        </p>
+                      </div>
+                      {client.user && (
+                        <div
+                          className="segments"
+                          role="group"
+                          aria-label="写入位置"
+                        >
+                          <button
+                            disabled={!!busy}
+                            aria-pressed={scope === "user"}
+                            onClick={() =>
+                              setScopes({ ...scopes, [host]: "user" })
+                            }
+                          >
+                            当前用户
+                          </button>
+                          <button
+                            disabled={!!busy}
+                            aria-pressed={scope === "pilot"}
+                            onClick={() =>
+                              setScopes({ ...scopes, [host]: "pilot" })
+                            }
+                          >
+                            试点
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    {activeProfile ? (
+                      <div className="path-row">
+                        <FolderOpen size={17} aria-hidden="true" />
+                        <code>{activeProfile.path}</code>
+                        <span className="format">{client.format}</span>
+                      </div>
+                    ) : (
+                      <p role="status">
+                        {profileError
+                          ? "暂时无法读取配置。"
+                          : "正在检查配置文件…"}
+                      </p>
+                    )}
+                    <dl className="connection-summary">
+                      <div>
+                        <dt>服务名称</dt>
+                        <dd>agentos</dd>
+                      </div>
+                      <div>
+                        <dt>连接方式</dt>
+                        <dd>
+                          {host === "codex" && scope === "pilot"
+                            ? "HTTP"
+                            : "本机桥接"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>服务地址</dt>
+                        <dd>127.0.0.1:8765</dd>
+                      </div>
+                    </dl>
+                    {profileError && (
+                      <Notice
+                        message={{
+                          type: "warn",
+                          text: "读取配置失败。可以切换到试点配置，或交给维护人员处理。",
+                          raw: profileError,
+                        }}
+                      />
+                    )}
+                    {message && <Notice message={message} />}
+                    <div className="buttons config-actions">
+                      <button
+                        className="primary"
+                        disabled={
+                          !activeProfile || !!busy || !activeProfile.changed
+                        }
+                        onClick={() => setConfirm("apply")}
+                      >
+                        <FileCog size={16} />
+                        {scope === "pilot" ? "保存试点配置" : "写入配置"}
+                      </button>
+                      <button
+                        className="action"
+                        disabled={!!busy || !activeProfile}
+                        aria-expanded={previewOpen}
+                        onClick={() => setPreviewOpen(!previewOpen)}
+                      >
+                        <Code2 size={16} />
+                        {previewOpen ? "收起预览" : "预览配置"}
+                      </button>
+                      <button
+                        className="action"
+                        disabled={!!busy || service === "checking"}
+                        onClick={() => void testConnection()}
+                      >
+                        <Plug size={16} />
+                        {busy === "test" ? "正在测试" : "测试连接"}
+                      </button>
+                      {activeProfile?.backup && (
+                        <button
+                          className="link-button"
+                          disabled={!!busy}
+                          onClick={() => setConfirm("rollback")}
+                        >
+                          <RotateCcw size={15} />
+                          恢复上一份
+                        </button>
+                      )}
+                    </div>
+                    {previewOpen && activeProfile && (
+                      <div className="preview">
+                        <div className="panel-heading">
+                          <h3>将写入的 AgentOS 条目</h3>
+                          <button
+                            className="link-button"
+                            onClick={() => void copy(activeProfile.preview)}
+                          >
+                            <Copy size={15} />
+                            {copied === "yes" ? "已复制" : "复制配置"}
+                          </button>
+                        </div>
+                        <pre>{activeProfile.preview}</pre>
+                        {copied === "manual" && (
+                          <p role="status">可以选中配置文本后按 Ctrl+C。</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <footer className="profile-foot">
+                    <span>写入后，在客户端刷新 MCP 工具列表。</span>
+                    <button className="link-button" onClick={() => go("guide")}>
+                      接入说明 <ArrowRight size={15} />
+                    </button>
+                  </footer>
+                </section>
+              </div>
+            </>
+          )}
+          {page === "service" && (
+            <>
+              <header className="page-head">
+                <div>
+                  <h1>AgentOS MCP</h1>
+                  <p>查看本机服务和它提供的 MCP 工具。</p>
+                </div>
+              </header>
+              <section className="panel service-card">
+                <div className="panel-heading">
+                  <div className="service-title">
+                    <span className="client-icon codex large">
+                      <Server size={22} />
+                    </span>
+                    <div>
+                      <h2>AgentOS</h2>
+                      <p>{runtime ? `服务版本 ${runtime}` : "本机 MCP 服务"}</p>
+                    </div>
+                  </div>
+                  <Pill
+                    text={serviceNames[service]}
+                    tone={service === "ready" ? "good" : "warn"}
+                  />
+                </div>
+                <div className="path-row">
+                  <Plug size={17} />
+                  <code>{endpoint}</code>
+                  <button
+                    className="link-button"
+                    onClick={() => void copy(endpoint)}
+                  >
+                    <Copy size={15} />
+                    {copied === "yes" ? "已复制" : "复制地址"}
+                  </button>
+                </div>
+                {copied === "manual" && (
+                  <p role="status">可以选中服务地址手动复制。</p>
+                )}
+                {service === "unavailable" && (
+                  <p>如尚未安装本机服务，请按试点安装说明准备环境。</p>
+                )}
+                {serviceError && (
+                  <details>
+                    <summary>查看诊断信息</summary>
+                    <pre>{serviceError}</pre>
+                  </details>
+                )}
+                <div className="buttons">
+                  <button
+                    className="primary"
+                    disabled={service === "checking" || !!busy}
+                    onClick={() =>
+                      void refreshService(
+                        service === "stopped" || service === "disconnected",
+                      )
+                    }
+                  >
+                    {service === "stopped" || service === "disconnected" ? (
+                      <Play size={16} />
+                    ) : (
+                      <RefreshCw size={16} />
+                    )}
+                    {service === "stopped"
+                      ? "启动本机服务"
+                      : service === "disconnected"
+                        ? "建立连接"
+                        : service === "checking"
+                          ? "正在检查"
+                          : "检查服务"}
+                  </button>
+                  <button
+                    className="action"
+                    onClick={() => void loadTools()}
+                    disabled={!!busy || service !== "ready"}
+                  >
+                    <ListTree size={16} />
+                    {busy === "tools" ? "正在读取" : "读取工具目录"}
+                  </button>
+                </div>
+              </section>
+              {message && <Notice message={message} />}
+              {tools && (
+                <section className="panel tool-panel">
+                  <div className="panel-heading">
+                    <h2>MCP 工具</h2>
+                    <span>{tools.length} 项</span>
+                  </div>
+                  {tools.length ? (
+                    tools.map((tool) => (
+                      <details key={tool.name}>
+                        <summary>{tool.name}</summary>
+                        {tool.description && <p>{tool.description}</p>}
+                        {tool.inputSchema && (
+                          <pre>{JSON.stringify(tool.inputSchema, null, 2)}</pre>
+                        )}
+                      </details>
+                    ))
+                  ) : (
+                    <p>服务没有向 Studio 开放工具。</p>
+                  )}
+                </section>
+              )}
+            </>
+          )}
+          {page === "guide" && (
+            <>
+              <header className="page-head">
+                <div>
+                  <h1>使用说明</h1>
+                  <p>从选择 AI 客户端到验证连接。</p>
+                </div>
+              </header>
+              <section className="panel help-panel">
+                <h2>把 AgentOS MCP 接进去</h2>
+                <ol>
+                  <li>
+                    <strong>选择 AI 客户端</strong>
+                    <p>
+                      打开「AI 客户端」，选择你使用的 Codex、DeepSeek Harness 或
+                      Claude Code。
+                    </p>
+                  </li>
+                  <li>
+                    <strong>预览并保存配置</strong>
+                    <p>
+                      选择写入位置，确认屏幕上显示的配置文件。Codex 和 Claude
+                      Code 支持写入当前用户配置。DeepSeek Harness
+                      可保存试点补丁，用在已安装 MCP 客户端插件的 Profile。
+                    </p>
+                  </li>
+                  <li>
+                    <strong>测试连接，刷新客户端</strong>
+                    <p>
+                      点击「测试连接」检查服务是否响应。保存后，在目标客户端刷新
+                      MCP 工具列表，或重新打开客户端。工具列表里应能找到
+                      agentos。
+                    </p>
+                  </li>
+                </ol>
+                <button className="primary" onClick={() => go("clients")}>
+                  去配置客户端 <ArrowRight size={17} />
+                </button>
+              </section>
+              <section className="panel help-panel">
+                <h2>连接有问题？</h2>
+                <details>
+                  <summary>服务未启动</summary>
+                  <p>
+                    打开「AgentOS MCP」，点击「启动本机服务」或「建立连接」。
+                  </p>
+                </details>
+                <details>
+                  <summary>想撤回刚才的修改</summary>
+                  <p>
+                    回到对应客户端和写入位置，点击「恢复上一份」。如果客户端已经再次修改了
+                    AgentOS 条目，请先核对差异。
+                  </p>
+                </details>
+              </section>
+            </>
+          )}
+        </main>
+      </div>
+      {confirm && activeProfile && (
+        <Confirm
+          mode={confirm}
+          path={activeProfile.path}
+          onClose={() => setConfirm(null)}
+          onAccept={() => void apply(confirm)}
+        />
+      )}
+    </div>
   );
 }
+
 createRoot(document.getElementById("root")!).render(<App />);
