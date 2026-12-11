@@ -15,6 +15,8 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [exe, outputDir] = process.argv.slice(2);
+const environmentOnly = process.argv.includes("--environment-only");
+const checkEnvironment = environmentOnly || process.argv.includes("--environment");
 assert.ok(exe && outputDir);
 await mkdir(outputDir, { recursive: true });
 const reservation = createServer();
@@ -42,8 +44,8 @@ let socket;
 const pageErrors = [];
 const pending = new Map();
 let seq = 0;
-async function until(fn) {
-  const end = Date.now() + 30000;
+async function until(fn, timeoutMs = 30000) {
+  const end = Date.now() + timeoutMs;
   let cause;
   while (Date.now() < end) {
     if (app.exitCode !== null)
@@ -81,7 +83,7 @@ const click = (text, partial = false) =>
       " && x.textContent.trim().startsWith(match)));if(!b||b.disabled)return false;b.click();return true})()",
   );
 const heading = (text) =>
-  evaluate("document.querySelector('h1')?.innerText===" + JSON.stringify(text));
+  evaluate("[...document.querySelectorAll('h1')].find(h=>h.getClientRects().length)?.innerText===" + JSON.stringify(text));
 const contains = (selector, text) =>
   evaluate(
     "document.querySelector(" +
@@ -91,6 +93,7 @@ const contains = (selector, text) =>
       ")",
   );
 async function screenshot(file) {
+  await delay(290);
   const result = await cdp("Page.captureScreenshot", { format: "png" });
   await writeFile(join(outputDir, file), Buffer.from(result.data, "base64"));
 }
@@ -126,7 +129,7 @@ try {
   await cdp("Runtime.enable", {});
   await until(() => heading("AI 客户端"));
   await until(() => contains(".profile-body", "config.toml"));
-  await until(() => contains(".sidebar-footer", "服务已就绪"));
+  if (!environmentOnly) await until(() => contains(".sidebar-footer", "服务已就绪"));
   assert.ok(!(await contains(".sidebar-nav", "采购任务")));
   const colors =
     await evaluate(`[...document.querySelectorAll("main *, .sidebar *")].flatMap(e => {
@@ -138,43 +141,112 @@ try {
   );
   await screenshot("mcp-console.png");
 
-  await until(() => click("预览配置"));
-  await until(() => contains(".preview", "mcp_servers.agentos"));
-  assert.ok(await contains(".preview", 'args = ["relay", "codex"]'));
-  await until(() => click("写入配置"));
-  await until(() => contains("dialog", "写入 AgentOS MCP 配置"));
-  await until(() => click("确认写入"));
-  await until(() => contains(".profile-head", "已写入"));
-  let saved = await readFile(config, "utf8");
-  assert.ok(
-    saved.includes("[mcp_servers.keep]") &&
-      saved.includes("fixture-model") &&
-      saved.includes("[mcp_servers.agentos]"),
-  );
-  await until(() => click("测试连接"));
-  await until(() => contains(".notice.good", "连接测试"));
-  await screenshot("mcp-codex-configured.png");
-  await appendFile(config, '\n[mcp_servers.extra]\ncommand="node"\n');
-  await until(() => click("恢复上一份"));
-  await until(() => click("确认恢复"));
-  await until(() => contains(".notice.good", "已恢复"));
-  saved = await readFile(config, "utf8");
-  assert.ok(
-    !saved.includes("[mcp_servers.agentos]") &&
+  if (!environmentOnly) {
+
+    await until(() => click("预览配置"));
+    await until(() => contains(".preview", "mcp_servers.agentos"));
+    assert.ok(await contains(".preview", 'args = ["relay", "codex"]'));
+    await until(() => click("写入配置"));
+    await until(() => contains("dialog", "写入 AgentOS MCP 配置"));
+    await until(() => click("确认写入"));
+    await until(() => contains(".profile-head", "已写入"));
+    let saved = await readFile(config, "utf8");
+    assert.ok(
       saved.includes("[mcp_servers.keep]") &&
-      saved.includes("[mcp_servers.extra]"),
-  );
+        saved.includes("fixture-model") &&
+        saved.includes("[mcp_servers.agentos]"),
+    );
+    await until(() => click("测试连接"));
+    await until(() => contains(".notice.good", "连接测试"));
+    await screenshot("mcp-codex-configured.png");
+    await appendFile(config, '\n[mcp_servers.extra]\ncommand="node"\n');
+    await until(() => click("恢复上一份"));
+    await until(() => click("确认恢复"));
+    await until(() => contains(".notice.good", "已恢复"));
+    saved = await readFile(config, "utf8");
+    assert.ok(
+      !saved.includes("[mcp_servers.agentos]") &&
+        saved.includes("[mcp_servers.keep]") &&
+        saved.includes("[mcp_servers.extra]"),
+    );
 
-  await until(() => click("DeepSeek Harness", true));
-  await until(() => contains(".profile-body", "cordis.patch.yml"));
-  await until(() => click("预览配置"));
-  await until(() => contains(".preview", "@deepseek-ai/dsh-mcp-client"));
+    await until(() => click("DeepSeek Harness", true));
+    await until(() => contains(".profile-body", "cordis.patch.yml"));
+    await until(() => click("预览配置"));
+    await until(() => contains(".preview", "@deepseek-ai/dsh-mcp-client"));
 
-  await until(() => click("AgentOS MCP"));
-  await until(() => heading("AgentOS MCP"));
-  await until(() => click("读取工具目录"));
-  await until(() => contains(".tool-panel", "runtime.health"));
-  await screenshot("mcp-tools.png");
+    await until(() => click("AgentOS MCP"));
+    await until(() => heading("AgentOS MCP"));
+    await until(() => click("读取工具目录"));
+    await until(() => contains(".tool-panel", "runtime.health"));
+    await screenshot("mcp-tools.png");
+  }
+
+
+  if (checkEnvironment) {
+    await until(() => click("环境与组件"));
+    await until(() => heading("环境与组件"));
+    await until(() => click("检查全部环境"));
+    await until(() => contains(".env-categories", "Windows"), 75000);
+    await screenshot("environment-manager.png");
+
+    await until(() => click("导出诊断报告"));
+    const firstPath = await until(() => evaluate("document.querySelector('.env-export-path')?.textContent"));
+    const before = JSON.parse(await readFile(firstPath, "utf8"));
+    assert.ok(before.profiles.some((item) => item.id === "core-runtime"));
+    assert.ok(before.profiles.some((item) => item.id === "mall-lab"));
+    assert.ok(before.distros.length > 0);
+    assert.ok(before.checks.some((item) => item.componentId === "java"));
+    assert.ok(before.checks.some((item) => item.componentId === "maven"));
+    assert.ok(before.checks.every((item) => item.componentId && item.scope && item.status && item.reason));
+    const scanFile = process.argv.includes("--install-maven") ? "environment-before.json" : "environment-current.json";
+    await writeFile(join(outputDir, scanFile), JSON.stringify(before, null, 2) + "\n");
+
+    const allowance = await cdp("Runtime.evaluate", {
+      expression: "window.__TAURI_INTERNALS__.invoke('environment_plan', {componentIds:['arbitrary.exe']})",
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    assert.equal(allowance.result.value.items.length, 0);
+    assert.equal(allowance.result.value.unavailable[0].componentId, "arbitrary.exe");
+    if (process.argv.includes("--install-maven")) {
+      await until(() => evaluate(
+        "(()=>{const special=[...document.querySelectorAll('.env-component input')].find((item)=>/Maven/i.test(item.getAttribute('aria-label'))); if(!special)return false; special.click(); return true})()",
+      ));
+      await until(() => click("补齐所选组件", true));
+      await until(() => contains("[role=dialog],dialog", "Maven"));
+      assert.ok(await contains("[role=dialog],dialog", "SHA-256"));
+      const planText = await evaluate("document.querySelector('[role=dialog],dialog')?.innerText");
+      await writeFile(join(outputDir, "environment-install-plan.txt"), planText + "\n");
+      await screenshot("environment-install-plan.png");
+      await until(() => click("确认并安装", true));
+      await until(() => evaluate("document.querySelector('.env-page')?.getAttribute('aria-busy')==='false'"), 580000);
+      const history = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_history')",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      const receipts = history.result.value;
+      for (const id of ["java", "maven"]) {
+        const receipt = receipts.find((item) => item.componentId === id);
+        assert.ok(receipt && ["READY", "ALREADY_READY"].includes(receipt.status), JSON.stringify(receipt));
+        assert.match(receipt.sha256, /^[a-f0-9]{64}$/);
+      }
+      await writeFile(join(outputDir, "environment-install-history.json"), JSON.stringify(receipts, null, 2) + "\n");
+      await until(() => click("导出诊断报告"));
+      const afterPath = await until(async () => {
+        const path = await evaluate("document.querySelector('.env-export-path')?.textContent");
+        return path && path !== firstPath ? path : false;
+      });
+      const after = JSON.parse(await readFile(afterPath, "utf8"));
+      for (const id of ["java", "maven"]) {
+        assert.ok(after.checks.some((item) => item.componentId === id &&
+          item.scope.toLowerCase().includes("windows") && item.status.toLowerCase() === "ready"));
+      }
+      await writeFile(join(outputDir, "environment-after.json"), JSON.stringify(after, null, 2) + "\n");
+      await screenshot("environment-after-install.png");
+    }
+  }
 
   await until(() => click("使用说明"));
   await until(() => heading("使用说明"));
@@ -193,13 +265,15 @@ try {
     app: await evaluate("document.title"),
     surface: target.url,
     monochrome: true,
-    liveGatewayHealth: true,
-    codexPreviewWriteRollback: true,
-    preservedUnrelatedConfig: true,
-    deepSeekProfilePreview: true,
-    toolsList: true,
+    liveGatewayHealth: !environmentOnly,
+    codexPreviewWriteRollback: !environmentOnly,
+    preservedUnrelatedConfig: !environmentOnly,
+    deepSeekProfilePreview: !environmentOnly,
+    toolsList: !environmentOnly,
     purchasePagesAbsent: true,
     compactWidth: 800,
+    environmentScanAndExport: checkEnvironment,
+    environmentApprovedInstall: process.argv.includes("--install-maven"),
   };
   await writeFile(
     join(outputDir, "studio-ui-check.json"),

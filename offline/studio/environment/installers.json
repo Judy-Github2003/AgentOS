@@ -1,0 +1,46 @@
+[
+  {
+    "componentId": "java",
+    "name": "Temurin JDK 17",
+    "version": "17.0.21.1+2",
+    "publisher": "Eclipse Adoptium",
+    "source": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip",
+    "checksumSource": "https://api.github.com/repos/adoptium/temurin17-binaries/releases/tags/jdk-17.0.21.1%2B2",
+    "sha256": "eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87",
+    "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+    "estimatedBytes": 191150540,
+    "architecture": "x86_64",
+    "dependencies": [],
+    "postCheck": "检查 java -version 和 javac.exe"
+  },
+  {
+    "componentId": "maven",
+    "name": "Apache Maven",
+    "version": "3.9.16",
+    "publisher": "Apache Software Foundation",
+    "source": "https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip",
+    "checksumSource": "https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip.sha512",
+    "sha256": "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce",
+    "license": "Apache-2.0",
+    "estimatedBytes": 9395475,
+    "architecture": "x86_64",
+    "dependencies": [
+      "java"
+    ],
+    "postCheck": "使用 AgentOS 私有 JDK 运行 Maven --version"
+  },
+  {
+    "componentId": "node",
+    "name": "Node.js 22 LTS",
+    "version": "22.24.0",
+    "publisher": "Node.js project",
+    "source": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip",
+    "checksumSource": "https://nodejs.org/dist/v22.24.0/SHASUMS256.txt",
+    "sha256": "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366",
+    "license": "MIT",
+    "estimatedBytes": 35732120,
+    "architecture": "x86_64",
+    "dependencies": [],
+    "postCheck": "检查 node --version 和 npm 入口文件"
+  }
+]

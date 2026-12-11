@@ -1,5 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use std::{os::windows::process::CommandExt, process::Command};
+mod environment;
+mod installer;
+
+use std::{os::windows::process::CommandExt, process::Command, sync::Arc};
 #[tauri::command]
 async fn control(action: String, bundle: Option<String>) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -118,9 +121,56 @@ async fn control(action: String, bundle: Option<String>) -> Result<String, Strin
     .await
     .map_err(|e| e.to_string())?
 }
+#[tauri::command]
+async fn environment_scan(
+    profile: Option<String>,
+    distro: Option<String>,
+) -> Result<environment::Snapshot, String> {
+    tauri::async_runtime::spawn_blocking(move || environment::scan(profile.as_deref(), distro.as_deref()))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn environment_plan(
+    state: tauri::State<'_, Arc<installer::Manager>>,
+    component_ids: Vec<String>,
+) -> Result<installer::InstallPlan, String> {
+    let manager = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || manager.plan(component_ids))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn environment_install(
+    state: tauri::State<'_, Arc<installer::Manager>>,
+    plan_id: String,
+    approved: bool,
+) -> Result<Vec<installer::InstallReceipt>, String> {
+    let manager = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || manager.install(&plan_id, approved))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn environment_history() -> Result<Vec<installer::InstallReceipt>, String> {
+    installer::history()
+}
+
+#[tauri::command]
+fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
+    installer::export(snapshot)
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![control])
+        .manage(Arc::new(installer::Manager::default()))
+        .invoke_handler(tauri::generate_handler![
+            control, environment_scan, environment_plan, environment_install, environment_history,
+            environment_export
+        ])
         .run(tauri::generate_context!())
         .expect("Studio launch");
 }

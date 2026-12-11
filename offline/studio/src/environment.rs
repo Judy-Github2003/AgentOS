@@ -1,0 +1,1158 @@
+//! Read-only environment inventory. Only the selected caller action can wake a stopped guest.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    env,
+    io::{Read, Write},
+    net::{Ipv4Addr, SocketAddrV4, TcpStream},
+    os::windows::process::CommandExt,
+    path::PathBuf,
+    process::{Command, Stdio},
+    sync::mpsc,
+    thread,
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+const HIDDEN: u32 = 0x08000000;
+const OUTPUT_CAP: usize = 64 * 1024;
+const CATALOG: &str = include_str!("../environment/catalog.json");
+const HOST_PROBE: &str = include_str!("../environment/host-probe.ps1");
+const GUEST_PROBE: &str = include_str!("../environment/guest-probe.sh");
+const PROFILES: [(&str, &str, &str); 6] = [
+    (
+        "core-runtime",
+        "Core Runtime",
+        "运行本机 AgentOS 服务与 MCP。",
+    ),
+    (
+        "browser-automation",
+        "业务与浏览器自动化",
+        "使用 AgentOS Browser Pack 操作业务网页。",
+    ),
+    (
+        "build-development",
+        "构建与开发",
+        "编译 Studio、运行时和业务适配器。",
+    ),
+    (
+        "discovery",
+        "Discovery 诊断",
+        "检查可选研究工具、内核接口与当前会话权限。",
+    ),
+    (
+        "virtualization",
+        "虚拟化",
+        "检查 WSL 2 及可选的虚拟机平台。",
+    ),
+    (
+        "mall-lab",
+        "Mall 实验室",
+        "构建 Mall 后端和 H5，在独立容器环境复验业务。",
+    ),
+];
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Status {
+    Ready,
+    Missing,
+    VersionMismatch,
+    Incompatible,
+    PermissionRequired,
+    RestartRequired,
+    ManualAction,
+    Optional,
+    Experimental,
+    NotApplicable,
+    CheckFailed,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Item {
+    id: String,
+    name: String,
+    category: String,
+    profiles: Vec<String>,
+    required_by: Vec<String>,
+    scopes: Vec<String>,
+    publisher: String,
+    official_source: String,
+    license: String,
+    version_policy: Option<VersionPolicy>,
+    risk: String,
+    install_action: String,
+    requires_admin: bool,
+    requires_restart: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VersionPolicy {
+    kind: String,
+    value: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Profile {
+    id: &'static str,
+    name: &'static str,
+    description: &'static str,
+    required_ids: Vec<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Distro {
+    name: String,
+    version: u8,
+    state: &'static str,
+    managed: bool,
+    inspected: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Check {
+    component_id: String,
+    name: String,
+    scope: String,
+    detected_version: Option<String>,
+    required_version: Option<String>,
+    status: Status,
+    reason: String,
+    official_source: String,
+    publisher: String,
+    license: String,
+    install_action: &'static str,
+    post_check: String,
+    risk: String,
+    installable: bool,
+    requires_admin: bool,
+    requires_restart: bool,
+    profiles: Vec<String>,
+    required_by: Vec<String>,
+    category: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Snapshot {
+    captured_at: String,
+    profiles: Vec<Profile>,
+    checks: Vec<Check>,
+    distros: Vec<Distro>,
+    notes: Vec<String>,
+}
+
+struct Observation {
+    status: Status,
+    data: String,
+    reason: String,
+}
+
+impl Observation {
+    fn ready(data: impl Into<String>, reason: impl Into<String>) -> Self {
+        Self {
+            status: Status::Ready,
+            data: data.into(),
+            reason: reason.into(),
+        }
+    }
+
+    fn problem(status: Status, reason: impl Into<String>) -> Self {
+        Self {
+            status,
+            data: String::new(),
+            reason: reason.into(),
+        }
+    }
+}
+
+type Observations = BTreeMap<String, Observation>;
+
+struct Output {
+    success: bool,
+    text: String,
+}
+
+fn decode(bytes: &[u8]) -> String {
+    if bytes.starts_with(&[0xff, 0xfe])
+        || bytes.iter().take(40).filter(|&&byte| byte == 0).count() > 5
+    {
+        let units: Vec<u16> = bytes
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        String::from_utf16_lossy(&units)
+            .trim_start_matches('\u{feff}')
+            .to_owned()
+    } else {
+        String::from_utf8_lossy(bytes)
+            .trim_start_matches('\u{feff}')
+            .to_owned()
+    }
+}
+
+fn drain(mut reader: impl Read + Send + 'static) -> mpsc::Receiver<Vec<u8>> {
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        let mut saved = Vec::new();
+        let mut buffer = [0; 4096];
+        while let Ok(count) = reader.read(&mut buffer) {
+            if count == 0 {
+                break;
+            }
+            let keep = count.min(OUTPUT_CAP.saturating_sub(saved.len()));
+            saved.extend_from_slice(&buffer[..keep]);
+        }
+        let _ = tx.send(saved);
+    });
+    rx
+}
+
+fn bounded(
+    mut command: Command,
+    input: Option<&'static [u8]>,
+    deadline: Duration,
+) -> Result<Output, String> {
+    command
+        .creation_flags(HIDDEN)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        });
+    let mut child = command.spawn().map_err(|error| error.to_string())?;
+    let stdout = drain(child.stdout.take().ok_or("诊断输出管道不可用")?);
+    let stderr = drain(child.stderr.take().ok_or("诊断错误管道不可用")?);
+    if let Some(input) = input {
+        let mut writer = child.stdin.take().ok_or("诊断输入管道不可用")?;
+        thread::spawn(move || {
+            let _ = writer.write_all(input);
+        });
+    }
+    let start = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if start.elapsed() < deadline => thread::sleep(Duration::from_millis(20)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("检测已超时".into());
+            }
+            Err(error) => {
+                let _ = child.kill();
+                return Err(error.to_string());
+            }
+        }
+    };
+    let output = stdout
+        .recv_timeout(Duration::from_millis(200))
+        .unwrap_or_default();
+    let error = stderr
+        .recv_timeout(Duration::from_millis(200))
+        .unwrap_or_default();
+    let result = if output.is_empty() { &error } else { &output };
+    Ok(Output {
+        success: status.success(),
+        text: decode(result).trim().to_owned(),
+    })
+}
+
+fn powershell() -> Command {
+    let mut cmd = Command::new(system32().join("WindowsPowerShell/v1.0/powershell.exe"));
+    cmd.args(["-NoLogo", "-NoProfile", "-NonInteractive"]);
+    cmd
+}
+
+fn system32() -> PathBuf {
+    PathBuf::from(env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into()))
+        .join("System32")
+}
+
+fn first_line(text: &str) -> String {
+    text.lines()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("")
+        .trim()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(350)
+        .collect()
+}
+
+fn host_probe() -> Result<Value, String> {
+    let mut cmd = powershell();
+    cmd.args(["-Command", HOST_PROBE]);
+    let out = bounded(cmd, None, Duration::from_secs(12))?;
+    if !out.success || out.text.is_empty() {
+        return Err("Windows CIM 检测失败".into());
+    }
+    serde_json::from_str(&out.text).map_err(|error| format!("Windows 检测结果无法解析：{error}"))
+}
+
+fn wsl_call(args: &[&str]) -> Result<Output, String> {
+    let mut cmd = Command::new(system32().join("wsl.exe"));
+    cmd.args(args);
+    bounded(cmd, None, Duration::from_secs(8))
+}
+
+fn parse_distros(list: &str, running: &BTreeSet<String>) -> Vec<Distro> {
+    let mut distros = Vec::new();
+    for line in list.lines() {
+        let row = line.trim().trim_start_matches('*').trim();
+        let columns: Vec<_> = row.split_whitespace().collect();
+        let Some(version) = columns.last().and_then(|val| val.parse::<u8>().ok()) else {
+            continue;
+        };
+        if columns.len() < 3 || !matches!(version, 1 | 2) {
+            continue;
+        }
+        // The state label is localized. Where available, match inventory names from
+        // WSL's --running list; the standard state column is a single localized word.
+        let name = columns[..columns.len() - 2].join(" ");
+        let state = if running.contains(&name) {
+            "running"
+        } else {
+            "stopped"
+        };
+        distros.push(Distro {
+            managed: managed_name(&name),
+            name,
+            version,
+            state,
+            inspected: false,
+        });
+    }
+    distros
+}
+
+fn managed_name(name: &str) -> bool {
+    name.eq_ignore_ascii_case("AgentOS-Debian") || name.eq_ignore_ascii_case("AgentOS-Debian-Pilot")
+}
+
+fn engine_distro(name: &str) -> bool {
+    name.eq_ignore_ascii_case("docker-desktop") || name.eq_ignore_ascii_case("docker-desktop-data")
+}
+
+fn inventory() -> (Vec<Distro>, Observation, bool) {
+    let list = match wsl_call(&["--list", "--verbose"]) {
+        Ok(out) if out.success => out.text,
+        Ok(out) => {
+            return (
+                Vec::new(),
+                Observation::problem(
+                    Status::ManualAction,
+                    format!("WSL 返回：{}", first_line(&out.text)),
+                ),
+                false,
+            );
+        }
+        Err(error) => {
+            return (
+                Vec::new(),
+                Observation::problem(Status::CheckFailed, error),
+                false,
+            );
+        }
+    };
+    let running_out = wsl_call(&["--list", "--running", "--quiet"]);
+    let observed = running_out.as_ref().is_ok_and(|out| out.success);
+    let names = running_out
+        .ok()
+        .filter(|out| out.success)
+        .map(|out| out.text)
+        .unwrap_or_default();
+    let running = names
+        .lines()
+        .map(str::trim)
+        .filter(|row| !row.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let distros = parse_distros(&list, &running);
+    let wsl = if distros.iter().any(|d| d.version == 2) {
+        let detected = wsl_call(&["--version"])
+            .ok()
+            .filter(|out| out.success)
+            .map(|out| first_line(&out.text))
+            .filter(|line| !line.is_empty())
+            .unwrap_or_else(|| "WSL 2".into());
+        Observation::ready(detected, "已枚举到至少一个 WSL 2 发行版")
+    } else if distros.is_empty() {
+        Observation::problem(Status::ManualAction, "WSL 可运行，当前未发现注册的发行版")
+    } else {
+        Observation::problem(Status::Incompatible, "只发现 WSL 1 发行版")
+    };
+    (distros, wsl, observed)
+}
+
+fn inspect_guest(name: &str) -> Result<Observations, String> {
+    let mut cmd = Command::new(system32().join("wsl.exe"));
+    cmd.args(["--distribution", name, "--exec", "/bin/sh", "-s"]);
+    let input = GUEST_PROBE.trim_start_matches('\u{feff}').as_bytes();
+    let output = bounded(cmd, Some(input), Duration::from_secs(50))?;
+    if !output.success {
+        return Err(format!("访客检测失败：{}", first_line(&output.text)));
+    }
+    let mut items = Observations::new();
+    for line in output.text.lines() {
+        let values: Vec<_> = line.splitn(3, '\t').collect();
+        if let [id, status, data] = values.as_slice() {
+            let status: Status = serde_json::from_value(Value::String((*status).into()))
+                .map_err(|error| format!("访客检测状态无法识别：{error}"))?;
+            let obs = if status == Status::Ready {
+                Observation::ready(*data, "当前访客实测")
+            } else {
+                Observation::problem(status, *data)
+            };
+            items.insert((*id).into(), obs);
+        }
+    }
+    if !items.contains_key("wsl-distro") {
+        return Err("访客未返回有效的环境清单".into());
+    }
+    Ok(items)
+}
+
+fn path_executable(name: &str) -> Option<PathBuf> {
+    env::split_paths(&env::var_os("PATH")?)
+        .filter(|dir| dir.is_absolute())
+        .map(|dir| dir.join(name))
+        .find(|path| {
+            path.is_file()
+                && !path.ancestors().any(|dir| {
+                    dir.file_name()
+                        .is_some_and(|part| part.eq_ignore_ascii_case("WindowsApps"))
+                })
+        })
+}
+
+fn studio_build() -> Option<PathBuf> {
+    Some(PathBuf::from(env::var_os("LOCALAPPDATA")?).join("AgentOS-Studio-Build"))
+}
+
+fn version_command(name: &str) -> Option<Command> {
+    if let Some(path) = path_executable(name) {
+        return Some(Command::new(path));
+    }
+    let build = studio_build()?;
+    match name {
+        "rustc.exe" | "cargo.exe" | "rustup.exe" => {
+            let path = build.join("cargo/bin").join(name);
+            if !path.is_file() {
+                return None;
+            }
+            let mut cmd = Command::new(path);
+            cmd.env("CARGO_HOME", build.join("cargo"))
+                .env("RUSTUP_HOME", build.join("rustup"))
+                .env("RUSTUP_TOOLCHAIN", "stable-x86_64-pc-windows-gnullvm");
+            Some(cmd)
+        }
+        "clang.exe" | "clang++.exe" | "llvm-objdump.exe" => {
+            let path = build.join("llvm-mingw-20261202-ucrt-x86_64/bin").join(name);
+            path.is_file().then(|| Command::new(path))
+        }
+        _ => None,
+    }
+}
+
+struct VersionProbe {
+    id: &'static str,
+    commands: &'static [&'static str],
+    args: &'static [&'static str],
+}
+
+const WINDOWS_TOOLS: &[VersionProbe] = &[
+    VersionProbe {
+        id: "rust",
+        commands: &["rustc.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "cargo",
+        commands: &["cargo.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "rustup",
+        commands: &["rustup.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "rust-targets",
+        commands: &["rustup.exe"],
+        args: &["target", "list", "--installed"],
+    },
+    VersionProbe {
+        id: "cc",
+        commands: &["gcc.exe", "clang++.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "clang",
+        commands: &["clang.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "llvm",
+        commands: &["llvm-config.exe", "llvm-objdump.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "cmake",
+        commands: &["cmake.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "pkg-config",
+        commands: &["pkg-config.exe", "pkgconf.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "python",
+        commands: &["python.exe", "python3.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "node",
+        commands: &["node.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "npm",
+        commands: &["npm.cmd"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "pnpm",
+        commands: &["pnpm.exe", "pnpm.cmd"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "java",
+        commands: &["javac.exe"],
+        args: &["-version"],
+    },
+    VersionProbe {
+        id: "maven",
+        commands: &["mvn.cmd"],
+        args: &["-B", "-version"],
+    },
+    VersionProbe {
+        id: "git",
+        commands: &["git.exe"],
+        args: &["--version"],
+    },
+    VersionProbe {
+        id: "docker",
+        commands: &["docker.exe"],
+        args: &["version", "--format", "{{.Server.Version}}"],
+    },
+    VersionProbe {
+        id: "compose",
+        commands: &["docker.exe"],
+        args: &["compose", "version", "--short"],
+    },
+    VersionProbe {
+        id: "frida",
+        commands: &["frida.exe"],
+        args: &["--version"],
+    },
+];
+
+fn version_probe(probe: &VersionProbe) -> Observation {
+    let managed = crate::installer::managed_probe(probe.id);
+    if let Some(Ok(ref version)) = managed {
+        return Observation::ready(first_line(version), "AgentOS 私有工具目录中已复验");
+    }
+    let Some(mut command) = probe.commands.iter().find_map(|exe| version_command(exe)) else {
+        if let Some(Err(error)) = managed {
+            return Observation::problem(Status::CheckFailed, error);
+        }
+        return Observation::problem(Status::Missing, "当前工具目录和 PATH 未检测到");
+    };
+    command.args(probe.args);
+    match bounded(command, None, Duration::from_secs(6)) {
+        Ok(output) if output.success && !output.text.is_empty() => {
+            let data = if probe.id == "rust-targets" {
+                output
+                    .text
+                    .lines()
+                    .map(str::trim)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            } else {
+                first_line(&output.text)
+            };
+            Observation::ready(data, "工具已启动并通过版本查询")
+        }
+        Ok(_) if probe.id == "docker" => Observation::problem(
+            Status::ManualAction,
+            "Docker CLI 已安装，当前无法连接 Docker Engine。请检查 Docker Desktop 或所选 context。",
+        ),
+        Ok(output) => Observation::problem(
+            Status::CheckFailed,
+            format!("工具已安装，版本查询未成功。{}", first_line(&output.text)),
+        ),
+        Err(error) => Observation::problem(Status::CheckFailed, error),
+    }
+}
+
+fn w_value(host: &Value, key: &str, optional: bool) -> Observation {
+    match host[key].as_str().filter(|value| !value.trim().is_empty()) {
+        Some(value) => Observation::ready(value, "Windows 当前报告"),
+        None if optional => Observation::problem(Status::Optional, "未检测到，可按需要准备。"),
+        None => Observation::problem(Status::CheckFailed, "Windows 未返回该信息。"),
+    }
+}
+
+fn w_bool(host: &Value, key: &str, reason: &str) -> Observation {
+    match host[key].as_bool() {
+        Some(true) => Observation::ready("已启用", "Windows 当前报告"),
+        Some(false) => Observation::problem(Status::ManualAction, reason),
+        None => Observation::problem(Status::CheckFailed, "Windows 未返回该状态。"),
+    }
+}
+
+fn capacity(value: &Value, minimum_gib: u64, name: &str) -> Observation {
+    match value.as_u64() {
+        Some(bytes) if bytes >= (minimum_gib << 30) => Observation::ready(
+            format!("{:.1} GiB", bytes as f64 / (1_u64 << 30) as f64),
+            format!("{name}满足本机 Mall Lab 检查阈值"),
+        ),
+        Some(bytes) => Observation {
+            status: Status::Incompatible,
+            data: format!("{:.1} GiB", bytes as f64 / (1_u64 << 30) as f64),
+            reason: format!("{name}少于 Mall Lab 检查阈值 {minimum_gib} GiB"),
+        },
+        None => Observation::problem(Status::CheckFailed, "Windows 未返回容量。"),
+    }
+}
+
+// The gateway's loopback route replies with an authentication challenge without
+// requiring the scan to read private credentials or write an audit event.
+fn gateway() -> Observation {
+    let address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 8765);
+    let deadline = Duration::from_millis(600);
+    let Ok(mut socket) = TcpStream::connect_timeout(&address.into(), deadline) else {
+        return Observation::problem(
+            Status::ManualAction,
+            "本机 Gateway 未响应，可在 AgentOS MCP 页面手动启动。",
+        );
+    };
+    let _ = socket.set_read_timeout(Some(deadline));
+    let _ = socket.set_write_timeout(Some(deadline));
+    let request = b"GET /mcp HTTP/1.1\r\nHost: 127.0.0.1:8765\r\nConnection: close\r\n\r\n";
+    let mut buffer = [0_u8; 1024];
+    let response = socket
+        .write_all(request)
+        .and_then(|()| socket.read(&mut buffer));
+    match response {
+        Ok(len) if buffer[..len].starts_with(b"HTTP/1.1 401 ") => Observation::ready(
+            "127.0.0.1:8765/mcp",
+            "本机路由按预期要求认证。可在客户端配置页完成带身份的 MCP 测试。",
+        ),
+        Ok(_) => Observation::problem(
+            Status::CheckFailed,
+            "端口可连，但响应不是预期的 Gateway 认证状态。",
+        ),
+        Err(_) => {
+            Observation::problem(Status::CheckFailed, "端口可连，但 Gateway 未在时限内响应。")
+        }
+    }
+}
+
+fn authenticated_pilot_health() -> Result<(Observation, Observation), String> {
+    let sibling = env::current_exe()
+        .map_err(|error| error.to_string())?
+        .with_file_name("agentos-pilotd.exe");
+    if !sibling.is_file() {
+        return Err("当前启动目录缺少 AgentOS Gateway 诊断程序。".into());
+    }
+    let mut command = Command::new(sibling);
+    command.args(["profile-test", "codex"]);
+    let reply = bounded(command, None, Duration::from_secs(10))?;
+    if !reply.success {
+        return Err("MCP 身份或运行时健康请求未通过。".into());
+    }
+    let parsed: Value =
+        serde_json::from_str(&reply.text).map_err(|_| "MCP Runtime 健康响应不是有效结构。")?;
+    let response = &parsed["structuredContent"];
+    let core = &response["result"];
+    let uid = core["uid"]
+        .as_u64()
+        .filter(|uid| *uid > 0)
+        .ok_or("MCP 健康响应未确认非特权 UID。")?;
+    if parsed["isError"] == true
+        || response["ok"] != true
+        || core["journal"] != "ok"
+        || core["product"] != "AgentOS Core"
+    {
+        return Err("MCP Runtime 或 SQLite 健康检查未通过。".into());
+    }
+    let version = core["version"]
+        .as_str()
+        .ok_or("MCP 健康响应缺少 Core 版本。")?;
+    let sqlite = core["sqlite"]
+        .as_str()
+        .ok_or("MCP 健康响应缺少 SQLite 版本。")?;
+    Ok((
+        Observation::ready(
+            version,
+            format!("经本机 Gateway 调用只读 runtime.health 成功，UID {uid}。"),
+        ),
+        Observation::ready(sqlite, "Runtime 已确认 SQLite 快速完整性检查通过。"),
+    ))
+}
+
+fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observations {
+    let mut data = Observations::new();
+    let values = [
+        ("windows-version", w_value(host, "windows", false)),
+        ("cpu", w_value(host, "cpu", false)),
+        ("powershell", w_value(host, "powershell", false)),
+        ("ram", capacity(&host["ram"], 12, "物理内存")),
+        ("free-disk", capacity(&host["disk"], 20, "系统盘可用空间")),
+        (
+            "hypervisor",
+            w_bool(host, "hypervisor", "Windows 未报告 Hypervisor 运行。"),
+        ),
+        ("webview2", w_value(host, "webview2", false)),
+        ("vmware", w_value(host, "vmware", true)),
+        ("virtualbox", w_value(host, "virtualbox", true)),
+        (
+            "credential-manager",
+            match host["credentials"].as_str() {
+                Some("Disabled") => {
+                    Observation::problem(Status::ManualAction, "Windows 凭据管理器服务被禁用。")
+                }
+                Some(mode) => Observation::ready(mode, "已检查服务和命令可用性，未读取凭据。"),
+                None => Observation::problem(Status::CheckFailed, "无法确认系统凭据管理器可用性。"),
+            },
+        ),
+        (
+            "cheat-engine",
+            match host["cheatEngine"].as_str() {
+                Some(version) => Observation {
+                    status: Status::Experimental,
+                    data: version.into(),
+                    reason: "检测到研究工具文件。实际运行与许可证需单独确认。".into(),
+                },
+                None => Observation::problem(
+                    Status::Optional,
+                    "路径和常见安装位置未检测到，仅研发可选。",
+                ),
+            },
+        ),
+        (
+            "firmware-virtualization",
+            if host["hypervisor"].as_bool() == Some(true) {
+                Observation::ready(
+                    "Hypervisor 正在运行",
+                    "运行状态表明虚拟化已可用。CIM 固件标志可能受 Hypervisor 影响。",
+                )
+            } else {
+                w_bool(host, "firmware", "如需虚拟化，在固件和企业策略中手动检查。")
+            },
+        ),
+        (
+            "admin",
+            match host["admin"].as_bool() {
+                Some(true) => Observation::ready("管理员", "当前进程报告管理员权限。"),
+                Some(false) => {
+                    Observation::problem(Status::Optional, "当前为普通用户。便携工具不要求管理员。")
+                }
+                None => Observation::problem(Status::CheckFailed, "无法读取当前进程权限。"),
+            },
+        ),
+        (
+            "vmp",
+            match host["vmp"].as_u64() {
+                Some(1) => Observation::ready("已启用", "已查询 Windows 可选功能状态。"),
+                Some(2 | 3) if host["vmpPending"] == true => Observation::problem(
+                    Status::RestartRequired,
+                    "Windows 报告功能未启用且存在挂起的系统维护。请确认并手动完成维护。",
+                ),
+                Some(2 | 3) => Observation::problem(
+                    Status::ManualAction,
+                    "Windows 虚拟机平台未启用。请先确认权限和企业策略。",
+                ),
+                _ => Observation::problem(Status::CheckFailed, "CIM 未返回明确的虚拟机平台状态。"),
+            },
+        ),
+        (
+            "hyper-v",
+            match host["hyperVMgmt"].as_str() {
+                Some("permission_or_api") => Observation::problem(
+                    Status::PermissionRequired,
+                    "Hyper-V cmdlet 已安装，当前用户无法读取虚拟机清单。",
+                ),
+                Some(info) => Observation::ready(info, "Hyper-V 管理接口响应。"),
+                None if host["hyperV"] == 1 => Observation::problem(
+                    Status::ManualAction,
+                    "功能已启用，Hyper-V PowerShell 管理接口未确认。",
+                ),
+                None => Observation::problem(Status::Optional, "Hyper-V 未检测到或未启用。"),
+            },
+        ),
+        (
+            "agentos-distro",
+            if distros.iter().any(|d| d.managed && d.version == 2) {
+                let names = distros
+                    .iter()
+                    .filter(|d| d.managed && d.version == 2)
+                    .map(|d| d.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join("、");
+                Observation::ready(
+                    names,
+                    "AgentOS Debian WSL 2 已注册。运行状态及健康检查另列。",
+                )
+            } else {
+                Observation::problem(Status::Missing, "未检测到注册的 AgentOS Debian WSL 2。")
+            },
+        ),
+        (
+            "erp-connectivity",
+            Observation::problem(
+                Status::ManualAction,
+                "在部署完成或配置业务地址后，使用对应业务连接进行核验。自动扫描不会探测 LAN。",
+            ),
+        ),
+        ("wsl2", wsl),
+        ("gateway", gateway()),
+    ];
+    data.extend(values.into_iter().map(|(id, value)| (id.into(), value)));
+    data
+}
+
+fn numeric_version(value: &str) -> Option<(u32, u32, u32)> {
+    value.split_whitespace().find_map(|token| {
+        let version = token
+            .trim_start_matches(['v', '"', '(', '['])
+            .split(|ch: char| !ch.is_ascii_digit() && ch != '.')
+            .next()?;
+        let mut pieces = version.split('.');
+        let major = pieces.next()?.parse().ok()?;
+        let minor = pieces.next()?.parse().ok()?;
+        let patch = pieces
+            .next()
+            .and_then(|part| part.parse().ok())
+            .unwrap_or(0);
+        Some((major, minor, patch))
+    })
+}
+
+fn matches_policy(version: &str, policy: &VersionPolicy) -> bool {
+    let Some((major, minor, patch)) = numeric_version(version) else {
+        return false;
+    };
+    match policy.kind.as_str() {
+        "major" => policy.value.parse().is_ok_and(|value: u32| major == value),
+        "exact" => numeric_version(&policy.value) == Some((major, minor, patch)),
+        "mall-node" => ((major, minor) >= (20, 19) && major == 20) || (major, minor) >= (22, 12),
+        "compose-cli" => matches!(major, 2 | 5),
+        _ => false,
+    }
+}
+
+fn check(item: &Item, scope: &str, observation: &Observation) -> Check {
+    let detected_version = (!observation.data.is_empty()).then(|| observation.data.clone());
+    let required_version = item
+        .version_policy
+        .as_ref()
+        .map(|policy| policy.value.clone());
+    let (status, reason) = match &item.version_policy {
+        Some(policy)
+            if observation.status == Status::Ready
+                && !matches_policy(&observation.data, policy) =>
+        {
+            (
+                Status::VersionMismatch,
+                format!("当前版本不满足 {}。", policy.value),
+            )
+        }
+        _ if observation.status == Status::Missing && item.required_by.is_empty() => {
+            (Status::Optional, observation.reason.clone())
+        }
+        _ => (observation.status, observation.reason.clone()),
+    };
+    let installable = scope == "windows"
+        && env::consts::ARCH == "x86_64"
+        && item.install_action == "managed-portable";
+    Check {
+        component_id: item.id.clone(),
+        name: item.name.clone(),
+        scope: scope.into(),
+        detected_version,
+        required_version,
+        status,
+        reason,
+        official_source: item.official_source.clone(),
+        publisher: item.publisher.clone(),
+        license: item.license.clone(),
+        install_action: if installable {
+            "managed-portable"
+        } else {
+            "manual"
+        },
+        post_check: format!("重新运行 {} 检测，记录当前版本和状态。", item.name),
+        risk: item.risk.clone(),
+        installable,
+        requires_admin: item.requires_admin,
+        requires_restart: item.requires_restart,
+        profiles: item.profiles.clone(),
+        required_by: item.required_by.clone(),
+        category: item.category.clone(),
+    }
+}
+
+fn read_catalog() -> Result<Vec<Item>, String> {
+    let items: Vec<Item> = serde_json::from_str(CATALOG.trim_start_matches('\u{feff}'))
+        .map_err(|error| format!("环境组件目录格式无效：{error}"))?;
+    let mut ids = BTreeSet::new();
+    for item in &items {
+        if !ids.insert(item.id.as_str())
+            || item.id.is_empty()
+            || item.name.is_empty()
+            || !item
+                .id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            || !item.official_source.starts_with("https://")
+            || item.license.is_empty()
+            || item.publisher.is_empty()
+            || item.scopes.is_empty()
+            || item
+                .scopes
+                .iter()
+                .any(|scope| !matches!(scope.as_str(), "windows" | "wsl" | "managed-wsl"))
+            || item
+                .profiles
+                .iter()
+                .any(|profile| !PROFILES.iter().any(|(id, _, _)| *id == profile))
+            || item
+                .required_by
+                .iter()
+                .any(|profile| !item.profiles.contains(profile))
+            || item.version_policy.as_ref().is_some_and(|policy| {
+                policy.value.is_empty()
+                    || !matches!(policy.kind.as_str(), "exact" | "major" | "mall-node" | "compose-cli")
+            })
+        {
+            return Err(format!("环境组件目录规则无效：{}", item.id));
+        }
+    }
+    if items.is_empty() {
+        return Err("环境组件目录为空".into());
+    }
+    Ok(items)
+}
+
+fn include(item: &Item, profile: Option<&str>) -> bool {
+    profile.is_none_or(|profile| {
+        item.profiles.is_empty() || item.profiles.iter().any(|id| id == profile)
+    })
+}
+
+pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, String> {
+    let items = read_catalog()?;
+    if profile.is_some_and(|profile| !PROFILES.iter().any(|(id, _, _)| *id == profile)) {
+        return Err("未知环境配置档案".into());
+    }
+    let (host_result, (mut distros, wsl, observed_running)) = thread::scope(|scope| {
+        let host = scope.spawn(host_probe);
+        let guest = inventory();
+        (
+            host.join()
+                .unwrap_or_else(|_| Err("Windows 检测异常退出".into())),
+            guest,
+        )
+    });
+    if let Some(name) = distro {
+        if engine_distro(name) || !distros.iter().any(|candidate| candidate.name == name) {
+            return Err(
+                "请选择已注册的用户 WSL 发行版。Docker Desktop 内部发行版仅做清单登记。".into(),
+            );
+        }
+    }
+    if !observed_running {
+        for entry in &mut distros {
+            entry.state = "unknown";
+        }
+    }
+    let selected: Vec<_> = items.iter().filter(|item| include(item, profile)).collect();
+    let (guest_runs, tool_runs) = thread::scope(|scope| {
+        let guests: Vec<_> = distros
+            .iter()
+            .filter(|entry| {
+                !engine_distro(&entry.name)
+                    && (distro == Some(entry.name.as_str())
+                        || (distro.is_none() && entry.state == "running"))
+            })
+            .map(|entry| (&entry.name, scope.spawn(|| inspect_guest(&entry.name))))
+            .collect();
+        let tools: Vec<_> = WINDOWS_TOOLS
+            .iter()
+            .filter(|probe| selected.iter().any(|item| item.id == probe.id))
+            .map(|probe| (probe.id, scope.spawn(|| version_probe(probe))))
+            .collect();
+        let guests: BTreeMap<_, _> = guests
+            .into_iter()
+            .map(|(name, run)| {
+                (
+                    name.clone(),
+                    run.join()
+                        .unwrap_or_else(|_| Err("发行版检测异常退出".into())),
+                )
+            })
+            .collect();
+        let tools: Observations = tools
+            .into_iter()
+            .map(|(id, run)| {
+                (
+                    id.into(),
+                    run.join().unwrap_or_else(|_| {
+                        Observation::problem(Status::CheckFailed, "宿主版本检测异常退出")
+                    }),
+                )
+            })
+            .collect();
+        (guests, tools)
+    });
+    for entry in &mut distros {
+        if let Some(Ok(result)) = guest_runs.get(&entry.name) {
+            entry.state = "running";
+            entry.inspected = true;
+            entry.managed = result
+                .get("__managed")
+                .is_some_and(|value| value.status == Status::Ready);
+        }
+    }
+    let mut notes = vec![
+        "常规扫描仅检查正在运行的用户 WSL 发行版。显式选择并扫描某个已注册发行版会启动它。Docker Desktop 内部发行版始终仅登记。".into(),
+        "工具未安装、服务未运行、内核接口与当前权限分别标记。扫描不会挂载接口、装载 BPF、注入进程或调整系统策略。".into(),
+        "同名工具可能分布于不同宿主与发行版。部署前请在实际执行环境核对对应项目。".into(),
+    ];
+    if let Err(error) = &host_result {
+        notes.push(error.clone());
+    }
+    if !observed_running {
+        notes.push("无法确认 WSL 当前运行状态。为保护环境，常规扫描未启动任何访客。".into());
+    }
+    let host = host_result.unwrap_or(Value::Null);
+    let captured_at = host["capturedAt"]
+        .as_str()
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_millis()
+                .to_string()
+        });
+    let mut win = windows_checks(&host, wsl, &distros);
+    win.extend(tool_runs);
+    let pilot_health = if selected.iter().any(|item| item.id == "runtime-health")
+        && win
+            .get("gateway")
+            .is_some_and(|gateway| gateway.status == Status::Ready)
+        && distros
+            .iter()
+            .any(|entry| entry.name == "AgentOS-Debian-Pilot" && entry.inspected && entry.managed)
+    {
+        Some(authenticated_pilot_health())
+    } else {
+        None
+    };
+    let authenticated_failed = pilot_health
+        .as_ref()
+        .and_then(|result| result.as_ref().err())
+        .map(|error| Observation::problem(Status::ManualAction, error));
+    let fail = Observation::problem(Status::CheckFailed, "诊断未返回该组件的可核验结果。");
+    let mut checks: Vec<_> = selected
+        .iter()
+        .filter(|item| item.scopes.iter().any(|scope| scope == "windows"))
+        .map(|item| check(item, "windows", win.get(&item.id).unwrap_or(&fail)))
+        .collect();
+    for entry in &distros {
+        let scope = format!("wsl:{}", entry.name);
+        let result = guest_runs.get(&entry.name);
+        let not_inspected = if engine_distro(&entry.name) {
+            Observation::problem(
+                Status::NotApplicable,
+                "Docker Desktop 内部发行版。只登记，不进入。",
+            )
+        } else if let Some(Err(error)) = result {
+            Observation::problem(Status::CheckFailed, error)
+        } else if entry.state == "running" {
+            Observation::problem(Status::ManualAction, "本次扫描选择了其他发行版。")
+        } else {
+            Observation::problem(
+                Status::ManualAction,
+                "本次未启动或进入发行版。需要时可显式选择它进行扫描。",
+            )
+        };
+        if let Some(Ok(guest)) = result {
+            for item in &selected {
+                if item
+                    .scopes
+                    .iter()
+                    .any(|area| area == "wsl" || (entry.managed && area == "managed-wsl"))
+                {
+                    let previous = guest.get(&item.id).unwrap_or(&fail);
+                    let observation = if entry.name == "AgentOS-Debian-Pilot" {
+                        match (item.id.as_str(), &pilot_health) {
+                            ("runtime-health", Some(Ok((runtime, _)))) => runtime,
+                            ("sqlite", Some(Ok((_, sqlite)))) => sqlite,
+                            ("runtime-health", Some(Err(_)))
+                                if previous.status != Status::Ready =>
+                            {
+                                authenticated_failed.as_ref().unwrap_or(previous)
+                            }
+                            _ => previous,
+                        }
+                    } else {
+                        previous
+                    };
+                    checks.push(check(item, &scope, observation));
+                }
+            }
+        } else {
+            for item in &selected {
+                if item.id == "wsl-distro"
+                    || (entry.managed && item.scopes.iter().any(|area| area == "managed-wsl"))
+                {
+                    checks.push(check(item, &scope, &not_inspected));
+                }
+            }
+        }
+    }
+    let profiles = PROFILES
+        .into_iter()
+        .map(|(id, name, description)| Profile {
+            id,
+            name,
+            description,
+            required_ids: items
+                .iter()
+                .filter(|item| item.required_by.iter().any(|profile| profile == id))
+                .map(|item| item.id.clone())
+                .collect(),
+        })
+        .collect();
+    Ok(Snapshot {
+        captured_at,
+        profiles,
+        checks,
+        distros,
+        notes,
+    })
+}

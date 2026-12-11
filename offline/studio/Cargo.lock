@@ -10,9 +10,12 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "agentos-studio"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
+ "chrono",
+ "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
 ]
@@ -331,8 +334,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
  "serde",
+ "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 

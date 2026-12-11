@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Server,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
   Terminal,
   X,
@@ -24,6 +25,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { version } from "../package.json";
+import { EnvironmentPage } from "./environment";
 
 const clients = [
   {
@@ -57,6 +59,7 @@ const clients = [
 const pages = [
   { id: "clients", label: "AI 客户端", icon: Settings2 },
   { id: "service", label: "AgentOS MCP", icon: Plug },
+  { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
   { id: "guide", label: "使用说明", icon: CircleHelp },
 ] as const;
 const endpoint = "http://127.0.0.1:8765/mcp";
@@ -220,6 +223,7 @@ function Confirm({
 
 function App() {
   const [page, setPage] = useState<Page>("clients");
+  const [environmentOpened, setEnvironmentOpened] = useState(false);
   const [host, setHost] = useState<Host>("codex");
   const [scopes, setScopes] = useState<Record<Host, Scope>>({
     codex: "user",
@@ -322,6 +326,7 @@ function App() {
   }, [host, scope]);
 
   function go(target: Page) {
+    if (target === "environment") setEnvironmentOpened(true);
     setPage(target);
     setMessage(null);
     reset();
@@ -763,6 +768,11 @@ function App() {
               )}
             </>
           )}
+          {environmentOpened && (
+            <div hidden={page !== "environment"}>
+              <EnvironmentPage />
+            </div>
+          )}
           {page === "guide" && (
             <>
               <header className="page-head">
@@ -808,6 +818,12 @@ function App() {
                   <summary>服务未启动</summary>
                   <p>
                     打开「AgentOS MCP」，点击「启动本机服务」或「建立连接」。
+                  </p>
+                </details>
+                <details>
+                  <summary>检查运行环境</summary>
+                  <p>
+                    打开「环境与组件」，选择你的用途并运行检查。页面会显示缺失的组件和可执行的安装计划。
                   </p>
                 </details>
                 <details>
