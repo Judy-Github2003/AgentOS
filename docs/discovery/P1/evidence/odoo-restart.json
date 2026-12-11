@@ -1,0 +1,27 @@
+{
+  "utc": "2026-12-11T07:27:15.391976+00:00",
+  "started_at_before": {
+    "agentos-p1-odoo-odoo-1": "2026-12-11T07:19:12.319249932Z",
+    "agentos-p1-odoo-db-1": "2026-12-11T07:15:31.381472085Z"
+  },
+  "started_at_after": {
+    "agentos-p1-odoo-odoo-1": "2026-12-11T07:27:12.162127309Z",
+    "agentos-p1-odoo-db-1": "2026-12-11T07:27:08.588014518Z"
+  },
+  "before": {
+    "order_id": 6,
+    "number": "P00006",
+    "state": "purchase",
+    "amount": 28.75,
+    "origin": "AGOS-P1-cae4a15ca3e1902217969fba9ef923a6bbd0fce544cc0d50b6682389311c80c6",
+    "operation_state": "CONFIRMED"
+  },
+  "after": {
+    "order_id": 6,
+    "number": "P00006",
+    "state": "purchase",
+    "amount": 28.75,
+    "origin": "AGOS-P1-cae4a15ca3e1902217969fba9ef923a6bbd0fce544cc0d50b6682389311c80c6",
+    "operation_state": "CONFIRMED"
+  }
+}

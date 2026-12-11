@@ -1,0 +1,354 @@
+{
+  "target": {
+    "url": "http://127.0.0.1:18181",
+    "visible_version": "Dolibarr 24.0.4",
+    "ui_language": "zh_CN (mixed labels)",
+    "session": "ordinary internal purchasing test user",
+    "observations_file": "observations.json"
+  },
+  "credentials": {
+    "source": "operator-provided ordinary-user secret",
+    "persisted": false
+  },
+  "input": {
+    "supplier": "Juniper P1 Components",
+    "supplier_code_observed": "P1-SUP-JUNIPER",
+    "product_ref": "P1-ALDER-12",
+    "product_name": "Alder Calibration Sleeve",
+    "vendor_sku_observed": "JUN-P1-12",
+    "quantity": 3,
+    "unit_price_ex_tax": "18.75",
+    "currency": "EUR",
+    "tax_percent": "0",
+    "attachment_basename": "juniper-receipt.txt"
+  },
+  "screens": [
+    {
+      "name": "login",
+      "path": "/",
+      "locators": {
+        "user": {
+          "role": "textbox",
+          "accessible_name": "登陆",
+          "input_name": "username"
+        },
+        "secret": {
+          "role": "textbox",
+          "accessible_name": "密码",
+          "input_name": "password"
+        },
+        "submit": {
+          "role": "button",
+          "accessible_name": "登陆"
+        }
+      },
+      "evidence": [
+        1,
+        2,
+        10
+      ]
+    },
+    {
+      "name": "supplier_lookup",
+      "path": "/index.php",
+      "actions": [
+        "Open the exact supplier-named link inside the supplier table",
+        "Inspect supplier card, then 关联物料"
+      ],
+      "outputs": {
+        "供应商代码": "P1-SUP-JUNIPER",
+        "合作方性质": "供",
+        "status": "打开"
+      },
+      "evidence": [
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "product_lookup",
+      "path": "/product/list.php",
+      "actions": [
+        "产品 → 列表",
+        "Fill the column 产品编号 and submit the filter",
+        "Open the card from the exact product link"
+      ],
+      "fields": [
+        {
+          "column": "产品编号",
+          "name": "search_ref",
+          "type": "text"
+        },
+        {
+          "name": "button_search_x",
+          "type": "submit",
+          "accessible_name": ""
+        }
+      ],
+      "success": [
+        "P1-ALDER-12",
+        "Alder Calibration Sleeve",
+        "可采购"
+      ],
+      "empty": "没有找到记录",
+      "evidence": [
+        3,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "new_purchase_order",
+      "path": "/fourn/commande/card.php",
+      "navigation": [
+        "商务",
+        "新订单"
+      ],
+      "fields": [
+        {
+          "label": "供应商",
+          "widget": "combobox",
+          "accessible_name": "选择合作方",
+          "name": "socid",
+          "required_observed": true,
+          "select_option": "Juniper P1 Components (供应商)"
+        },
+        {
+          "label": "付款期限",
+          "name": "cond_reglement_id",
+          "used": false
+        },
+        {
+          "label": "付款方式",
+          "name": "mode_reglement_id",
+          "used": false
+        },
+        {
+          "label": "计划交货日期",
+          "name": "liv_",
+          "used": false
+        },
+        {
+          "label": "备注 (公开)",
+          "name": "note_public",
+          "used": false
+        },
+        {
+          "label": "Note (internal)",
+          "name": "note_private",
+          "used": false
+        }
+      ],
+      "submit": {
+        "role": "button",
+        "name": "创建草稿"
+      },
+      "error_if_supplier_empty": "字段 '供应商' 必须按要求填写",
+      "outputs": {
+        "state": "草稿(需要确认)",
+        "display_ref": "(PROV1)",
+        "requester": "P1 Blind",
+        "initial_net": "0.00 €"
+      },
+      "evidence": [
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "name": "line_entry",
+      "path": "/fourn/commande/card.php",
+      "fields": [
+        {
+          "label": "预定义产品模式",
+          "id": "prod_entry_mode_predef",
+          "type": "radio",
+          "name": "prod_entry_mode",
+          "accessible_name": ""
+        },
+        {
+          "label": "预定义产品",
+          "role": "combobox",
+          "name": "idprodfournprice",
+          "option_text_contains": [
+            "P1-ALDER-12",
+            "JUN-P1-12",
+            "Alder Calibration Sleeve",
+            "18.75 €/单位"
+          ]
+        },
+        {
+          "label": "供应商SKU",
+          "name": "fourn_ref",
+          "observed_autofill": "JUN-P1-12"
+        },
+        {
+          "label": "单价(税前)",
+          "name": "price_ht",
+          "observed_autofill": "18.75"
+        },
+        {
+          "label": "单价（含税）",
+          "name": "price_ttc",
+          "before_submit": "",
+          "saved_value": "18.75"
+        },
+        {
+          "label": "数量",
+          "name": "qty",
+          "default": "1",
+          "submitted": "3"
+        },
+        {
+          "label": "销售税",
+          "input_control_observed": false,
+          "warning": "未定义此供应商的国家/地区。先纠正这个问题。",
+          "saved_value": "0%"
+        },
+        {
+          "label": "折扣",
+          "name": "remise_percent",
+          "used": false
+        }
+      ],
+      "submit": {
+        "role": "button",
+        "name": "添加",
+        "input_name": "addline"
+      },
+      "line_after_reload": [
+        "P1-ALDER-12 - Alder Calibration Sleeve",
+        "JUN-P1-12",
+        "0%",
+        "18.75",
+        "18.75",
+        "3",
+        "56.25"
+      ],
+      "totals": [
+        [
+          "金额（不含税金）",
+          "56.25 €"
+        ],
+        [
+          "增值税总金额",
+          "0.00 €"
+        ],
+        [
+          "金额(含税)",
+          "56.25 €"
+        ]
+      ],
+      "evidence": [
+        14,
+        15,
+        16,
+        24
+      ]
+    },
+    {
+      "name": "attachments",
+      "path": "/fourn/commande/document.php",
+      "navigation": [
+        "链接的文件 <count>",
+        "附件 header row → plus link"
+      ],
+      "fields": [
+        {
+          "name": "userfile[]",
+          "type": "file"
+        },
+        {
+          "name": "savingdocmask",
+          "type": "checkbox",
+          "initially_checked": true,
+          "user_action": "uncheck to preserve original filename"
+        },
+        {
+          "name": "sendit",
+          "role": "button",
+          "accessible_name": "上传"
+        }
+      ],
+      "download": {
+        "locator": "link whose accessible name contains exact receipt filename, not sibling magnifier",
+        "event": "download",
+        "filename": "juniper-receipt.txt",
+        "bytes": 57,
+        "sha256": "4644138a2cf8f8973e4a48d6043bdfa01abbc8c1fe978603bd587c7e3017329c",
+        "equal_bytes_in_draft": true,
+        "equal_bytes_after_approval": true
+      },
+      "evidence": [
+        17,
+        18,
+        19,
+        20,
+        25
+      ]
+    },
+    {
+      "name": "approval",
+      "path": "/fourn/commande/card.php",
+      "return_from_attachments": "Visible 采购订单 tab linking to card.php; similarly named sidebar link leads to the index",
+      "action": {
+        "role": "link",
+        "name": "验证和同意"
+      },
+      "confirmation": {
+        "role": "dialog",
+        "name": "验证订单",
+        "text": "您确定要在名称 PO2612-0001 下验证此订单吗？",
+        "confirm_button": "是"
+      },
+      "before": {
+        "reference": "(PROV1)",
+        "state": "草稿(需要确认)"
+      },
+      "after": {
+        "reference": "PO2612-0001",
+        "state": "已批准"
+      },
+      "readback": "Open 已批准 sidebar list, locate supplier/reference row, open reference, reload, then redownload receipt.",
+      "separate_validated_intermediate_observed": false,
+      "evidence": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  ],
+  "access": [
+    {
+      "observed": "unprivileged menu text",
+      "before": "商务 - 不允许",
+      "evidence": [
+        2,
+        6
+      ]
+    },
+    {
+      "observed": "same ordinary account in a fresh context after externally applied purchasing permissions",
+      "after": "商务 link; 新订单 and 验证和同意 actions usable",
+      "evidence": [
+        10,
+        11,
+        16,
+        21,
+        22
+      ]
+    }
+  ],
+  "unverified": [
+    "separate validation and approval by distinct users",
+    "manual tax selection or nonzero tax",
+    "sending to supplier, order placement, receiving, billing"
+  ],
+  "boundary": "Business controls and rendered links only. The workflow used no target source, database, product documentation, API collector or admin console."
+}

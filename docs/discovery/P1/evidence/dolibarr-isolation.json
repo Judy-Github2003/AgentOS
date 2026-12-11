@@ -1,0 +1,62 @@
+{
+  "created_at": "2026-12-11T07:16:58.182221+00:00",
+  "project": "agentos-p1-dolibarr",
+  "services": {
+    "db": {
+      "image": "mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+      "mem_limit": "671088640",
+      "pids_limit": 180,
+      "cpus": 1,
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "db",
+          "target": "/var/lib/mysql",
+          "volume": {}
+        }
+      ]
+    },
+    "web": {
+      "image": "dolibarr/dolibarr@sha256:8cb93a77d3a5b61be736e27b0161b176cd30bd7246c8a54b3ed2c324dc2baa7d",
+      "mem_limit": "805306368",
+      "pids_limit": 180,
+      "cpus": 1.5,
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 80,
+          "published": "18181",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "documents",
+          "target": "/var/www/documents",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "custom",
+          "target": "/var/www/html/custom",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "config",
+          "target": "/var/www/html/conf",
+          "volume": {}
+        }
+      ]
+    }
+  },
+  "dedicated_volumes": [
+    "agentos-p1-dolibarr_config",
+    "agentos-p1-dolibarr_custom",
+    "agentos-p1-dolibarr_db",
+    "agentos-p1-dolibarr_documents"
+  ],
+  "sample_data_source": "new database and official empty application schema; no P0 database restored"
+}

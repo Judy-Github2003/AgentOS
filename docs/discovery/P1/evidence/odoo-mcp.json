@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-11T07:24:53.157173+00:00",
+  "operation_id": "mcp-a32b1a52208c48849ba9cc25cfd48368",
+  "transport": "MCP stdio",
+  "expected_product_name": "P1 MCP mcp-a32b1a52208c48849ba9cc25cfd48368",
+  "sessions": [
+    {
+      "session": 1,
+      "visible_tool_count": 27,
+      "id": 27,
+      "standard_id": "urn:agentos:lab:odoo-p1:Product:27",
+      "state": "CONFIRMED"
+    },
+    {
+      "session": 2,
+      "visible_tool_count": 27,
+      "id": 27,
+      "standard_id": "urn:agentos:lab:odoo-p1:Product:27",
+      "state": "CONFIRMED"
+    }
+  ]
+}

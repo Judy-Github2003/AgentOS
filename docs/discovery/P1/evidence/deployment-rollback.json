@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "projects": [
+    "agentos-p1-odoo",
+    "agentos-p1-dolibarr"
+  ],
+  "all_four_stopped_and_restarted": true,
+  "before": {
+    "odoo-p1": {
+      "standard_id": "urn:agentos:lab:odoo-p1:PurchaseOrder:29",
+      "erp_instance_id": "odoo-p1",
+      "id": 29,
+      "state": "purchase",
+      "amount_total": 34.5
+    },
+    "dolibarr-p1": {
+      "standard_id": "urn:agentos:lab:dolibarr-p1:PurchaseOrder:28",
+      "erp_instance_id": "dolibarr-p1",
+      "id": 28,
+      "state": "approved",
+      "amount_total": 56.25
+    }
+  },
+  "after": {
+    "odoo-p1": {
+      "standard_id": "urn:agentos:lab:odoo-p1:PurchaseOrder:29",
+      "erp_instance_id": "odoo-p1",
+      "id": 29,
+      "state": "purchase",
+      "amount_total": 34.5
+    },
+    "dolibarr-p1": {
+      "standard_id": "urn:agentos:lab:dolibarr-p1:PurchaseOrder:28",
+      "erp_instance_id": "dolibarr-p1",
+      "id": 28,
+      "state": "approved",
+      "amount_total": 56.25
+    }
+  },
+  "running_p0_containers_with_unchanged_start_time": 2
+}

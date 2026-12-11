@@ -1,0 +1,899 @@
+{
+  "run": "20261211-072413-da5605",
+  "utc": "2026-12-11T07:24:13.328275+00:00",
+  "database": "agentos_p1",
+  "normal": [
+    {
+      "tool": "erp.capabilities",
+      "id": null,
+      "operation_id": null,
+      "elapsed_ms": 112.166
+    },
+    {
+      "tool": "supplier.create",
+      "id": 23,
+      "operation_id": "20261211-072413-da5605-vendor",
+      "elapsed_ms": 482.107
+    },
+    {
+      "tool": "product.create",
+      "id": 14,
+      "operation_id": "20261211-072413-da5605-product",
+      "elapsed_ms": 786.021
+    },
+    {
+      "tool": "supplier.verify",
+      "id": 23,
+      "operation_id": null,
+      "elapsed_ms": 641.317
+    },
+    {
+      "tool": "supplier.get",
+      "id": 23,
+      "operation_id": null,
+      "elapsed_ms": 346.709
+    },
+    {
+      "tool": "supplier.search",
+      "id": null,
+      "operation_id": null,
+      "elapsed_ms": 337.487
+    },
+    {
+      "tool": "product.search",
+      "id": null,
+      "operation_id": null,
+      "elapsed_ms": 333.859
+    },
+    {
+      "tool": "product.get",
+      "id": 14,
+      "operation_id": null,
+      "elapsed_ms": 342.696
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "id": 6,
+      "operation_id": "20261211-072413-da5605-main-draft",
+      "elapsed_ms": 608.475
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "id": 6,
+      "operation_id": "20261211-072413-da5605-main-confirm",
+      "elapsed_ms": 851.651
+    },
+    {
+      "tool": "purchase_order.verify",
+      "id": 6,
+      "operation_id": null,
+      "elapsed_ms": 364.005
+    },
+    {
+      "tool": "purchase_order.get",
+      "id": 6,
+      "operation_id": null,
+      "elapsed_ms": 349.118
+    },
+    {
+      "tool": "attachment.upload",
+      "id": 539,
+      "operation_id": "20261211-072413-da5605-main-attachment",
+      "elapsed_ms": 492.153
+    },
+    {
+      "tool": "attachment.get",
+      "id": 539,
+      "operation_id": null,
+      "elapsed_ms": 342.511
+    },
+    {
+      "tool": "attachment.verify",
+      "id": 539,
+      "operation_id": null,
+      "elapsed_ms": 342.343
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "id": 7,
+      "operation_id": "20261211-072413-da5605-recovery-draft-0",
+      "elapsed_ms": 545.867
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "id": 8,
+      "operation_id": "20261211-072413-da5605-recovery-draft-1",
+      "elapsed_ms": 545.652
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 34,
+      "operation_id": "20261211-072413-da5605-lost-0",
+      "elapsed_ms": 345.112
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 25,
+      "operation_id": "20261211-072413-da5605-lost-1",
+      "elapsed_ms": 357.789
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 9,
+      "operation_id": "20261211-072413-da5605-lost-2",
+      "elapsed_ms": 412.218
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 540,
+      "operation_id": "20261211-072413-da5605-lost-3",
+      "elapsed_ms": 393.062
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 7,
+      "operation_id": "20261211-072413-da5605-lost-4",
+      "elapsed_ms": 389.794
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 35,
+      "operation_id": "20261211-072413-da5605-lost-5",
+      "elapsed_ms": 350.958
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 26,
+      "operation_id": "20261211-072413-da5605-lost-6",
+      "elapsed_ms": 370.064
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 10,
+      "operation_id": "20261211-072413-da5605-lost-7",
+      "elapsed_ms": 402.255
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 541,
+      "operation_id": "20261211-072413-da5605-lost-8",
+      "elapsed_ms": 398.837
+    },
+    {
+      "tool": "operation.reconcile",
+      "id": 8,
+      "operation_id": "20261211-072413-da5605-lost-9",
+      "elapsed_ms": 415.724
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "id": 11,
+      "operation_id": "20261211-072413-da5605-confirmation-race",
+      "elapsed_ms": 539.176
+    }
+  ],
+  "exceptions": [
+    {
+      "tool": "supplier.create",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.744
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.498
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "BUSINESS_RULE",
+      "state": "FAILED",
+      "elapsed_ms": 469.241
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "NOT_FOUND",
+      "state": "FAILED",
+      "elapsed_ms": 444.656
+    },
+    {
+      "tool": "purchase_order.verify",
+      "code": "BUSINESS_RULE",
+      "state": null,
+      "elapsed_ms": 384.664
+    },
+    {
+      "tool": "attachment.verify",
+      "code": "VERIFICATION_FAILED",
+      "state": null,
+      "elapsed_ms": 354.946
+    },
+    {
+      "tool": "supplier.create",
+      "code": "idempotency_conflict",
+      "state": null,
+      "elapsed_ms": 2.095
+    },
+    {
+      "tool": "supplier.create",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.418
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.405
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "BUSINESS_RULE",
+      "state": "FAILED",
+      "elapsed_ms": 436.029
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "NOT_FOUND",
+      "state": "FAILED",
+      "elapsed_ms": 442.486
+    },
+    {
+      "tool": "purchase_order.verify",
+      "code": "BUSINESS_RULE",
+      "state": null,
+      "elapsed_ms": 341.04
+    },
+    {
+      "tool": "attachment.verify",
+      "code": "VERIFICATION_FAILED",
+      "state": null,
+      "elapsed_ms": 348.534
+    },
+    {
+      "tool": "supplier.create",
+      "code": "idempotency_conflict",
+      "state": null,
+      "elapsed_ms": 2.477
+    },
+    {
+      "tool": "supplier.create",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 2.154
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.483
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "BUSINESS_RULE",
+      "state": "FAILED",
+      "elapsed_ms": 431.602
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "code": "NOT_FOUND",
+      "state": "FAILED",
+      "elapsed_ms": 435.883
+    },
+    {
+      "tool": "purchase_order.verify",
+      "code": "BUSINESS_RULE",
+      "state": null,
+      "elapsed_ms": 350.156
+    },
+    {
+      "tool": "attachment.verify",
+      "code": "VERIFICATION_FAILED",
+      "state": null,
+      "elapsed_ms": 329.419
+    },
+    {
+      "tool": "supplier.create",
+      "code": "idempotency_conflict",
+      "state": null,
+      "elapsed_ms": 2.18
+    },
+    {
+      "tool": "supplier.create",
+      "code": "forbidden",
+      "state": null,
+      "elapsed_ms": 1.656
+    },
+    {
+      "tool": "attachment.upload",
+      "code": "INVALID_ARGUMENT",
+      "state": "FAILED",
+      "elapsed_ms": 414.15
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "code": "BUSINESS_RULE",
+      "state": "FAILED",
+      "elapsed_ms": 446.946
+    }
+  ],
+  "concurrent": [
+    {
+      "operation": "duplicate-0",
+      "requests": 4,
+      "record_ids": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "duration_ms": [
+        447.39,
+        474.11,
+        448.063,
+        449.255
+      ]
+    },
+    {
+      "operation": "duplicate-1",
+      "requests": 4,
+      "record_ids": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "duration_ms": [
+        459.627,
+        473.328,
+        474.013,
+        472.171
+      ]
+    },
+    {
+      "operation": "duplicate-2",
+      "requests": 4,
+      "record_ids": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "duration_ms": [
+        514.672,
+        526.985,
+        553.136,
+        524.789
+      ]
+    },
+    {
+      "operation": "duplicate-3",
+      "requests": 4,
+      "record_ids": [
+        27,
+        27,
+        27,
+        27
+      ],
+      "duration_ms": [
+        461.975,
+        472.902,
+        498.967,
+        525.143
+      ]
+    },
+    {
+      "operation": "duplicate-4",
+      "requests": 4,
+      "record_ids": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "duration_ms": [
+        500.387,
+        460.737,
+        473.744,
+        474.135
+      ]
+    },
+    {
+      "operation": "duplicate-5",
+      "requests": 4,
+      "record_ids": [
+        29,
+        29,
+        29,
+        29
+      ],
+      "duration_ms": [
+        501.136,
+        470.658,
+        474.114,
+        474.665
+      ]
+    },
+    {
+      "operation": "duplicate-6",
+      "requests": 4,
+      "record_ids": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "duration_ms": [
+        475.755,
+        450.927,
+        501.975,
+        527.811
+      ]
+    },
+    {
+      "operation": "duplicate-7",
+      "requests": 4,
+      "record_ids": [
+        31,
+        31,
+        31,
+        31
+      ],
+      "duration_ms": [
+        502.886,
+        487.52,
+        504.882,
+        502.489
+      ]
+    },
+    {
+      "operation": "duplicate-8",
+      "requests": 4,
+      "record_ids": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "duration_ms": [
+        470.981,
+        500.494,
+        471.877,
+        472.35
+      ]
+    },
+    {
+      "operation": "duplicate-9",
+      "requests": 4,
+      "record_ids": [
+        33,
+        33,
+        33,
+        33
+      ],
+      "duration_ms": [
+        494.696,
+        499.902,
+        501.618,
+        501.527
+      ]
+    }
+  ],
+  "recovered": [
+    {
+      "tool": "supplier.create",
+      "op": "lost-0",
+      "id": 34,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 34
+    },
+    {
+      "tool": "product.create",
+      "op": "lost-1",
+      "id": 25,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 25
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "op": "lost-2",
+      "id": 9,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 9
+    },
+    {
+      "tool": "attachment.upload",
+      "op": "lost-3",
+      "id": 540,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 540
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "op": "lost-4",
+      "id": 7,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 7
+    },
+    {
+      "tool": "supplier.create",
+      "op": "lost-5",
+      "id": 35,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 35
+    },
+    {
+      "tool": "product.create",
+      "op": "lost-6",
+      "id": 26,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 26
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "op": "lost-7",
+      "id": 10,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 10
+    },
+    {
+      "tool": "attachment.upload",
+      "op": "lost-8",
+      "id": 541,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 541
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "op": "lost-9",
+      "id": 8,
+      "before": "UNKNOWN",
+      "blind_repeat": "UNKNOWN",
+      "after": "CONFIRMED",
+      "replayed_id": 8
+    }
+  ],
+  "distinct_parallel_keys": [
+    [
+      "parallel-0",
+      16,
+      2314.912
+    ],
+    [
+      "parallel-1",
+      15,
+      2181.362
+    ],
+    [
+      "parallel-2",
+      18,
+      3861.133
+    ],
+    [
+      "parallel-3",
+      19,
+      3874.965
+    ],
+    [
+      "parallel-4",
+      17,
+      3464.344
+    ],
+    [
+      "parallel-5",
+      20,
+      2698.818
+    ],
+    [
+      "parallel-6",
+      21,
+      3363.87
+    ],
+    [
+      "parallel-7",
+      22,
+      2672.697
+    ],
+    [
+      "parallel-8",
+      23,
+      2067.614
+    ],
+    [
+      "parallel-9",
+      24,
+      2380.029
+    ]
+  ],
+  "absent_after_loss": "UNKNOWN",
+  "foreign_confirmation": {
+    "order_id": 6,
+    "state": "purchase",
+    "unrelated_operation_state": "UNKNOWN"
+  },
+  "different_keys_same_confirmation": {
+    "order_id": 11,
+    "results": [
+      "CONFIRMED",
+      "FAILED"
+    ]
+  },
+  "negative_total": 24,
+  "native_role_checks": {
+    "can_write_order": false,
+    "can_create_partner": false,
+    "actual_create_refused": true
+  },
+  "official_verify": {
+    "order": {
+      "id": 6,
+      "name": "P00006",
+      "state": "purchase",
+      "origin": "AGOS-P1-cae4a15ca3e1902217969fba9ef923a6bbd0fce544cc0d50b6682389311c80c6",
+      "amount_total": 28.75,
+      "amount_tax": 3.75,
+      "amount_untaxed": 25.0,
+      "partner_id": [
+        23,
+        "P1 supplier 20261211-072413-da5605"
+      ],
+      "order_line": [
+        6
+      ]
+    },
+    "line": {
+      "id": 6,
+      "product_id": [
+        14,
+        "[AGOS-P1-27bd0b52b06ce0061f5c8653d420f10de7526a013d4b3041b74c3ebcdf534b29] P1 product 20261211-072413-da5605"
+      ],
+      "product_qty": 2.0,
+      "price_unit": 12.5,
+      "price_subtotal": 25.0
+    },
+    "attachment_bytes": 85,
+    "attachment_sha256": "f56d86119154602ee494eed878dbc698525bc95aae411bed7320846ea486e77c"
+  },
+  "sql_readonly": {
+    "transaction_read_only": true,
+    "markers": [
+      {
+        "tool": "supplier.create",
+        "key_suffix": "vendor",
+        "id": 23,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "product",
+        "id": 14,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "main-draft",
+        "id": 6,
+        "count": 1
+      },
+      {
+        "tool": "attachment.upload",
+        "key_suffix": "main-attachment",
+        "id": 539,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-0",
+        "id": 16,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-1",
+        "id": 15,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-2",
+        "id": 18,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-3",
+        "id": 19,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-4",
+        "id": 17,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-5",
+        "id": 20,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-6",
+        "id": 21,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-7",
+        "id": 22,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-8",
+        "id": 23,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "parallel-9",
+        "id": 24,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-0",
+        "id": 24,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-1",
+        "id": 25,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-2",
+        "id": 26,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-3",
+        "id": 27,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-4",
+        "id": 28,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-5",
+        "id": 29,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-6",
+        "id": 30,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-7",
+        "id": 31,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-8",
+        "id": 32,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "duplicate-9",
+        "id": 33,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "recovery-draft-0",
+        "id": 7,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "recovery-draft-1",
+        "id": 8,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "lost-0",
+        "id": 34,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "lost-1",
+        "id": 25,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "lost-2",
+        "id": 9,
+        "count": 1
+      },
+      {
+        "tool": "attachment.upload",
+        "key_suffix": "lost-3",
+        "id": 540,
+        "count": 1
+      },
+      {
+        "tool": "supplier.create",
+        "key_suffix": "lost-5",
+        "id": 35,
+        "count": 1
+      },
+      {
+        "tool": "product.create",
+        "key_suffix": "lost-6",
+        "id": 26,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "lost-7",
+        "id": 10,
+        "count": 1
+      },
+      {
+        "tool": "attachment.upload",
+        "key_suffix": "lost-8",
+        "id": 541,
+        "count": 1
+      },
+      {
+        "tool": "purchase_order.create_draft",
+        "key_suffix": "confirmation-race",
+        "id": 11,
+        "count": 1
+      }
+    ],
+    "order": {
+      "id": 6,
+      "state": "purchase",
+      "amount_total": 28.75,
+      "vendor_id": 23
+    },
+    "attachment_sha1": "01e7d0fbabad827305c2bbb5540c81ff16c7152c"
+  },
+  "independent_created_records": 35
+}

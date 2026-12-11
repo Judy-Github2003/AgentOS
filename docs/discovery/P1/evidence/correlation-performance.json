@@ -1,0 +1,149 @@
+{
+  "sha256_raw": "18e3f65271c48e80d400447b2c1babad7741f6e7f1123330dc047bfc464017dd",
+  "case": "P00001 read",
+  "modes": {
+    "baseline": {
+      "n": 200,
+      "target_us": {
+        "p50": 19.214,
+        "p95": 52.201
+      },
+      "event_delivery_us": {
+        "p50": null,
+        "p95": null
+      },
+      "expected": 0,
+      "received": 0,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 38.677730000000004,
+      "target_peak_rss_kib": 3420,
+      "observer_mean_cpu_seconds_per_session": null,
+      "observer_peak_rss_kib": null,
+      "kernel_counters": {},
+      "negative_operations": 10
+    },
+    "ebpf": {
+      "n": 200,
+      "target_us": {
+        "p50": 33.511,
+        "p95": 75.015
+      },
+      "event_delivery_us": {
+        "p50": 33.695,
+        "p95": 104.048
+      },
+      "expected": 400,
+      "received": 400,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 56.156395,
+      "target_peak_rss_kib": 3224,
+      "observer_mean_cpu_seconds_per_session": 0.2879845,
+      "observer_peak_rss_kib": 189056,
+      "kernel_counters": {
+        "file": 200,
+        "net": 200
+      },
+      "negative_operations": 10
+    },
+    "uprobe": {
+      "n": 200,
+      "target_us": {
+        "p50": 47.129,
+        "p95": 82.615
+      },
+      "event_delivery_us": {
+        "p50": 41.502,
+        "p95": 84.078
+      },
+      "expected": 400,
+      "received": 400,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 65.460635,
+      "target_peak_rss_kib": 3272,
+      "observer_mean_cpu_seconds_per_session": 0.289773,
+      "observer_peak_rss_kib": 189416,
+      "kernel_counters": {
+        "entry": 200,
+        "exit": 200
+      },
+      "negative_operations": 10
+    },
+    "ld": {
+      "n": 200,
+      "target_us": {
+        "p50": 37.142,
+        "p95": 192.26
+      },
+      "event_delivery_us": {
+        "p50": 23.661,
+        "p95": 107.039
+      },
+      "expected": 200,
+      "received": 200,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 67.77431,
+      "target_peak_rss_kib": 3496,
+      "observer_mean_cpu_seconds_per_session": null,
+      "observer_peak_rss_kib": null,
+      "kernel_counters": {},
+      "negative_operations": 10
+    },
+    "multi": {
+      "n": 200,
+      "target_us": {
+        "p50": 65.456,
+        "p95": 104.519
+      },
+      "event_delivery_us": {
+        "p50": 37.683,
+        "p95": 164.257
+      },
+      "expected": 1000,
+      "received": 1000,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 87.36744,
+      "target_peak_rss_kib": 3576,
+      "observer_mean_cpu_seconds_per_session": 0.30896599999999996,
+      "observer_peak_rss_kib": 191084,
+      "kernel_counters": {
+        "file": 200,
+        "net": 200,
+        "entry": 200,
+        "exit": 200
+      },
+      "negative_operations": 10
+    }
+  },
+  "joint_total_ms": {
+    "p50": 53.352996,
+    "p95": 63.099528
+  },
+  "cdp_http_ms": {
+    "p50": 15.330999998695916,
+    "p95": 20.64500000051339
+  },
+  "server_receipts": 100,
+  "kernel_diagnostics": [
+    "stdin:2:218-226: WARNING: Unnecessary cast: expression is already of type uint64",
+    "stdin:2:39-42: WARNING: Invalid argument",
+    "stdin:3:218-226: WARNING: Unnecessary cast: expression is already of type uint64",
+    "stdin:3:40-43: WARNING: Invalid argument",
+    "stdin:4:218-226: WARNING: Unnecessary cast: expression is already of type uint64",
+    "stdin:5:218-226: WARNING: Unnecessary cast: expression is already of type uint64"
+  ]
+}

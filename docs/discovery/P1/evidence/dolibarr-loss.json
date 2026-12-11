@@ -1,0 +1,58 @@
+{
+  "utc": "2026-12-11T07:36:24.830595+00:00",
+  "passed": true,
+  "adapter_sha256": "42003ef252de87cedaafe957305336736f0f38fe096832277750aba9d703fc27",
+  "runtime_sha256": "5c9a268085ab996923b5c9fe7be1b6997d1b5aef0f5e17f7315b09a17d361555",
+  "final_order": "PO2612-0019",
+  "order_id": 25,
+  "attachment_sha256": "de3553e103d9f4c8765d482c38543a2a46ddb016681d432f9cd6c27f2a2898ce",
+  "recovery_cases": [
+    {
+      "tool": "attachment.upload",
+      "operation_id": "doli-loss-20c95cef4e1844fb84ffd81cc473e4b4-attachment",
+      "worker_pids": [
+        173275,
+        173284
+      ],
+      "initial_response": "UNKNOWN",
+      "same_key_replay": "UNKNOWN",
+      "after_restart": "CONFIRMED",
+      "logical_write_dispatches": 1,
+      "post_loss_adapter_calls": [
+        "operation.lookup"
+      ]
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "operation_id": "doli-loss-20c95cef4e1844fb84ffd81cc473e4b4-approval",
+      "worker_pids": [
+        173290,
+        173355
+      ],
+      "initial_response": "UNKNOWN",
+      "same_key_replay": "UNKNOWN",
+      "after_restart": "CONFIRMED",
+      "logical_write_dispatches": 1,
+      "post_loss_adapter_calls": [
+        "operation.lookup"
+      ]
+    }
+  ],
+  "sql_read_only_verify": true,
+  "sqlite_privacy": {
+    "tables": [
+      "ledger_identity",
+      "operations",
+      "events",
+      "sqlite_sequence",
+      "refusals"
+    ],
+    "files_checked": [
+      "runtime.sqlite3-wal",
+      "runtime.sqlite3-shm",
+      "runtime.sqlite3"
+    ],
+    "args_content_digest_only": true,
+    "payload_and_base64_absent": true
+  }
+}

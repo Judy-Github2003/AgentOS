@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "site": "dolibarr-p1",
+  "fresh_ledger_with_copied_registry": "needs_revalidation",
+  "certified_write": {
+    "id": 29,
+    "state": "draft"
+  },
+  "mismatch": "needs_revalidation",
+  "removed_native_field": "supplierorders.total_ttc",
+  "new_ledger_operation_after_change": false,
+  "cached_replay_same_id": true,
+  "restored_fingerprint_without_requalification": "needs_revalidation",
+  "actual_erp_changed": false
+}

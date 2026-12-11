@@ -1,0 +1,17 @@
+{
+  "time_utc": "2026-12-11T07:32:00.881164+00:00",
+  "via": "shared Rust runtime using generated DolibarrClient",
+  "passed": true,
+  "checks": [
+    "published version",
+    "supplier exact search + verified supplier code",
+    "product exact reference search + stored label",
+    "codegen --check"
+  ],
+  "generated": {
+    "agentos_dolibarr.py": "91e2f9bf5788b828ef37d6ce46e2d7e2618e5a51ce1fbf1fe7542914ee59139f",
+    "capabilities.json": "decfcb1c51a836e2a268a988ad428abce7a09286810e71bf99e9a640ad5c5fb0",
+    "mcp-tools.json": "3baa0258dd7bfb4fa33776909066a83b300cac2f3b5e5286400a282357184754",
+    "test_profile.py": "51ec252a65c4c1ac34e1e5eb6d66f13c8dc372907676f9a564855c5d250d04f4"
+  }
+}

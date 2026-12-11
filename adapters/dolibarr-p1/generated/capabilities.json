@@ -1,0 +1,128 @@
+{
+  "version_constraints": {
+    "erp": "Dolibarr",
+    "deployment": "dedicated rootless Compose / PHP web + MariaDB",
+    "api": "Dolibarr REST /api/index.php major 24",
+    "frontend": "Dolibarr classic 24.0.4",
+    "erp_version_exact": "24.0.4",
+    "fixture_tax_rates": [
+      0
+    ],
+    "version_change": "NEEDS_REVALIDATION",
+    "test_suite": "p1_dolibarr.py v1",
+    "production_approved": false
+  },
+  "permissions": {
+    "erp.capabilities": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "supplier.search": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "supplier.get": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "supplier.verify": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "product.search": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "product.get": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "purchase_order.create_draft": [
+      "buyer",
+      "approver"
+    ],
+    "purchase_order.get": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "purchase_order.verify": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "purchase_order.confirm": [
+      "approver"
+    ],
+    "attachment.upload": [
+      "buyer",
+      "approver"
+    ],
+    "attachment.get": [
+      "reader",
+      "buyer",
+      "approver"
+    ],
+    "attachment.verify": [
+      "reader",
+      "buyer",
+      "approver"
+    ]
+  },
+  "errors": {
+    "INVALID_ARGUMENT": "Input shape or value outside schema",
+    "PERMISSION_DENIED": "Role, tenant, instance or upstream ACL denied",
+    "NOT_FOUND": "Read did not locate a business object",
+    "BUSINESS_RULE": "Unmet business prerequisite or unverified tax",
+    "VERIFICATION_FAILED": "Stored business fields or bytes differ",
+    "UNKNOWN": "Mutation outcome or receipt is ambiguous; read-only reconciliation required",
+    "UNSUPPORTED": "No verified generated capability",
+    "CONFIGURATION": "Local authorized deployment configuration missing",
+    "NEEDS_REVALIDATION": "ERP version or version signals differ"
+  },
+  "field_mappings": {
+    "supplier": {
+      "id": "id",
+      "name": "name",
+      "code": "code_fournisseur"
+    },
+    "product": {
+      "id": "id",
+      "name": "label",
+      "sku": "ref"
+    },
+    "order": {
+      "id": "id",
+      "ref": "ref",
+      "supplier_id": "socid",
+      "amount_untaxed": "total_ht",
+      "amount_tax": "total_tva",
+      "amount_total": "total_ttc"
+    },
+    "line": {
+      "id": "id",
+      "product_id": "fk_product",
+      "quantity": "qty",
+      "unit_price": "subprice",
+      "tax_rate": "tva_tx",
+      "subtotal": "total_ht",
+      "total": "total_ttc"
+    }
+  },
+  "evidence_sha256": "cc41191d9b2699fe8b7204cc7035b4ad03aae092efb5376da00628db14f1b054",
+  "pinned_crates_sha256": "394ffbff8f5831c2a7fd8bb28eb3ba266eb7a16ebc33e05f9d23e5c2fb47c8bb",
+  "unsupported": [
+    "supplier.create",
+    "product.create",
+    "nonzero_taxes",
+    "dispatch",
+    "reception",
+    "billing"
+  ]
+}

@@ -1,0 +1,654 @@
+{
+  "schema": "agentos.inventory.v1",
+  "erp_instance_id": "odoo-p1",
+  "project": "agentos-p1-odoo",
+  "host_os": "Linux",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "services": {
+    "odoo": {
+      "container_id": "547cb8d75c51c6583b5bcd8eb064874dc4698b20ad518da67908eaf264163e02",
+      "image_id": "sha256:1fb589af0952ae7809eed51717384d6dfea2920b0cefabd8d7e4809567bb84fc",
+      "repo_digests": [
+        "odoo@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0"
+      ],
+      "identity": {
+        "pid": 133540,
+        "boot_id_hash": "31943a9ded45bb195849abdfc4f52cfcbc1ffa2ea205fff78ea82b2dd06cde70",
+        "start_ticks": 1149101,
+        "pid_namespace_inode": 4026532926,
+        "cgroup_id": 18176,
+        "executable": "/usr/bin/python3.12",
+        "libraries": [
+          "_bz2.cpython-312-x86_64-linux-gnu.so",
+          "_cbor2.cpython-312-x86_64-linux-gnu.so",
+          "_cffi_backend.cpython-312-x86_64-linux-gnu.so",
+          "_contextvars.cpython-312-x86_64-linux-gnu.so",
+          "_crypt.cpython-312-x86_64-linux-gnu.so",
+          "_ctypes.cpython-312-x86_64-linux-gnu.so",
+          "_decimal.cpython-312-x86_64-linux-gnu.so",
+          "_elementpath.cpython-312-x86_64-linux-gnu.so",
+          "_hashlib.cpython-312-x86_64-linux-gnu.so",
+          "_imaging.cpython-312-x86_64-linux-gnu.so",
+          "_imagingft.cpython-312-x86_64-linux-gnu.so",
+          "_imagingmath.cpython-312-x86_64-linux-gnu.so",
+          "_json.cpython-312-x86_64-linux-gnu.so",
+          "_lzma.cpython-312-x86_64-linux-gnu.so",
+          "_psutil_linux.abi3.so",
+          "_psutil_posix.abi3.so",
+          "_psycopg.cpython-312-x86_64-linux-gnu.so",
+          "_queue.cpython-312-x86_64-linux-gnu.so",
+          "_rjsmin.cpython-312-x86_64-linux-gnu.so",
+          "_rust.abi3.so",
+          "_speedups.cpython-312-x86_64-linux-gnu.so",
+          "_sqlite3.cpython-312-x86_64-linux-gnu.so",
+          "_ssl.cpython-312-x86_64-linux-gnu.so",
+          "_zoneinfo.cpython-312-x86_64-linux-gnu.so",
+          "builder.cpython-312-x86_64-linux-gnu.so",
+          "etree.cpython-312-x86_64-linux-gnu.so",
+          "extension.cpython-312-x86_64-linux-gnu.so",
+          "ld-linux-x86-64.so.2",
+          "legacy.so",
+          "libLerc.so.4",
+          "libXau.so.6.0.0",
+          "libXdmcp.so.6.0.0",
+          "libbrotlicommon.so.1.1.0",
+          "libbrotlidec.so.1.1.0",
+          "libbsd.so.0.12.1",
+          "libbz2.so.1.0.4",
+          "libc.so.6",
+          "libcom_err.so.2.1",
+          "libcrypt.so.1.1.0",
+          "libcrypto.so.3",
+          "libdeflate.so.0",
+          "libexpat.so.1.9.1",
+          "libexslt.so.0.8.21",
+          "libffi.so.8.1.4",
+          "libfreetype.so.6.20.1",
+          "libfribidi.so.0.4.0",
+          "libgcc_s.so.1",
+          "libgcrypt.so.20.4.3",
+          "libglib-2.0.so.0.8000.0",
+          "libgmp.so.10.5.0",
+          "libgnutls.so.30.37.1",
+          "libgomp.so.1.0.0",
+          "libgpg-error.so.0.34.0",
+          "libgraphite2.so.3.2.1",
+          "libgssapi_krb5.so.2.2",
+          "libharfbuzz.so.0.60830.0",
+          "libhogweed.so.6.8",
+          "libicudata.so.74.2",
+          "libicuuc.so.74.2",
+          "libidn2.so.0.4.0",
+          "libimagequant.so.0",
+          "libjbig.so.0",
+          "libjpeg.so.8.2.2",
+          "libk5crypto.so.3.1",
+          "libkeyutils.so.1.10",
+          "libkrb5.so.3.3",
+          "libkrb5support.so.0.1",
+          "liblber.so.2.0.200",
+          "libldap.so.2.0.200",
+          "liblzma.so.5.4.5",
+          "libm.so.6",
+          "libmagic.so.1.0.0",
+          "libmaxminddb.so.0.0.7",
+          "libmd.so.0.1.0",
+          "libnettle.so.8.8"
+        ],
+        "build_id": "unavailable"
+      },
+      "process_tree": [
+        {
+          "engine_pid": 133540,
+          "engine_ppid": 133514,
+          "name": "odoo"
+        }
+      ],
+      "ports": {
+        "8069/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "18189"
+          }
+        ],
+        "8071/tcp": null,
+        "8072/tcp": null
+      }
+    },
+    "db": {
+      "container_id": "de12a0bd164f0947a01be8141d2ea1490cd9816b95fb106ab34f4b6f7b992e64",
+      "image_id": "sha256:76500a7555b1f245546af93974bb208366013cf537fa3038f0bdd493efe0c612",
+      "repo_digests": [
+        "postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+      ],
+      "identity": {
+        "pid": 133254,
+        "boot_id_hash": "31943a9ded45bb195849abdfc4f52cfcbc1ffa2ea205fff78ea82b2dd06cde70",
+        "start_ticks": 1148745,
+        "pid_namespace_inode": 4026532785,
+        "cgroup_id": 18130,
+        "executable": "/usr/lib/postgresql/16/bin/postgres",
+        "libraries": [
+          "ld-linux-x86-64.so.2",
+          "libaudit.so.1.0.0",
+          "libc.so.6",
+          "libcap-ng.so.0.0.0",
+          "libcap.so.2.66",
+          "libcom_err.so.2.1",
+          "libcrypto.so.3",
+          "libffi.so.8.1.2",
+          "libgcc_s.so.1",
+          "libgcrypt.so.20.4.1",
+          "libgmp.so.10.4.1",
+          "libgnutls.so.30.34.3",
+          "libgpg-error.so.0.33.1",
+          "libgssapi_krb5.so.2.2",
+          "libhogweed.so.6.6",
+          "libicudata.so.72.1",
+          "libicui18n.so.72.1",
+          "libicuuc.so.72.1",
+          "libidn2.so.0.3.8",
+          "libk5crypto.so.3.1",
+          "libkeyutils.so.1.10",
+          "libkrb5.so.3.3",
+          "libkrb5support.so.0.1",
+          "liblber-2.5.so.0.1.8",
+          "libldap-2.5.so.0.1.8",
+          "liblz4.so.1.9.4",
+          "liblzma.so.5.4.1",
+          "libm.so.6",
+          "libnettle.so.8.6",
+          "libp11-kit.so.0.3.0",
+          "libpam.so.0.85.1",
+          "libresolv.so.2",
+          "libsasl2.so.2.0.25",
+          "libssl.so.3",
+          "libstdc++.so.6.0.30",
+          "libsystemd.so.0.35.0",
+          "libtasn1.so.6.6.3",
+          "libunistring.so.2.2.0",
+          "libxml2.so.2.9.14",
+          "libz.so.1.2.13",
+          "libzstd.so.1.5.4"
+        ],
+        "build_id": "unavailable"
+      },
+      "process_tree": [
+        {
+          "engine_pid": 133254,
+          "engine_ppid": 133226,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133341,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133342,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133355,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133357,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133358,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 133645,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 134055,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 135866,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 135995,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 135999,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 136810,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        },
+        {
+          "engine_pid": 141089,
+          "engine_ppid": 133254,
+          "name": "postgres"
+        }
+      ],
+      "ports": {
+        "5432/tcp": null
+      }
+    }
+  },
+  "browser": {
+    "path": "/web/login",
+    "origin": "127.0.0.1:18189",
+    "browser": "160.0.8195.19",
+    "evidence_type": "observed",
+    "framework_signals": {
+      "jquery": "3.6.3",
+      "odoo": true,
+      "react": false,
+      "vue": false,
+      "title": "Odoo",
+      "controls": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "name": "login"
+        },
+        {
+          "tag": "INPUT",
+          "type": "password",
+          "name": "password"
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "name": null
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "name": null
+        }
+      ]
+    },
+    "asset_paths": [
+      "/web/assets/40dbd63/web.assets_frontend_lazy.min.js",
+      "/web/assets/50713af/web.assets_frontend_minimal.min.js",
+      "/web/assets/8bd3ba3/web.assets_frontend.min.css"
+    ]
+  },
+  "application_image": "odoo@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0",
+  "release_version": "19.0.20261203",
+  "known_release": true,
+  "recorded_unix_ns": 1796974827401011785,
+  "system_model": {
+    "backend": "Python/Odoo",
+    "database": "PostgreSQL",
+    "frontend_on_observed_page": "Odoo JS",
+    "selected_observers": [
+      "Playwright",
+      "CDP",
+      "Docker project metadata"
+    ],
+    "experiment_scope": "fixed loopback and isolated Compose project",
+    "acquisition_limits": {
+      "browser_navigation_timeout_s": 20,
+      "docker_call_timeout_s": 12,
+      "containers": 2,
+      "browser_contexts": 1
+    },
+    "additional_sources": {
+      "AT-SPI": "dedicated Linux desktop session",
+      "eBPF and Uprobe": "owned process diagnostic fixture only",
+      "LD_PRELOAD and Frida": "explicit opt-in test executable",
+      "CE": "manual laboratory research"
+    }
+  },
+  "business_schema": {
+    "schema": "agentos.p1.business-shape.v1",
+    "erp_instance_id": "odoo-p1",
+    "erp_version": "19.0.20261203",
+    "method": "official common.version and fields_get",
+    "coverage": "complete",
+    "models": {
+      "res.partner": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "name": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "ref": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "city": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "supplier_rank": {
+            "type": "integer",
+            "required": false,
+            "readonly": false
+          },
+          "customer_rank": {
+            "type": "integer",
+            "required": false,
+            "readonly": false
+          },
+          "is_company": {
+            "type": "boolean",
+            "required": false,
+            "readonly": false
+          },
+          "create_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          },
+          "write_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          }
+        },
+        "missing": []
+      },
+      "product.product": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "name": {
+            "type": "char",
+            "required": true,
+            "readonly": false
+          },
+          "default_code": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "purchase_ok": {
+            "type": "boolean",
+            "required": false,
+            "readonly": false
+          },
+          "type": {
+            "type": "selection",
+            "required": true,
+            "readonly": false
+          },
+          "uom_id": {
+            "type": "many2one",
+            "relation": "uom.uom",
+            "required": true,
+            "readonly": false
+          },
+          "create_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          },
+          "write_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          }
+        },
+        "missing": []
+      },
+      "purchase.order": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "name": {
+            "type": "char",
+            "required": true,
+            "readonly": false
+          },
+          "partner_ref": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "origin": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "state": {
+            "type": "selection",
+            "required": false,
+            "readonly": true
+          },
+          "partner_id": {
+            "type": "many2one",
+            "relation": "res.partner",
+            "required": true,
+            "readonly": false
+          },
+          "amount_total": {
+            "type": "monetary",
+            "required": false,
+            "readonly": true
+          },
+          "amount_tax": {
+            "type": "monetary",
+            "required": false,
+            "readonly": true
+          },
+          "amount_untaxed": {
+            "type": "monetary",
+            "required": false,
+            "readonly": true
+          },
+          "currency_id": {
+            "type": "many2one",
+            "relation": "res.currency",
+            "required": true,
+            "readonly": false
+          },
+          "order_line": {
+            "type": "one2many",
+            "relation": "purchase.order.line",
+            "required": false,
+            "readonly": false
+          },
+          "create_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          },
+          "write_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          }
+        },
+        "missing": []
+      },
+      "purchase.order.line": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "order_id": {
+            "type": "many2one",
+            "relation": "purchase.order",
+            "required": true,
+            "readonly": false
+          },
+          "product_id": {
+            "type": "many2one",
+            "relation": "product.product",
+            "required": false,
+            "readonly": false
+          },
+          "product_qty": {
+            "type": "float",
+            "required": true,
+            "readonly": false
+          },
+          "product_uom_id": {
+            "type": "many2one",
+            "relation": "uom.uom",
+            "required": false,
+            "readonly": false
+          },
+          "price_unit": {
+            "type": "float",
+            "required": true,
+            "readonly": false
+          },
+          "price_subtotal": {
+            "type": "monetary",
+            "required": false,
+            "readonly": true
+          },
+          "price_total": {
+            "type": "monetary",
+            "required": false,
+            "readonly": true
+          },
+          "tax_ids": {
+            "type": "many2many",
+            "relation": "account.tax",
+            "required": false,
+            "readonly": false
+          },
+          "create_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          },
+          "write_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          }
+        },
+        "missing": []
+      },
+      "ir.attachment": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "name": {
+            "type": "char",
+            "required": true,
+            "readonly": false
+          },
+          "description": {
+            "type": "text",
+            "required": false,
+            "readonly": false
+          },
+          "res_model": {
+            "type": "char",
+            "required": false,
+            "readonly": false
+          },
+          "res_id": {
+            "type": "many2one_reference",
+            "required": false,
+            "readonly": false
+          },
+          "type": {
+            "type": "selection",
+            "required": true,
+            "readonly": false
+          },
+          "datas": {
+            "type": "binary",
+            "required": false,
+            "readonly": false
+          },
+          "file_size": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "checksum": {
+            "type": "char",
+            "required": false,
+            "readonly": true
+          },
+          "create_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          },
+          "write_date": {
+            "type": "datetime",
+            "required": false,
+            "readonly": true
+          }
+        },
+        "missing": []
+      },
+      "account.tax": {
+        "status": "observed",
+        "fields": {
+          "id": {
+            "type": "integer",
+            "required": false,
+            "readonly": true
+          },
+          "name": {
+            "type": "char",
+            "required": true,
+            "readonly": false
+          },
+          "type_tax_use": {
+            "type": "selection",
+            "required": true,
+            "readonly": false
+          },
+          "amount_type": {
+            "type": "selection",
+            "required": true,
+            "readonly": false
+          },
+          "amount": {
+            "type": "float",
+            "required": true,
+            "readonly": false
+          }
+        },
+        "missing": []
+      }
+    }
+  },
+  "compatibility_fingerprint": "41c05ede624b9e2ce8ce5cb4637a27be6f2efbffda934e703d8082c27297e592"
+}

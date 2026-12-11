@@ -1,0 +1,260 @@
+{
+  "version": "24.0.4",
+  "freeze": "cc41191d9b2699fe8b7204cc7035b4ad03aae092efb5376da00628db14f1b054",
+  "operations": {
+    "erp.capabilities": [
+      "Capability",
+      "login"
+    ],
+    "supplier.search": [
+      "SupplierSearch",
+      "supplier_lookup"
+    ],
+    "supplier.get": [
+      "SupplierGet",
+      "supplier_lookup"
+    ],
+    "supplier.verify": [
+      "SupplierVerify",
+      "supplier_lookup"
+    ],
+    "product.search": [
+      "ProductSearch",
+      "product_lookup"
+    ],
+    "product.get": [
+      "ProductGet",
+      "product_lookup"
+    ],
+    "purchase_order.create_draft": [
+      "Draft",
+      "new_purchase_order",
+      "line_entry"
+    ],
+    "purchase_order.get": [
+      "OrderGet",
+      "approval"
+    ],
+    "purchase_order.verify": [
+      "OrderVerify",
+      "line_entry",
+      "approval"
+    ],
+    "purchase_order.confirm": [
+      "Confirm",
+      "approval"
+    ],
+    "attachment.upload": [
+      "Upload",
+      "attachments"
+    ],
+    "attachment.get": [
+      "AttachmentGet",
+      "attachments"
+    ],
+    "attachment.verify": [
+      "AttachmentVerify",
+      "attachments"
+    ]
+  },
+  "fields": {
+    "supplier": {
+      "id": "id",
+      "name": "name",
+      "code": "code_fournisseur"
+    },
+    "product": {
+      "id": "id",
+      "name": "label",
+      "sku": "ref"
+    },
+    "order": {
+      "id": "id",
+      "ref": "ref",
+      "supplier_id": "socid",
+      "amount_untaxed": "total_ht",
+      "amount_tax": "total_tva",
+      "amount_total": "total_ttc"
+    },
+    "line": {
+      "id": "id",
+      "product_id": "fk_product",
+      "quantity": "qty",
+      "unit_price": "subprice",
+      "tax_rate": "tva_tx",
+      "subtotal": "total_ht",
+      "total": "total_ttc"
+    }
+  },
+  "contracts": {
+    "erp.capabilities": {
+      "arguments": [],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Read the installed ERP version and published tools"
+    },
+    "supplier.search": {
+      "arguments": [
+        "query"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Find a supplier by exact name or code"
+    },
+    "supplier.get": {
+      "arguments": [
+        "id"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Read a supplier's business card"
+    },
+    "supplier.verify": {
+      "arguments": [
+        "id"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Verify the stored supplier classification"
+    },
+    "product.search": {
+      "arguments": [
+        "query"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Find a purchasable product by exact reference or name"
+    },
+    "product.get": {
+      "arguments": [
+        "id"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Read a purchasable product"
+    },
+    "purchase_order.create_draft": {
+      "arguments": [
+        "supplier_id",
+        "lines"
+      ],
+      "roles": [
+        "buyer",
+        "approver"
+      ],
+      "description": "Create a supplier-order draft with its lines in one official ERP transaction"
+    },
+    "purchase_order.get": {
+      "arguments": [
+        "id"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Read supplier order and line items"
+    },
+    "purchase_order.verify": {
+      "arguments": [
+        "id",
+        "expected_state?",
+        "expected_total?"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Recompute zero-tax line totals and verify optional expected state and amount"
+    },
+    "purchase_order.confirm": {
+      "arguments": [
+        "id"
+      ],
+      "roles": [
+        "approver"
+      ],
+      "description": "Validate and approve a draft purchase order"
+    },
+    "attachment.upload": {
+      "arguments": [
+        "order_id",
+        "name",
+        "content_base64"
+      ],
+      "roles": [
+        "buyer",
+        "approver"
+      ],
+      "description": "Upload a named order attachment and read back its bytes"
+    },
+    "attachment.get": {
+      "arguments": [
+        "order_id",
+        "name"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Download a named order attachment"
+    },
+    "attachment.verify": {
+      "arguments": [
+        "order_id",
+        "name",
+        "content_base64"
+      ],
+      "roles": [
+        "reader",
+        "buyer",
+        "approver"
+      ],
+      "description": "Compare a named attachment with the expected bytes"
+    }
+  },
+  "compatibility": {
+    "erp": "Dolibarr",
+    "deployment": "dedicated rootless Compose / PHP web + MariaDB",
+    "api": "Dolibarr REST /api/index.php major 24",
+    "frontend": "Dolibarr classic 24.0.4",
+    "erp_version_exact": "24.0.4",
+    "fixture_tax_rates": [
+      0
+    ],
+    "version_change": "NEEDS_REVALIDATION",
+    "test_suite": "p1_dolibarr.py v1",
+    "production_approved": false
+  },
+  "errors": {
+    "INVALID_ARGUMENT": "Input shape or value outside schema",
+    "PERMISSION_DENIED": "Role, tenant, instance or upstream ACL denied",
+    "NOT_FOUND": "Read did not locate a business object",
+    "BUSINESS_RULE": "Unmet business prerequisite or unverified tax",
+    "VERIFICATION_FAILED": "Stored business fields or bytes differ",
+    "UNKNOWN": "Mutation outcome or receipt is ambiguous; read-only reconciliation required",
+    "UNSUPPORTED": "No verified generated capability",
+    "CONFIGURATION": "Local authorized deployment configuration missing",
+    "NEEDS_REVALIDATION": "ERP version or version signals differ"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "time_utc": "2026-12-11T07:23:57.845027+00:00",
+  "freeze_sha256": "cc41191d9b2699fe8b7204cc7035b4ad03aae092efb5376da00628db14f1b054",
+  "field_map_sha256": "a424c22d4a0e89bd9a8a87748f550a76bf8298029d858e8b4e441175ee7ef549",
+  "erp_version": "24.0.4",
+  "rest_major": 24,
+  "sql_transaction_read_only": true,
+  "sql_result": {
+    "id": "1",
+    "ref": "PO2612-0001",
+    "state": "2",
+    "supplier_id": "1",
+    "supplier_name": "Juniper P1 Components",
+    "supplier_code": "P1-SUP-JUNIPER",
+    "product_id": "1",
+    "product_ref": "P1-ALDER-12",
+    "product_name": "Alder Calibration Sleeve",
+    "quantity": "3",
+    "unit_price": "18.75000000",
+    "tax_rate": "0.0000",
+    "untaxed": "56.25000000",
+    "tax": "0.00000000",
+    "total": "56.25000000",
+    "vendor_sku": "JUN-P1-12"
+  },
+  "rest_matches_sql_and_ui": true,
+  "attachment": {
+    "name": "juniper-receipt.txt",
+    "bytes": 57,
+    "sha256": "4644138a2cf8f8973e4a48d6043bdfa01abbc8c1fe978603bd587c7e3017329c"
+  },
+  "permission": "non-admin API reader; DB session SET SESSION TRANSACTION READ ONLY",
+  "production_approved": false
+}

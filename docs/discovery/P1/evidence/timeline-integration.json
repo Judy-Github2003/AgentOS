@@ -1,0 +1,16 @@
+{
+  "instance": "odoo-p1",
+  "operation_id": "p1c-ff4bf34522-001",
+  "events": 12,
+  "role": "reader",
+  "other_role": "not_found",
+  "coverage": {
+    "db_change": "unavailable",
+    "erp_native_function": "unavailable",
+    "fixture": "correlated by deterministic step and same-boot bracket",
+    "odoo_handler": "matched unique operation tag and namespace mapping",
+    "operation": "verified read",
+    "time_order": "semantic milestones; no cross-domain duration"
+  },
+  "passed": true
+}

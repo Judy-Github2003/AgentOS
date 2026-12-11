@@ -1,0 +1,62 @@
+name: agentos-p1-dolibarr
+services:
+  db:
+    image: mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/dbroot
+      MARIADB_DATABASE: dolip1
+      MARIADB_USER: dolip1
+      MARIADB_PASSWORD_FILE: /run/secrets/db
+    secrets: [db, dbroot]
+    volumes: [db:/var/lib/mysql]
+    networks: [private]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      timeout: 4s
+      retries: 50
+    cpus: 1
+    mem_limit: 640m
+    pids_limit: 180
+  web:
+    image: dolibarr/dolibarr@sha256:8cb93a77d3a5b61be736e27b0161b176cd30bd7246c8a54b3ed2c324dc2baa7d
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DOLI_DB_TYPE: mysqli
+      DOLI_DB_HOST: db
+      DOLI_DB_NAME: dolip1
+      DOLI_DB_USER: dolip1
+      DOLI_DB_PASSWORD_FILE: /run/secrets/db
+      DOLI_ADMIN_LOGIN: p1admin
+      DOLI_ADMIN_PASSWORD_FILE: /run/secrets/admin
+      DOLI_COMPANY_NAME: AgentOS P1 Isolated Lab
+      DOLI_COMPANY_COUNTRYCODE: US
+      DOLI_URL_ROOT: http://127.0.0.1:18181
+      DOLI_ENABLE_MODULES: Societe,Product,Fournisseur,Api
+      DOLI_INSTALL_AUTO: "1"
+      DOLI_INIT_DEMO: "0"
+    secrets: [db, admin]
+    volumes: [documents:/var/www/documents, custom:/var/www/html/custom, config:/var/www/html/conf]
+    networks: [private, frontend]
+    ports: ["127.0.0.1:18181:80"]
+    cpus: 1.5
+    mem_limit: 768m
+    pids_limit: 180
+networks:
+  private:
+    internal: true
+  frontend: {}
+volumes:
+  db: {}
+  documents: {}
+  custom: {}
+  config: {}
+secrets:
+  dbroot:
+    file: ./private/dbroot
+  db:
+    file: ./private/db
+  admin:
+    file: ./private/admin

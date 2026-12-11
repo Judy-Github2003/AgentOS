@@ -1,0 +1,607 @@
+{
+  "valid_passed": 100,
+  "negative_cases": 100,
+  "false_positives": 0,
+  "cases": [
+    {
+      "case": "missing kernel",
+      "seq": 1,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 2,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 3,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 4,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 5,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 6,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 7,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 8,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 9,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 10,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 11,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 12,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 13,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 14,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 15,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 16,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 17,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 18,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 19,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 20,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 21,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 22,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 23,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 24,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 25,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 26,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 27,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 28,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 29,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 30,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 31,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 32,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 33,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 34,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 35,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 36,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 37,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 38,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 39,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 40,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 41,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 42,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 43,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 44,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 45,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 46,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 47,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 48,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 49,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 50,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 51,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 52,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 53,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 54,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 55,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 56,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 57,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 58,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 59,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 60,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 61,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 62,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 63,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 64,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 65,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 66,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 67,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 68,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 69,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 70,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 71,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 72,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 73,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 74,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 75,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 76,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 77,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 78,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 79,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 80,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 81,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 82,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 83,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 84,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 85,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 86,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 87,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 88,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 89,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 90,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    },
+    {
+      "case": "missing kernel",
+      "seq": 91,
+      "correctly_rejected": true,
+      "error": "missing or extra kernel delivery"
+    },
+    {
+      "case": "duplicate with same total",
+      "seq": 92,
+      "correctly_rejected": true,
+      "error": "duplicate kernel delivery"
+    },
+    {
+      "case": "wrong PID",
+      "seq": 93,
+      "correctly_rejected": true,
+      "error": "event from another process"
+    },
+    {
+      "case": "PID reuse",
+      "seq": 94,
+      "correctly_rejected": true,
+      "error": "event process identity mismatch"
+    },
+    {
+      "case": "foreign kernel clock",
+      "seq": 95,
+      "correctly_rejected": true,
+      "error": "event from another clock domain"
+    },
+    {
+      "case": "wrong CDP pair",
+      "seq": 96,
+      "correctly_rejected": true,
+      "error": "unpaired or reused CDP request ID"
+    },
+    {
+      "case": "wrong namespace",
+      "seq": 97,
+      "correctly_rejected": true,
+      "error": "container namespace mapping mismatch"
+    },
+    {
+      "case": "wrong operation",
+      "seq": 98,
+      "correctly_rejected": true,
+      "error": "missing operation-tagged Odoo receipt"
+    },
+    {
+      "case": "wrong business record",
+      "seq": 99,
+      "correctly_rejected": true,
+      "error": "business field mismatch"
+    },
+    {
+      "case": "bad causal bracket",
+      "seq": 100,
+      "correctly_rejected": true,
+      "error": "event outside measured operation bracket"
+    }
+  ]
+}

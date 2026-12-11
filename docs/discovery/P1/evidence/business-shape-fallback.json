@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-11T07:40:11.749155+00:00",
+  "instance": "dolibarr-p1",
+  "ordinary_reader": true,
+  "source": "Independent official read on the frozen fixtures and an already approved gateway regression order",
+  "fallback_test": "locally substituted absent frozen order response; the fallback responses came from the live ERP",
+  "frozen_preferred": true,
+  "actual_gateway_fixture_returns_same_model_field_types": true,
+  "native_models": 5,
+  "fields": 29,
+  "no_samples_is_partial": true,
+  "mismatched_operation_marker_is_partial": true,
+  "unapproved_filename_refused": true,
+  "draft_order_is_partial": true,
+  "foreign_document_is_partial": true,
+  "native_business_field_values_published": false
+}
