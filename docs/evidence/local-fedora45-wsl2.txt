@@ -1,0 +1,12 @@
+AgentOS P0 本机 Fedora 45 复测，2026-12-11 11:28:35 UTC+08:00
+以下输出只保留与 Fedora 探测直接相关的字段。
+
+wsl.exe -l -v（仅保留目标发行版）
+* FedoraLinux-45    Running         2
+
+wsl.exe -d FedoraLinux-45 执行本地系统检查并请求 Fedora 官方仓库
+Release: "Fedora Linux 45 (WSL)"
+Kernel and architecture: 6.18.58.1-microsoft-standard-WSL2 x86_64
+PID 1: systemd
+Fedora 45 metalink HTTP status: 200
+退出码 0
