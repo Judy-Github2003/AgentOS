@@ -227,7 +227,7 @@ const cart = groups.cart ?? [];
 if (phase === "cart") {
   const match = cart.filter((row) => row.deletion_status === 0);
   check("active_cart_line", match.length === 1 && match[0].quantity === quantity && isAmount(match[0].price, unit));
-  check("saved_address", (groups.address ?? []).some((row) => row.complete === 1 && row.member_id === member.id));
+  check("saved_address", (groups.address ?? []).some((row) => (row.complete === true || row.complete === 1) && row.member_id === member.id));
 } else {
   const order = exactlyOne("order");
   const line = exactlyOne("line");
@@ -238,7 +238,7 @@ if (phase === "cart") {
   check("payment_recorded", [1, 2].includes(order.pay_type) && (!payType || order.pay_type === payType) && order.paid_at);
   check("order_totals", isAmount(order.total, unit * quantity) && isAmount(order.pay_amount, pay));
   check("shipment_details", order.company === carrier && order.tracking === tracking);
-  check("order_address_matches_saved", order.address_count > 0 && (!args["address-detail"] || order.expected_detail_match === 1));
+  check("order_address_matches_saved", order.address_count > 0 && (!args["address-detail"] || (order.expected_detail_match === true || order.expected_detail_match === 1)));
   check("lifecycle_chronological", orderedDates.every((date, i) => typeof date === "string" &&
     (i === 0 || date >= orderedDates[i - 1])));
   check("order_line_references", Boolean(order.id && product.id && product.sku_id && product.category_id) &&
