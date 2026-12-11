@@ -81,7 +81,7 @@ run docker-cli docker --version
 run compose docker compose version --short
 if test "$1" = mall; then
     mall_docker() {
-        timeout -k 1s 2s env -u DOCKER_CONTEXT -u DOCKER_HOST -u DOCKER_TLS \
+        timeout -k 1s 8s env -u DOCKER_CONTEXT -u DOCKER_HOST -u DOCKER_TLS \
             -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH -u DOCKER_API_VERSION \
             /usr/bin/docker --host=unix:///run/agentos-mall/docker.sock \
             --config /run/agentos-mall/docker-cli "$@"
@@ -113,6 +113,7 @@ if test "$1" = mall; then
             esac
         fi
     fi
+    exit 0
 fi
 
 run bpftool bpftool version

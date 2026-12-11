@@ -1,5 +1,6 @@
 // Exercise the built desktop application's own local WebView with an isolated test profile.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import {
@@ -212,6 +213,14 @@ try {
         assert.equal(row?.status, "ready", JSON.stringify(row));
       }
     }
+    if (mallLab) {
+      const statuses = new Map();
+      for (const row of before.checks.filter((item) => item.requiredBy.includes("mall-lab"))) {
+        statuses.set(row.componentId, statuses.get(row.componentId) || row.status === "ready");
+      }
+      assert.equal(statuses.size, 17);
+      assert.deepEqual([...statuses].filter(([, ready]) => !ready), []);
+    }
     const scanFile = process.argv.includes("--install-maven") ? "environment-before.json" : "environment-current.json";
     await writeFile(join(outputDir, scanFile), JSON.stringify(before, null, 2) + "\n");
 
@@ -276,6 +285,7 @@ try {
 
   const evidence = {
     app: await evaluate("document.title"),
+    exeSha256: createHash("sha256").update(await readFile(exe)).digest("hex"),
     surface: target.url,
     monochrome: true,
     liveGatewayHealth: environmentOnly ? null : true,

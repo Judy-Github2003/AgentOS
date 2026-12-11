@@ -303,8 +303,8 @@ fn host_fields(script: &str, seconds: u64) -> Result<serde_json::Map<String, Val
 
 fn host_probe() -> Result<Value, String> {
     let (base, features) = thread::scope(|scope| {
-        let hardware = scope.spawn(|| host_fields(HOST_FEATURES, 12));
-        let base = host_fields(HOST_PROBE, 9);
+        let hardware = scope.spawn(|| host_fields(HOST_FEATURES, 20));
+        let base = host_fields(HOST_PROBE, 20);
         let hardware = hardware
             .join()
             .unwrap_or_else(|_| Err("系统功能检查异常退出".into()));
