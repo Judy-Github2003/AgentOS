@@ -1,6 +1,6 @@
 {
   "productName": "AgentOS Studio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "identifier": "local.agentos.studio.pilot",
   "build": {
     "frontendDist": "../ui/dist"
@@ -20,6 +20,7 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": false,
+    "icon": ["icons/icon.ico"]
   }
 }
