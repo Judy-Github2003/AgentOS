@@ -1,0 +1,6 @@
+{
+  "injected_failure": "SIGTERM sent to the verified GTK sample PID in the second instance",
+  "second_instance_reclaimed": true,
+  "primary_remained_running": true,
+  "second_instance_phase": "failed"
+}

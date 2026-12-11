@@ -1,0 +1,4712 @@
+{
+  "sdk_version": "1.27.1",
+  "mcp": {
+    "primary": {
+      "protocol_version": "2025-11-25",
+      "tool_names": [
+        "system.info",
+        "desktop.screenshot",
+        "window.list",
+        "element.tree",
+        "element.inspect",
+        "element.position",
+        "element.invoke",
+        "element.set_value",
+        "input.click",
+        "input.type",
+        "event.read",
+        "event.wait"
+      ],
+      "server": "agentos-p0"
+    },
+    "secondary": {
+      "protocol_version": "2025-11-25",
+      "tool_names": [
+        "system.info",
+        "desktop.screenshot",
+        "window.list",
+        "element.tree",
+        "element.inspect",
+        "element.position",
+        "element.invoke",
+        "element.set_value",
+        "input.click",
+        "input.type",
+        "event.read",
+        "event.wait"
+      ],
+      "server": "agentos-p0"
+    }
+  },
+  "calls": [
+    {
+      "instance": "secondary",
+      "tool": "window.list",
+      "arguments": {
+        "instance_id": "p0-isolation"
+      },
+      "elapsed_us": 47895,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "windows": [
+            {
+              "app_id": "app-409e4fe561374f2695cecf8a",
+              "window_id": "window-226dcd40ccb47aeba3970c85",
+              "title": "AgentOS P0 Test App",
+              "role": "frame",
+              "states": [
+                "active",
+                "enabled",
+                "resizable",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "rect": {
+                "x": 329,
+                "y": 186,
+                "width": 622,
+                "height": 427
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "element.tree",
+      "arguments": {
+        "instance_id": "p0-isolation",
+        "window_id": "window-226dcd40ccb47aeba3970c85"
+      },
+      "elapsed_us": 14130,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "root": {
+            "app_id": "app-409e4fe561374f2695cecf8a",
+            "window_id": "window-226dcd40ccb47aeba3970c85",
+            "element_id": "element-dfd5f0b4c3caec64e3d5cec0",
+            "name": "AgentOS P0 Test App",
+            "role": "frame",
+            "states": [
+              "active",
+              "enabled",
+              "resizable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Collection",
+              "Component"
+            ],
+            "children": [
+              {
+                "app_id": "app-409e4fe561374f2695cecf8a",
+                "window_id": "window-226dcd40ccb47aeba3970c85",
+                "element_id": "element-d4268c1b0ba43e72eacaa222",
+                "name": "",
+                "role": "filler",
+                "states": [
+                  "enabled",
+                  "sensitive",
+                  "showing",
+                  "vertical",
+                  "visible"
+                ],
+                "capabilities": [
+                  "Accessible",
+                  "Collection",
+                  "Component"
+                ],
+                "children": [
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-9fed5d039b9d6d01d8a4ef34",
+                    "name": "AgentOS accessibility test",
+                    "role": "label",
+                    "states": [
+                      "enabled",
+                      "multi-line",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component",
+                      "Hypertext",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-65d9e0793c6c86908fc7a2be",
+                    "name": "Demo Text",
+                    "role": "text",
+                    "states": [
+                      "editable",
+                      "enabled",
+                      "focusable",
+                      "focused",
+                      "sensitive",
+                      "showing",
+                      "single-line",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "EditableText",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-45e7e3c67f77b77520045985",
+                    "name": "Demo Checkbox",
+                    "role": "check box",
+                    "states": [
+                      "enabled",
+                      "focusable",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Image"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-a6e0c1a043d8a0c09fe9927b",
+                    "name": "Demo Dropdown",
+                    "role": "combo box",
+                    "states": [
+                      "enabled",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Selection"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-409e4fe561374f2695cecf8a",
+                        "window_id": "window-226dcd40ccb47aeba3970c85",
+                        "element_id": "element-9eda9d6945cf593a50e2eaec",
+                        "name": "",
+                        "role": "menu",
+                        "states": [
+                          "enabled",
+                          "sensitive"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Collection",
+                          "Component",
+                          "Selection"
+                        ],
+                        "children": [
+                          {
+                            "app_id": "app-409e4fe561374f2695cecf8a",
+                            "window_id": "window-226dcd40ccb47aeba3970c85",
+                            "element_id": "element-66daaf898df931b446d2c527",
+                            "name": "Alpha",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-409e4fe561374f2695cecf8a",
+                            "window_id": "window-226dcd40ccb47aeba3970c85",
+                            "element_id": "element-70a6c3f3f632b68995932ef0",
+                            "name": "Beta",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-409e4fe561374f2695cecf8a",
+                            "window_id": "window-226dcd40ccb47aeba3970c85",
+                            "element_id": "element-214f1a286056b0ff10547791",
+                            "name": "Gamma",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-69f712adb4d02f567ec3dbdd",
+                    "name": "",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-409e4fe561374f2695cecf8a",
+                        "window_id": "window-226dcd40ccb47aeba3970c85",
+                        "element_id": "element-92d01ab960e54289a1d2fb97",
+                        "name": "Add Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-409e4fe561374f2695cecf8a",
+                        "window_id": "window-226dcd40ccb47aeba3970c85",
+                        "element_id": "element-ad848e357e4f3e702591835f",
+                        "name": "Remove Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-409e4fe561374f2695cecf8a",
+                        "window_id": "window-226dcd40ccb47aeba3970c85",
+                        "element_id": "element-3e9d798b1e85c984500edd0d",
+                        "name": "Open Demo Dialog",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-022b410c9de4a56b700531a7",
+                    "name": "Dynamic Controls",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-409e4fe561374f2695cecf8a",
+                    "window_id": "window-226dcd40ccb47aeba3970c85",
+                    "element_id": "element-2aad1ddd8315a0b74167a2ab",
+                    "name": "Demo Status",
+                    "role": "status bar",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "node_count": 16,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "system.info",
+      "arguments": {
+        "instance_id": "p0-isolation"
+      },
+      "elapsed_us": 4413,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "contract_version": "agentos.p0.v1",
+          "os_id": "fedora",
+          "os_version": "45",
+          "arch": "x86_64",
+          "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+          "backend": "Xvfb+AT-SPI2",
+          "stream_id": "956634f8523b4daeae0eaa1585935917",
+          "display_width": 1280,
+          "display_height": 800,
+          "capabilities": [
+            "system.info",
+            "desktop.screenshot",
+            "window.list",
+            "element.tree",
+            "element.inspect",
+            "element.position",
+            "element.invoke",
+            "element.set_value",
+            "input.click",
+            "input.type",
+            "event.read",
+            "event.wait"
+          ],
+          "limits": {
+            "max_depth": 32,
+            "max_nodes": 2048,
+            "max_wait_ms": 30000
+          }
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "event.read",
+      "arguments": {
+        "instance_id": "p0-isolation",
+        "stream_id": "956634f8523b4daeae0eaa1585935917",
+        "after_seq": 0
+      },
+      "elapsed_us": 3325,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app-409e4fe561374f2695cecf8a",
+              "window_id": "window-226dcd40ccb47aeba3970c85",
+              "element_id": "element-65d9e0793c6c86908fc7a2be",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:08.110334Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true,
+              "before": true
+            }
+          ],
+          "oldest_seq": 1,
+          "latest_seq": 1,
+          "next_after_seq": 1
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-isolation",
+        "element_id": "element-65d9e0793c6c86908fc7a2be"
+      },
+      "elapsed_us": 6098,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "element": {
+            "app_id": "app-409e4fe561374f2695cecf8a",
+            "window_id": "window-226dcd40ccb47aeba3970c85",
+            "element_id": "element-65d9e0793c6c86908fc7a2be",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "system.info",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 4322,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "contract_version": "agentos.p0.v1",
+          "os_id": "fedora",
+          "os_version": "45",
+          "arch": "x86_64",
+          "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+          "backend": "Xvfb+AT-SPI2",
+          "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+          "display_width": 1280,
+          "display_height": 800,
+          "capabilities": [
+            "system.info",
+            "desktop.screenshot",
+            "window.list",
+            "element.tree",
+            "element.inspect",
+            "element.position",
+            "element.invoke",
+            "element.set_value",
+            "input.click",
+            "input.type",
+            "event.read",
+            "event.wait"
+          ],
+          "limits": {
+            "max_depth": 32,
+            "max_nodes": 2048,
+            "max_wait_ms": 30000
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.read",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 0
+      },
+      "elapsed_us": 3690,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-0f3f86ab12a85bd79b6ff455",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:06.187315Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true,
+              "before": true
+            }
+          ],
+          "oldest_seq": 1,
+          "latest_seq": 1,
+          "next_after_seq": 1
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "window.list",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 97903,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "windows": [
+            {
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "title": "AgentOS P0 Test App",
+              "role": "frame",
+              "states": [
+                "active",
+                "enabled",
+                "resizable",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "rect": {
+                "x": 329,
+                "y": 186,
+                "width": 622,
+                "height": 427
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.tree",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa"
+      },
+      "elapsed_us": 19113,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "root": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-037fa136a67f99f1093058fc",
+            "name": "AgentOS P0 Test App",
+            "role": "frame",
+            "states": [
+              "active",
+              "enabled",
+              "resizable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Collection",
+              "Component"
+            ],
+            "children": [
+              {
+                "app_id": "app-8caa9bec213b3d9f72da0651",
+                "window_id": "window-d6c29ce5bd0760ff744547aa",
+                "element_id": "element-d3858c209976436c7bcbf108",
+                "name": "",
+                "role": "filler",
+                "states": [
+                  "enabled",
+                  "sensitive",
+                  "showing",
+                  "vertical",
+                  "visible"
+                ],
+                "capabilities": [
+                  "Accessible",
+                  "Collection",
+                  "Component"
+                ],
+                "children": [
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-909e37c858c5687aab99e6be",
+                    "name": "AgentOS accessibility test",
+                    "role": "label",
+                    "states": [
+                      "enabled",
+                      "multi-line",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component",
+                      "Hypertext",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0f3f86ab12a85bd79b6ff455",
+                    "name": "Demo Text",
+                    "role": "text",
+                    "states": [
+                      "editable",
+                      "enabled",
+                      "focusable",
+                      "focused",
+                      "sensitive",
+                      "showing",
+                      "single-line",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "EditableText",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-7669ff61e11b14e441f448be",
+                    "name": "Demo Checkbox",
+                    "role": "check box",
+                    "states": [
+                      "enabled",
+                      "focusable",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Image"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-41769f1155b76f117a97331a",
+                    "name": "Demo Dropdown",
+                    "role": "combo box",
+                    "states": [
+                      "enabled",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Selection"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-873bb040778bc4110e010411",
+                        "name": "",
+                        "role": "menu",
+                        "states": [
+                          "enabled",
+                          "sensitive"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Collection",
+                          "Component",
+                          "Selection"
+                        ],
+                        "children": [
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-3d3b85aff3bf68dbf522e228",
+                            "name": "Alpha",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-cd7e2f3143f12d089a947a06",
+                            "name": "Beta",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-f87152aca19b5b919b9b86c4",
+                            "name": "Gamma",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-ded2b6bad0749adf17025e07",
+                    "name": "",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-43b37531b824cccca7ea84ba",
+                        "name": "Add Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-919a8b4dc4edbd256259ea29",
+                        "name": "Remove Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-c871c6b2c08074039a7db40b",
+                        "name": "Open Demo Dialog",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-2832b80bacfb5392634ae8a9",
+                    "name": "Dynamic Controls",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0cfd44675119fd2d7288bd6a",
+                    "name": "Demo Status",
+                    "role": "status bar",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "node_count": 16,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 6512,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-0f3f86ab12a85bd79b6ff455",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-41769f1155b76f117a97331a"
+      },
+      "elapsed_us": 6992,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-41769f1155b76f117a97331a",
+            "name": "Demo Dropdown",
+            "role": "combo box",
+            "states": [
+              "enabled",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Selection"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "press",
+                "description": "Presses the combobox"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 350,
+              "width": 572,
+              "height": 34
+            },
+            "selected_items": [
+              {
+                "element_id": "element-3d3b85aff3bf68dbf522e228",
+                "name": "Alpha"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.position",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 5355,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "window_id": "window-d6c29ce5bd0760ff744547aa",
+          "rect": {
+            "x": 354,
+            "y": 265,
+            "width": 572,
+            "height": 34
+          },
+          "coordinate_space": "screen"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa",
+        "point": {
+          "x": 640,
+          "y": 282
+        }
+      },
+      "elapsed_us": 12017,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-0f3f86ab12a85bd79b6ff455",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.set_value",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455",
+        "value": "AgentOS P0 语义测试"
+      },
+      "elapsed_us": 7872,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "before": "",
+          "after": "AgentOS P0 语义测试",
+          "changed": true
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 6288,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-0f3f86ab12a85bd79b6ff455",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": "AgentOS P0 语义测试"
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.read",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 1,
+        "filter": {
+          "type": "text.changed",
+          "element_id": "element-0f3f86ab12a85bd79b6ff455"
+        }
+      },
+      "elapsed_us": 11836,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "events": [
+            {
+              "seq": 2,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-0f3f86ab12a85bd79b6ff455",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:13.700088Z",
+              "detail": {
+                "atspi_event": "object:text-changed:insert",
+                "direction": "insert",
+                "offset": 0,
+                "length": 15
+              },
+              "type": "text.changed",
+              "before": "",
+              "after": "AgentOS P0 语义测试"
+            }
+          ],
+          "oldest_seq": 1,
+          "latest_seq": 2,
+          "next_after_seq": 2
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-7669ff61e11b14e441f448be"
+      },
+      "elapsed_us": 21204,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-7669ff61e11b14e441f448be",
+            "name": "Demo Checkbox",
+            "role": "check box",
+            "states": [
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 313,
+              "width": 572,
+              "height": 23
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-7669ff61e11b14e441f448be"
+      },
+      "elapsed_us": 15301,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-7669ff61e11b14e441f448be",
+            "name": "Demo Checkbox",
+            "role": "check box",
+            "states": [
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 313,
+              "width": 572,
+              "height": 23
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.invoke",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-7669ff61e11b14e441f448be",
+        "action_id": "0"
+      },
+      "elapsed_us": 12369,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "accepted": true,
+          "element_id": "element-7669ff61e11b14e441f448be",
+          "action_id": "0"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-7669ff61e11b14e441f448be"
+      },
+      "elapsed_us": 24502,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-7669ff61e11b14e441f448be",
+            "name": "Demo Checkbox",
+            "role": "check box",
+            "states": [
+              "checked",
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 313,
+              "width": 572,
+              "height": 23
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.wait",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 2,
+        "timeout_ms": 800,
+        "filter": {
+          "type": "state.changed",
+          "element_id": "element-7669ff61e11b14e441f448be"
+        }
+      },
+      "elapsed_us": 27270,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "oldest_seq": 1,
+          "latest_seq": 3,
+          "next_after_seq": 3,
+          "event": {
+            "seq": 3,
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-7669ff61e11b14e441f448be",
+            "source": "at-spi",
+            "timestamp": "2026-12-11T04:03:14.017106Z",
+            "detail": {
+              "atspi_event": "object:state-changed:checked",
+              "state": "checked"
+            },
+            "type": "state.changed",
+            "after": true,
+            "before": false
+          },
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-43b37531b824cccca7ea84ba"
+      },
+      "elapsed_us": 13500,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-43b37531b824cccca7ea84ba",
+            "name": "Add Dynamic Control",
+            "role": "button",
+            "states": [
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 398,
+              "width": 163,
+              "height": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.invoke",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-43b37531b824cccca7ea84ba",
+        "action_id": "0"
+      },
+      "elapsed_us": 17931,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "accepted": true,
+          "element_id": "element-43b37531b824cccca7ea84ba",
+          "action_id": "0"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.tree",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa"
+      },
+      "elapsed_us": 14875,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "root": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-037fa136a67f99f1093058fc",
+            "name": "AgentOS P0 Test App",
+            "role": "frame",
+            "states": [
+              "active",
+              "enabled",
+              "resizable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Collection",
+              "Component"
+            ],
+            "children": [
+              {
+                "app_id": "app-8caa9bec213b3d9f72da0651",
+                "window_id": "window-d6c29ce5bd0760ff744547aa",
+                "element_id": "element-d3858c209976436c7bcbf108",
+                "name": "",
+                "role": "filler",
+                "states": [
+                  "enabled",
+                  "sensitive",
+                  "showing",
+                  "vertical",
+                  "visible"
+                ],
+                "capabilities": [
+                  "Accessible",
+                  "Collection",
+                  "Component"
+                ],
+                "children": [
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-909e37c858c5687aab99e6be",
+                    "name": "AgentOS accessibility test",
+                    "role": "label",
+                    "states": [
+                      "enabled",
+                      "multi-line",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component",
+                      "Hypertext",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0f3f86ab12a85bd79b6ff455",
+                    "name": "Demo Text",
+                    "role": "text",
+                    "states": [
+                      "editable",
+                      "enabled",
+                      "focusable",
+                      "focused",
+                      "sensitive",
+                      "showing",
+                      "single-line",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "EditableText",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-7669ff61e11b14e441f448be",
+                    "name": "Demo Checkbox",
+                    "role": "check box",
+                    "states": [
+                      "checked",
+                      "enabled",
+                      "focusable",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Image"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-41769f1155b76f117a97331a",
+                    "name": "Demo Dropdown",
+                    "role": "combo box",
+                    "states": [
+                      "enabled",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Selection"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-873bb040778bc4110e010411",
+                        "name": "",
+                        "role": "menu",
+                        "states": [
+                          "enabled",
+                          "sensitive"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Collection",
+                          "Component",
+                          "Selection"
+                        ],
+                        "children": [
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-3d3b85aff3bf68dbf522e228",
+                            "name": "Alpha",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-cd7e2f3143f12d089a947a06",
+                            "name": "Beta",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-f87152aca19b5b919b9b86c4",
+                            "name": "Gamma",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-ded2b6bad0749adf17025e07",
+                    "name": "",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-43b37531b824cccca7ea84ba",
+                        "name": "Add Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-919a8b4dc4edbd256259ea29",
+                        "name": "Remove Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-c871c6b2c08074039a7db40b",
+                        "name": "Open Demo Dialog",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-2832b80bacfb5392634ae8a9",
+                    "name": "Dynamic Controls",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-bb32372e55c7a3873549522b",
+                        "name": "Dynamic Demo Button",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0cfd44675119fd2d7288bd6a",
+                    "name": "Demo Status",
+                    "role": "status bar",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "node_count": 17,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.wait",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 3,
+        "timeout_ms": 800,
+        "filter": {
+          "type": "element.added",
+          "element_id": "element-bb32372e55c7a3873549522b"
+        }
+      },
+      "elapsed_us": 26398,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "oldest_seq": 1,
+          "latest_seq": 12,
+          "next_after_seq": 10,
+          "event": {
+            "seq": 10,
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-bb32372e55c7a3873549522b",
+            "source": "at-spi",
+            "timestamp": "2026-12-11T04:03:14.102353Z",
+            "detail": {
+              "atspi_event": "object:children-changed:add",
+              "parent_element_id": "element-2832b80bacfb5392634ae8a9"
+            },
+            "type": "element.added"
+          },
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-919a8b4dc4edbd256259ea29"
+      },
+      "elapsed_us": 13005,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-919a8b4dc4edbd256259ea29",
+            "name": "Remove Dynamic Control",
+            "role": "button",
+            "states": [
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 527,
+              "y": 398,
+              "width": 189,
+              "height": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.invoke",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-919a8b4dc4edbd256259ea29",
+        "action_id": "0"
+      },
+      "elapsed_us": 8745,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "accepted": true,
+          "element_id": "element-919a8b4dc4edbd256259ea29",
+          "action_id": "0"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.tree",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa"
+      },
+      "elapsed_us": 14168,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "root": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-037fa136a67f99f1093058fc",
+            "name": "AgentOS P0 Test App",
+            "role": "frame",
+            "states": [
+              "active",
+              "enabled",
+              "resizable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Collection",
+              "Component"
+            ],
+            "children": [
+              {
+                "app_id": "app-8caa9bec213b3d9f72da0651",
+                "window_id": "window-d6c29ce5bd0760ff744547aa",
+                "element_id": "element-d3858c209976436c7bcbf108",
+                "name": "",
+                "role": "filler",
+                "states": [
+                  "enabled",
+                  "sensitive",
+                  "showing",
+                  "vertical",
+                  "visible"
+                ],
+                "capabilities": [
+                  "Accessible",
+                  "Collection",
+                  "Component"
+                ],
+                "children": [
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-909e37c858c5687aab99e6be",
+                    "name": "AgentOS accessibility test",
+                    "role": "label",
+                    "states": [
+                      "enabled",
+                      "multi-line",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component",
+                      "Hypertext",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0f3f86ab12a85bd79b6ff455",
+                    "name": "Demo Text",
+                    "role": "text",
+                    "states": [
+                      "editable",
+                      "enabled",
+                      "focusable",
+                      "focused",
+                      "sensitive",
+                      "showing",
+                      "single-line",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "EditableText",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-7669ff61e11b14e441f448be",
+                    "name": "Demo Checkbox",
+                    "role": "check box",
+                    "states": [
+                      "checked",
+                      "enabled",
+                      "focusable",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Image"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-41769f1155b76f117a97331a",
+                    "name": "Demo Dropdown",
+                    "role": "combo box",
+                    "states": [
+                      "enabled",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Action",
+                      "Collection",
+                      "Component",
+                      "Selection"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-873bb040778bc4110e010411",
+                        "name": "",
+                        "role": "menu",
+                        "states": [
+                          "enabled",
+                          "sensitive"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Collection",
+                          "Component",
+                          "Selection"
+                        ],
+                        "children": [
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-3d3b85aff3bf68dbf522e228",
+                            "name": "Alpha",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-cd7e2f3143f12d089a947a06",
+                            "name": "Beta",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          },
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-d6c29ce5bd0760ff744547aa",
+                            "element_id": "element-f87152aca19b5b919b9b86c4",
+                            "name": "Gamma",
+                            "role": "menu item",
+                            "states": [
+                              "enabled",
+                              "selectable",
+                              "sensitive",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Selection"
+                            ],
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-ded2b6bad0749adf17025e07",
+                    "name": "",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-43b37531b824cccca7ea84ba",
+                        "name": "Add Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-919a8b4dc4edbd256259ea29",
+                        "name": "Remove Dynamic Control",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      },
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-d6c29ce5bd0760ff744547aa",
+                        "element_id": "element-c871c6b2c08074039a7db40b",
+                        "name": "Open Demo Dialog",
+                        "role": "button",
+                        "states": [
+                          "enabled",
+                          "focusable",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Action",
+                          "Collection",
+                          "Component",
+                          "Image"
+                        ],
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-2832b80bacfb5392634ae8a9",
+                    "name": "Dynamic Controls",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-d6c29ce5bd0760ff744547aa",
+                    "element_id": "element-0cfd44675119fd2d7288bd6a",
+                    "name": "Demo Status",
+                    "role": "status bar",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "node_count": 16,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.wait",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 10,
+        "timeout_ms": 800,
+        "filter": {
+          "type": "element.removed",
+          "element_id": "element-bb32372e55c7a3873549522b"
+        }
+      },
+      "elapsed_us": 26190,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "oldest_seq": 1,
+          "latest_seq": 18,
+          "next_after_seq": 14,
+          "event": {
+            "seq": 14,
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-bb32372e55c7a3873549522b",
+            "source": "at-spi",
+            "timestamp": "2026-12-11T04:03:14.165346Z",
+            "detail": {
+              "atspi_event": "object:children-changed:remove",
+              "parent_element_id": "element-2832b80bacfb5392634ae8a9"
+            },
+            "type": "element.removed"
+          },
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-bb32372e55c7a3873549522b"
+      },
+      "elapsed_us": 6626,
+      "is_error": true,
+      "result": {
+        "instance_id": "p0-primary",
+        "error": {
+          "code": "ELEMENT_NOT_FOUND",
+          "message": "The requested element is absent or no longer active."
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-c871c6b2c08074039a7db40b"
+      },
+      "elapsed_us": 8475,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-c871c6b2c08074039a7db40b",
+            "name": "Open Demo Dialog",
+            "role": "button",
+            "states": [
+              "enabled",
+              "focusable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 726,
+              "y": 398,
+              "width": 151,
+              "height": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.invoke",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-c871c6b2c08074039a7db40b",
+        "action_id": "0"
+      },
+      "elapsed_us": 8087,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "accepted": true,
+          "element_id": "element-c871c6b2c08074039a7db40b",
+          "action_id": "0"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "window.list",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 7728,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "windows": [
+            {
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "title": "AgentOS P0 Test App",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "resizable",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "rect": {
+                "x": 329,
+                "y": 186,
+                "width": 622,
+                "height": 427
+              }
+            },
+            {
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "title": "Demo Dialog",
+              "role": "dialog",
+              "states": [
+                "active",
+                "enabled",
+                "modal",
+                "resizable",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "rect": {
+                "x": 480,
+                "y": 338,
+                "width": 322,
+                "height": 167
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.tree",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-6e593e5b2d211a2d7e2b5bfa"
+      },
+      "elapsed_us": 6889,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "root": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+            "element_id": "element-528bdc7e18d0112291f30b94",
+            "name": "Demo Dialog",
+            "role": "dialog",
+            "states": [
+              "active",
+              "enabled",
+              "modal",
+              "resizable",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Collection",
+              "Component"
+            ],
+            "children": [
+              {
+                "app_id": "app-8caa9bec213b3d9f72da0651",
+                "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+                "element_id": "element-544e38942c34152d6ccdce83",
+                "name": "",
+                "role": "filler",
+                "states": [
+                  "enabled",
+                  "sensitive",
+                  "showing",
+                  "vertical",
+                  "visible"
+                ],
+                "capabilities": [
+                  "Accessible",
+                  "Collection",
+                  "Component"
+                ],
+                "children": [
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+                    "element_id": "element-b73b9054cf6fd9733d915589",
+                    "name": "Demo Dialog Text",
+                    "role": "label",
+                    "states": [
+                      "enabled",
+                      "multi-line",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component",
+                      "Hypertext",
+                      "Text"
+                    ],
+                    "children": []
+                  },
+                  {
+                    "app_id": "app-8caa9bec213b3d9f72da0651",
+                    "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+                    "element_id": "element-9b5e57d2a03490066987c98d",
+                    "name": "",
+                    "role": "filler",
+                    "states": [
+                      "enabled",
+                      "horizontal",
+                      "sensitive",
+                      "showing",
+                      "visible"
+                    ],
+                    "capabilities": [
+                      "Accessible",
+                      "Collection",
+                      "Component"
+                    ],
+                    "children": [
+                      {
+                        "app_id": "app-8caa9bec213b3d9f72da0651",
+                        "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+                        "element_id": "element-0818955838cd86f8f24db7bd",
+                        "name": "",
+                        "role": "filler",
+                        "states": [
+                          "enabled",
+                          "horizontal",
+                          "sensitive",
+                          "showing",
+                          "visible"
+                        ],
+                        "capabilities": [
+                          "Accessible",
+                          "Collection",
+                          "Component"
+                        ],
+                        "children": [
+                          {
+                            "app_id": "app-8caa9bec213b3d9f72da0651",
+                            "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+                            "element_id": "element-10107ed9c9f03fbfa6f78403",
+                            "name": "Close Demo Dialog",
+                            "role": "button",
+                            "states": [
+                              "enabled",
+                              "focusable",
+                              "focused",
+                              "is-default",
+                              "sensitive",
+                              "showing",
+                              "visible"
+                            ],
+                            "capabilities": [
+                              "Accessible",
+                              "Action",
+                              "Collection",
+                              "Component",
+                              "Image"
+                            ],
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "node_count": 6,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-10107ed9c9f03fbfa6f78403"
+      },
+      "elapsed_us": 10453,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+            "element_id": "element-10107ed9c9f03fbfa6f78403",
+            "name": "Close Demo Dialog",
+            "role": "button",
+            "states": [
+              "enabled",
+              "focusable",
+              "focused",
+              "is-default",
+              "sensitive",
+              "showing",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "Image"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "click",
+                "description": "Clicks the button"
+              }
+            ],
+            "rect": {
+              "x": 641,
+              "y": 464,
+              "width": 158,
+              "height": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.invoke",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-10107ed9c9f03fbfa6f78403",
+        "action_id": "0"
+      },
+      "elapsed_us": 10825,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "accepted": true,
+          "element_id": "element-10107ed9c9f03fbfa6f78403",
+          "action_id": "0"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "window.list",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 4890,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "windows": [
+            {
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "title": "AgentOS P0 Test App",
+              "role": "frame",
+              "states": [
+                "active",
+                "enabled",
+                "resizable",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "rect": {
+                "x": 329,
+                "y": 186,
+                "width": 622,
+                "height": 427
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.read",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 14
+      },
+      "elapsed_us": 5233,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "events": [
+            {
+              "seq": 15,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-bb32372e55c7a3873549522b",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.165425Z",
+              "detail": {
+                "atspi_event": "object:state-changed:visible",
+                "state": "visible"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 16,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-bb32372e55c7a3873549522b",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.165501Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 17,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-bb32372e55c7a3873549522b",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.165542Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 18,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-bb32372e55c7a3873549522b",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.165592Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 19,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229025Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 20,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229146Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 21,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229262Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 22,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229355Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 23,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229395Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 24,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-766db65399c94fdbc445065e",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229432Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 25,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229469Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 26,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229505Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 27,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229547Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 28,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229619Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 29,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229665Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 30,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229703Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 31,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229739Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 32,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229792Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 33,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229827Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 34,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.229862Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 35,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230036Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 36,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230117Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 37,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230169Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 38,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230227Z",
+              "detail": {
+                "atspi_event": "object:state-changed:visible",
+                "state": "visible"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 39,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230263Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 40,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230842Z",
+              "detail": {
+                "atspi_event": "object:state-changed:has-tooltip",
+                "state": "has-tooltip"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 41,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.230924Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 42,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231255Z",
+              "detail": {
+                "atspi_event": "object:state-changed:has-tooltip",
+                "state": "has-tooltip"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 43,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231333Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 44,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231385Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 45,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231420Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 46,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231455Z",
+              "detail": {
+                "atspi_event": "object:state-changed:has-tooltip",
+                "state": "has-tooltip"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 47,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231488Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 48,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231542Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 49,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231576Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 50,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231613Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 51,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231644Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 52,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231816Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 53,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231879Z",
+              "detail": {
+                "atspi_event": "object:children-changed:add",
+                "parent_element_id": "element-cebcb6b66b1e304821dcc309"
+              },
+              "type": "element.added"
+            },
+            {
+              "seq": 54,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.231954Z",
+              "detail": {
+                "atspi_event": "object:state-changed:visible",
+                "state": "visible"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 55,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.232005Z",
+              "detail": {
+                "atspi_event": "object:state-changed:iconified",
+                "state": "iconified"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 56,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233414Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 57,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233493Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 58,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233539Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 59,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233580Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 60,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233615Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 61,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233647Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 62,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233681Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 63,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233714Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 64,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233747Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 65,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233777Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 66,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233815Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 67,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.233848Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 68,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-0f3f86ab12a85bd79b6ff455",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.235178Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": false,
+              "before": true
+            },
+            {
+              "seq": 69,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-037fa136a67f99f1093058fc",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.235252Z",
+              "detail": {
+                "atspi_event": "object:state-changed:active",
+                "state": "active"
+              },
+              "type": "state.changed",
+              "after": false,
+              "before": true
+            },
+            {
+              "seq": 70,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.235315Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 71,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.235354Z",
+              "detail": {
+                "atspi_event": "object:state-changed:active",
+                "state": "active"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 72,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.235399Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 73,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264587Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 74,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264725Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 75,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264767Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 76,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264808Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 77,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264843Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 78,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.264877Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 79,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265047Z",
+              "detail": {
+                "atspi_event": "object:state-changed:showing",
+                "state": "showing"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 80,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-6e593e5b2d211a2d7e2b5bfa",
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265086Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-cebcb6b66b1e304821dcc309"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 81,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265139Z",
+              "detail": {
+                "atspi_event": "object:state-changed:visible",
+                "state": "visible"
+              },
+              "type": "state.changed",
+              "after": false
+            },
+            {
+              "seq": 82,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": null,
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265173Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-528bdc7e18d0112291f30b94"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 83,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": null,
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265237Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-544e38942c34152d6ccdce83"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 84,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265290Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 85,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265326Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 86,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-b73b9054cf6fd9733d915589",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265366Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 87,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": null,
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265402Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-544e38942c34152d6ccdce83"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 88,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": null,
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265444Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-9b5e57d2a03490066987c98d"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 89,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": null,
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265485Z",
+              "detail": {
+                "atspi_event": "object:children-changed:remove",
+                "parent_element_id": "element-0818955838cd86f8f24db7bd"
+              },
+              "type": "element.removed"
+            },
+            {
+              "seq": 90,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265526Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 91,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265558Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 92,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-10107ed9c9f03fbfa6f78403",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265597Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 93,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265631Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 94,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265663Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 95,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-0818955838cd86f8f24db7bd",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265697Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 96,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265739Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 97,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265772Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 98,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-9b5e57d2a03490066987c98d",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265805Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 99,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265837Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 100,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265869Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 101,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-544e38942c34152d6ccdce83",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265903Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 102,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265936Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 103,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.265967Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 104,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-180f2406b9bb445d4a5871ad",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266000Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 105,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266052Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 106,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266084Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 107,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": null,
+              "element_id": "element-528bdc7e18d0112291f30b94",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266117Z",
+              "detail": {
+                "atspi_event": "object:state-changed:defunct",
+                "state": "defunct"
+              },
+              "type": "state.changed",
+              "after": true
+            },
+            {
+              "seq": 108,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-0f3f86ab12a85bd79b6ff455",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266203Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true,
+              "before": false
+            },
+            {
+              "seq": 109,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-037fa136a67f99f1093058fc",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266244Z",
+              "detail": {
+                "atspi_event": "object:state-changed:active",
+                "state": "active"
+              },
+              "type": "state.changed",
+              "after": true,
+              "before": false
+            },
+            {
+              "seq": 110,
+              "app_id": "app-8caa9bec213b3d9f72da0651",
+              "window_id": "window-d6c29ce5bd0760ff744547aa",
+              "element_id": "element-0f3f86ab12a85bd79b6ff455",
+              "source": "at-spi",
+              "timestamp": "2026-12-11T04:03:14.266279Z",
+              "detail": {
+                "atspi_event": "object:state-changed:focused",
+                "state": "focused"
+              },
+              "type": "state.changed",
+              "after": true,
+              "before": true
+            }
+          ],
+          "oldest_seq": 1,
+          "latest_seq": 110,
+          "next_after_seq": 110
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "event.wait",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+        "after_seq": 110,
+        "timeout_ms": 150,
+        "filter": {
+          "element_id": "fixture-never-emits-this-id"
+        }
+      },
+      "elapsed_us": 158270,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "oldest_seq": 1,
+          "latest_seq": 110,
+          "next_after_seq": 110,
+          "event": null,
+          "timed_out": true
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.position",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455",
+        "surprise": true
+      },
+      "elapsed_us": 2122,
+      "is_error": true,
+      "result": {
+        "instance_id": "p0-primary",
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "Tool arguments do not match the input schema.",
+          "details": {
+            "field": "arguments",
+            "rule": "additionalProperties"
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "system.info",
+      "arguments": {
+        "instance_id": "fixture-wrong-instance"
+      },
+      "elapsed_us": 2950,
+      "is_error": true,
+      "result": {
+        "instance_id": "p0-primary",
+        "error": {
+          "code": "OUT_OF_SCOPE",
+          "message": "The request identifies another desktop instance."
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.set_value",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455",
+        "value": ""
+      },
+      "elapsed_us": 18323,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "before": "AgentOS P0 语义测试",
+          "after": "",
+          "changed": true
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.position",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 8607,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "window_id": "window-d6c29ce5bd0760ff744547aa",
+          "rect": {
+            "x": 354,
+            "y": 265,
+            "width": 572,
+            "height": 34
+          },
+          "coordinate_space": "screen"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "input.click",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa",
+        "x": 640,
+        "y": 282
+      },
+      "elapsed_us": 134113,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "sent": true,
+          "x": 640,
+          "y": 282,
+          "window_id": "window-d6c29ce5bd0760ff744547aa"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 15331,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-0f3f86ab12a85bd79b6ff455",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "input.type",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "window_id": "window-d6c29ce5bd0760ff744547aa",
+        "expected_element_id": "element-0f3f86ab12a85bd79b6ff455",
+        "text": "virtual coordinate input"
+      },
+      "elapsed_us": 30323,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "sent": true,
+          "characters": 24,
+          "window_id": "window-d6c29ce5bd0760ff744547aa"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-primary",
+        "element_id": "element-0f3f86ab12a85bd79b6ff455"
+      },
+      "elapsed_us": 8727,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "element": {
+            "app_id": "app-8caa9bec213b3d9f72da0651",
+            "window_id": "window-d6c29ce5bd0760ff744547aa",
+            "element_id": "element-0f3f86ab12a85bd79b6ff455",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": "virtual coordinate input"
+          }
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "desktop.screenshot",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 102248,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "mime_type": "image/png",
+          "width": 1280,
+          "height": 800,
+          "sha256": "fe5bb20e7b2e122808f1616f667e45e31977e0fd0306f88c521f26411bd1fe33",
+          "captured_at": "2026-12-11T04:03:14.657314+00:00"
+        }
+      }
+    },
+    {
+      "instance": "primary",
+      "tool": "system.info",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 3840,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-primary",
+        "data": {
+          "contract_version": "agentos.p0.v1",
+          "os_id": "fedora",
+          "os_version": "45",
+          "arch": "x86_64",
+          "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+          "backend": "Xvfb+AT-SPI2",
+          "stream_id": "6cb023e10ba940529962ec2fec6aed45",
+          "display_width": 1280,
+          "display_height": 800,
+          "capabilities": [
+            "system.info",
+            "desktop.screenshot",
+            "window.list",
+            "element.tree",
+            "element.inspect",
+            "element.position",
+            "element.invoke",
+            "element.set_value",
+            "input.click",
+            "input.type",
+            "event.read",
+            "event.wait"
+          ],
+          "limits": {
+            "max_depth": 32,
+            "max_nodes": 2048,
+            "max_wait_ms": 30000
+          }
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "system.info",
+      "arguments": {
+        "instance_id": "p0-primary"
+      },
+      "elapsed_us": 1315,
+      "is_error": true,
+      "result": {
+        "instance_id": "p0-isolation",
+        "error": {
+          "code": "OUT_OF_SCOPE",
+          "message": "The request identifies another desktop instance."
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "element.inspect",
+      "arguments": {
+        "instance_id": "p0-isolation",
+        "element_id": "element-65d9e0793c6c86908fc7a2be"
+      },
+      "elapsed_us": 9752,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "element": {
+            "app_id": "app-409e4fe561374f2695cecf8a",
+            "window_id": "window-226dcd40ccb47aeba3970c85",
+            "element_id": "element-65d9e0793c6c86908fc7a2be",
+            "name": "Demo Text",
+            "role": "text",
+            "states": [
+              "editable",
+              "enabled",
+              "focusable",
+              "focused",
+              "sensitive",
+              "showing",
+              "single-line",
+              "visible"
+            ],
+            "capabilities": [
+              "Accessible",
+              "Action",
+              "Collection",
+              "Component",
+              "EditableText",
+              "Text"
+            ],
+            "actions": [
+              {
+                "action_id": "0",
+                "name": "activate",
+                "description": "Activates the entry"
+              }
+            ],
+            "rect": {
+              "x": 354,
+              "y": 265,
+              "width": 572,
+              "height": 34
+            },
+            "text": ""
+          }
+        }
+      }
+    },
+    {
+      "instance": "secondary",
+      "tool": "event.read",
+      "arguments": {
+        "instance_id": "p0-isolation",
+        "stream_id": "956634f8523b4daeae0eaa1585935917",
+        "after_seq": 1,
+        "filter": {
+          "type": "text.changed"
+        }
+      },
+      "elapsed_us": 3916,
+      "is_error": false,
+      "result": {
+        "instance_id": "p0-isolation",
+        "data": {
+          "events": [],
+          "oldest_seq": 1,
+          "latest_seq": 1,
+          "next_after_seq": 1
+        }
+      }
+    }
+  ],
+  "passed": true,
+  "semantic_phase": {
+    "screenshots": 0,
+    "coordinate_actions": 0,
+    "model_polls": 0,
+    "quiet_event_capture_ms": 250,
+    "verified_event_types": [
+      "element.added",
+      "element.removed",
+      "state.changed",
+      "text.changed"
+    ]
+  },
+  "screenshot": {
+    "mime_type": "image/png",
+    "width": 1280,
+    "height": 800,
+    "sha256": "fe5bb20e7b2e122808f1616f667e45e31977e0fd0306f88c521f26411bd1fe33",
+    "captured_at": "2026-12-11T04:03:14.657314+00:00"
+  },
+  "second_instance": {
+    "separate_stream": true,
+    "cross_instance_rejected": true,
+    "initial_text_preserved": true,
+    "text_events": 0
+  },
+  "client_transport_closed": true,
+  "call_count": 52
+}

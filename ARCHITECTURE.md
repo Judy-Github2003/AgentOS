@@ -1,12 +1,12 @@
 # AgentOS-P0 架构
 
-状态为设计提案。已实测的节点环境见 [ENVIRONMENT_BASELINE.md](ENVIRONMENT_BASELINE.md)，实现进展和验收证据见 [P0_ACCEPTANCE.md](P0_ACCEPTANCE.md)。以下流程需要在独立 Fedora 实例上实现并复测。资源占用、操作延迟和事件吞吐待实测。
+当前 P0 在本机 Fedora 45 WSL2 内运行。已实测的节点环境见 [ENVIRONMENT_BASELINE.md](ENVIRONMENT_BASELINE.md)，实现进展和验收证据见 [P0_ACCEPTANCE.md](P0_ACCEPTANCE.md)。
 
 ## 目标和接手方式
 
 AgentOS 为 AI 提供可观察、可操作、可验证的 Linux 执行环境。P0 用一个受控的 GTK 测试应用打通「发现窗口 → 获取控件 → 执行语义动作 → 独立捕获变化 → 客户端验证结果」。正式 Runtime 后续优先评估 Rust，P0 使用 Python 便于验证 AT-SPI 和 MCP 行为。
 
-美国节点的执行从云机上的 ChatGPT 发起。接手时先验证当前 ChatGPT 能否调用这台云机的本机终端和文件工具，再核对 Linux 环境。Git 用来交接和同步仓库。云机上的 MCP 客户端从本机进程启动 `stdio` 服务。设备授权由用户在相应的官方入口完成。
+当前执行从本机 Fedora WSL2 终端发起。用户反馈美国云机不支持嵌套虚拟化，先用本机完成桌面控制闭环。Git 用来记录实现和实测资料。MCP 客户端在同一 Fedora 环境启动 `stdio` 服务。设备授权由用户在相应的官方入口完成。
 
 以可启动的 Fedora 45 为环境前提。Windows Server 2025 作为 KVM 来宾时，先核实云服务商给这台实例提供的嵌套虚拟化能力。可用时，可用 Fedora Workstation 独立 VM 保留完整桌面，或用已验证的 Fedora WSL2 承载 P0 独立 Xvfb 桌面。WSL2 以发行版实际启动和版本字段验收，Workstation 以独立来宾和桌面实际启动验收。 [Fedora Workstation](https://fedoraproject.org/workstation/download/) · [Fedora WSL](https://fedoraproject.org/misc/) · [微软 WSL2 虚拟机要求](https://learn.microsoft.com/en-us/windows/wsl/faq#can-i-run-wsl-2-in-a-virtual-machine)
 
@@ -28,7 +28,7 @@ AgentOS 为 AI 提供可观察、可操作、可验证的 Linux 执行环境。P
 1. 启动脚本为实例分配唯一的 `instance_id`、空闲 X11 显示号和权限为 `0700` 的运行目录。分配显示号时持有锁，并等到 Xvfb 成功占用该显示，再启动后续进程。显示设为 1280×800、24 位色深，Xvfb 用 `-nolisten tcp` 和实例专属 Xauthority 文件。
 2. 监督进程为所有子进程显式注入该实例的 `DISPLAY`、`XAUTHORITY` 和 `DBUS_SESSION_BUS_ADDRESS`，并从专用会话取得 AT-SPI 总线地址。清理继承的宿主图形会话变量。GTK 测试应用固定走 X11 后端。子进程使用当前测试用户，应用集合限定为该实例的 GTK 样例及必要组件。
 3. 启动 Openbox、AT-SPI 监听器和 GTK 样例。分别以 X11 实际连接、窗口管理器就绪、监听器已订阅、应用进入 AT-SPI 树为就绪条件。启动产物保存实例状态、进程标识和就绪结果。实例就绪后客户端才提交测试。
-4. 监听器单独运行，将控件事件写入有界缓冲。本机 MCP 进程通过实例目录内受权限保护的 Unix 域套接字获取事件。AT-SPI 调用只访问该实例；GTK 控件身份同时纳入事件和树的引用映射。
+4. 监听器单独运行，将控件事件写入实例目录下受权限保护的有界 SQLite 缓冲。本机 MCP 进程使用只读连接获取事件。等待调用通过 Linux inotify 得知监听器已写入新事件。AT-SPI 调用只访问该实例；GTK 控件身份同时纳入事件和树的引用映射。
 5. 停止时先停止接收新请求、取消待处理的等待，再依次回收应用、观察器、Openbox、D-Bus 和 Xvfb。对每个受管子进程核对 PID 和启动时间，有界等待后仅对本实例的进程组升级终止。启动失败沿用同一回收路径，最后核验对应 PID 和套接字已经消失。
 
 运行时可复用的四个入口为 `desktop-start.sh`、`desktop-stop.sh`、`desktop-status.sh` 和 `desktop-screenshot.sh`。`status` 报告就绪、部分失败或已停止，并对关键进程与套接字做存活检查。自动化验收用 `trap` 在退出时停止其拥有的实例。若同一 Linux 用户运行多个实例，这一设计隔离各显示和总线。跨用户或多租户隔离需要另行验收。

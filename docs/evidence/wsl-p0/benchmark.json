@@ -1,0 +1,127 @@
+{
+  "measurement": "single stdio client on local Fedora WSL2",
+  "warmup_iterations": 2,
+  "failures": 0,
+  "summary": {
+    "tree_ms": {
+      "n": 20,
+      "p50_ms": 19.603,
+      "p95_ms": 23.814,
+      "max_ms": 24.899
+    },
+    "set_and_readback_ms": {
+      "n": 20,
+      "p50_ms": 13.481,
+      "p95_ms": 18.427,
+      "max_ms": 18.6
+    },
+    "set_readback_and_event_ms": {
+      "n": 20,
+      "p50_ms": 34.998,
+      "p95_ms": 43.194,
+      "max_ms": 45.909
+    }
+  },
+  "samples": [
+    {
+      "tree_ms": 18.698431,
+      "set_and_readback_ms": 13.444826,
+      "set_readback_and_event_ms": 37.453319
+    },
+    {
+      "tree_ms": 22.757278,
+      "set_and_readback_ms": 14.60947,
+      "set_readback_and_event_ms": 43.194285
+    },
+    {
+      "tree_ms": 24.899326,
+      "set_and_readback_ms": 13.678769,
+      "set_readback_and_event_ms": 45.909059
+    },
+    {
+      "tree_ms": 23.135198,
+      "set_and_readback_ms": 16.138564,
+      "set_readback_and_event_ms": 19.937762
+    },
+    {
+      "tree_ms": 11.747843,
+      "set_and_readback_ms": 12.147008,
+      "set_readback_and_event_ms": 16.478978
+    },
+    {
+      "tree_ms": 12.803678,
+      "set_and_readback_ms": 12.845576,
+      "set_readback_and_event_ms": 33.010591
+    },
+    {
+      "tree_ms": 19.593206,
+      "set_and_readback_ms": 18.427276,
+      "set_readback_and_event_ms": 37.669516
+    },
+    {
+      "tree_ms": 18.957362,
+      "set_and_readback_ms": 12.621401,
+      "set_readback_and_event_ms": 16.433334
+    },
+    {
+      "tree_ms": 13.688687,
+      "set_and_readback_ms": 13.313452,
+      "set_readback_and_event_ms": 42.110922
+    },
+    {
+      "tree_ms": 21.797993,
+      "set_and_readback_ms": 13.153247,
+      "set_readback_and_event_ms": 38.894116
+    },
+    {
+      "tree_ms": 19.613514,
+      "set_and_readback_ms": 15.735605,
+      "set_readback_and_event_ms": 39.495654
+    },
+    {
+      "tree_ms": 17.405965,
+      "set_and_readback_ms": 12.503595,
+      "set_readback_and_event_ms": 35.518485
+    },
+    {
+      "tree_ms": 21.747975,
+      "set_and_readback_ms": 13.630808,
+      "set_readback_and_event_ms": 30.625929
+    },
+    {
+      "tree_ms": 13.335821,
+      "set_and_readback_ms": 12.662649,
+      "set_readback_and_event_ms": 32.697863
+    },
+    {
+      "tree_ms": 19.661087,
+      "set_and_readback_ms": 12.783325,
+      "set_readback_and_event_ms": 30.912374
+    },
+    {
+      "tree_ms": 21.667856,
+      "set_and_readback_ms": 12.851239,
+      "set_readback_and_event_ms": 31.253652
+    },
+    {
+      "tree_ms": 19.975422,
+      "set_and_readback_ms": 14.400462,
+      "set_readback_and_event_ms": 34.476658
+    },
+    {
+      "tree_ms": 14.193237,
+      "set_and_readback_ms": 14.769036,
+      "set_readback_and_event_ms": 36.136391
+    },
+    {
+      "tree_ms": 23.81414,
+      "set_and_readback_ms": 18.599829,
+      "set_readback_and_event_ms": 40.414243
+    },
+    {
+      "tree_ms": 13.088976,
+      "set_and_readback_ms": 13.517452,
+      "set_readback_and_event_ms": 30.757858
+    }
+  ]
+}

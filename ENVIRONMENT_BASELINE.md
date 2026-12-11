@@ -45,3 +45,19 @@
 本机保留已验证的 Fedora 45 Workstation Live ISO。美国节点如果经实测可运行嵌套虚拟机，并且存储和网络条件满足，则评估为完整 Workstation 桌面单独创建来宾。纯命令行安装完整 Workstation 可用 Fedora Everything 45 网络安装镜像配合 Kickstart 安装 Workstation 软件组。Workstation Live ISO 更适合允许交互式安装的场景。Fedora WSL2 可以承载独立 Xvfb、Openbox 和 GTK 测试桌面，完整 GNOME 桌面需独立验收。
 
 [Fedora 下载目录](https://fedoraproject.org/misc/) · [Anaconda Live 安装器](https://github.com/rhinstaller/anaconda/blob/main/data/liveinst/liveinst) · [Lorax mkksiso](https://weldr.io/lorax/mkksiso.html)
+
+## 2026-12-11 本机 WSL2 实现阶段
+
+用户反馈美国云机不支持嵌套虚拟化，指定先在本机 Fedora WSL2 研发桌面控制原型。该节点的 Fedora 部署和双节点实测仍待满足环境条件。
+
+本机重新启动已注册的 FedoraLinux-45，确认系统为 Fedora Linux 45 (WSL)，内核为 6.18.58.1-microsoft-standard-WSL2，架构为 x86_64，PID 1 为 systemd。项目依赖由 Fedora DNF 安装到该发行版。再次运行安装脚本已验证依赖齐备，主要版本如下。
+
+| 组件 | 版本 |
+| --- | --- |
+| Python 和 GTK | Python 3.15.0，GTK 3.24.52 |
+| AT-SPI 和 Python 绑定 | at-spi2-core 2.62.2，python3-pyatspi 2.58.2 |
+| MCP 官方 Python SDK | Fedora 包 python3-mcp 1.27.1 |
+| 显示和窗口管理 | Xvfb 21.1.26，Openbox 3.6.1 |
+| 事件库依赖 | gobject-introspection 1.86.0 提供 DBus 1.0 typelib |
+
+安装入口见 [install-fedora-p0.sh](scripts/install-fedora-p0.sh)。
