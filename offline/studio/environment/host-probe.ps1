@@ -2,15 +2,29 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-function Feature([string] $name) {
-    $item = Get-CimInstance Win32_OptionalFeature -Filter "Name='$name'"
-    if ($item) { return ([int]$item.InstallState) }
-    return $null
+# These fields use the registry or Windows APIs and are kept separate from CIM.
+$os = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$windows = $null
+if ($os.CurrentBuildNumber -and $os.ProductName) {
+    $product = $os.ProductName
+    if ($os.InstallationType -eq 'Client' -and [int]$os.CurrentBuildNumber -ge 22000) {
+        $product = $product -replace '^Windows 10\b', 'Windows 11'
+    }
+    $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+    $build = $os.CurrentBuildNumber
+    if ($null -ne $os.UBR) { $build += ".$($os.UBR)" }
+    $windows = "$product $($os.DisplayVersion), Build $build, $arch".Trim()
 }
-$os = Get-CimInstance Win32_OperatingSystem
-$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-$machine = Get-CimInstance Win32_ComputerSystem
-$disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
+$cpu = Get-ItemProperty -LiteralPath 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0'
+$ram = $null
+try {
+    Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction Stop
+    $ram = [Microsoft.VisualBasic.Devices.ComputerInfo]::new().TotalPhysicalMemory
+} catch {}
+$disk = $null
+if ($env:SystemDrive) {
+    try { $disk = [IO.DriveInfo]::new($env:SystemDrive).AvailableFreeSpace } catch {}
+}
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = [Security.Principal.WindowsPrincipal]::new($identity)
 $vault = Get-Service -Name VaultSvc
@@ -22,16 +36,6 @@ $webview = @($registry | ForEach-Object {
     (Get-ItemProperty -LiteralPath (Join-Path $_ $client) -Name pv).pv
 } | Where-Object { $_ -and $_ -ne '0.0.0.0' } | Sort-Object { [version]$_ } -Descending) |
     Select-Object -First 1
-$vmCmdlets = [bool](Get-Command Get-VM -ErrorAction SilentlyContinue)
-$hyperVs = $null
-if ($vmCmdlets) {
-    try {
-        $vmCount = @(Get-VM -ErrorAction Stop).Count
-        $hyperVs = "management API, $vmCount registered VM(s)"
-    } catch {
-        $hyperVs = 'permission_or_api'
-    }
-}
 $vmwarePath = (Get-Command vmrun.exe).Source
 if (!$vmwarePath) {
     $vmware = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\WOW6432Node\VMware, Inc.\VMware Workstation'
@@ -57,22 +61,17 @@ function ExecutableVersion([string] $path) {
 }
 [ordered]@{
     capturedAt = (Get-Date).ToString('o')
-    windows = if($os) {"$($os.Caption), $($os.Version) Build $($os.BuildNumber), $($os.OSArchitecture)"} else {$null}
-    cpu = if($cpu) {"$($cpu.Name); $($cpu.NumberOfLogicalProcessors) logical processors"} else {$null}
-    ram = $machine.TotalPhysicalMemory
-    disk = $disk.FreeSpace
+    windows = $windows
+    cpu = if ($cpu.ProcessorNameString) {"$($cpu.ProcessorNameString), $([Environment]::ProcessorCount) logical processors"} else {$null}
+    ram = $ram
+    disk = $disk
     diskName = $env:SystemDrive
-    firmware = $cpu.VirtualizationFirmwareEnabled
-    hypervisor = $machine.HypervisorPresent
-    vmp = Feature 'VirtualMachinePlatform'
     vmpPending = Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
     admin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     powershell = $PSVersionTable.PSVersion.ToString()
-    credentials = if((Get-Command cmdkey.exe) -and $vault) { $vault.StartType.ToString() } else { $null }
+    credentials = if ((Get-Command cmdkey.exe) -and $vault) { $vault.StartType.ToString() } else { $null }
     webview2 = $webview
-    hyperV = Feature 'Microsoft-Hyper-V-All'
-    hyperVCmdlets = $vmCmdlets
-    hyperVMgmt = $hyperVs
+    hyperVCmdlets = [bool](Get-Module -Name Hyper-V -ListAvailable)
     vmware = ExecutableVersion $vmwarePath
     virtualbox = ExecutableVersion $boxPath
     cheatEngine = ExecutableVersion $cheatEngine

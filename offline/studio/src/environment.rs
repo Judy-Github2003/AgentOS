@@ -21,6 +21,7 @@ const MALL_DISTRO: &str = "AgentOS-Mall-Lab";
 const OUTPUT_CAP: usize = 64 * 1024;
 const CATALOG: &str = include_str!("../environment/catalog.json");
 const HOST_PROBE: &str = include_str!("../environment/host-probe.ps1");
+const HOST_FEATURES: &str = include_str!("../environment/host-features.ps1");
 const GUEST_PROBE: &str = include_str!("../environment/guest-probe.sh");
 const PROFILES: [(&str, &str, &str); 6] = [
     (
@@ -290,14 +291,40 @@ fn first_line(text: &str) -> String {
         .collect()
 }
 
-fn host_probe() -> Result<Value, String> {
+fn host_fields(script: &str, seconds: u64) -> Result<serde_json::Map<String, Value>, String> {
     let mut cmd = powershell();
-    cmd.args(["-Command", HOST_PROBE]);
-    let out = bounded(cmd, None, Duration::from_secs(12))?;
+    cmd.args(["-Command", script]);
+    let out = bounded(cmd, None, Duration::from_secs(seconds))?;
     if !out.success || out.text.is_empty() {
-        return Err("Windows CIM 检测失败".into());
+        return Err("未返回诊断结果".into());
     }
-    serde_json::from_str(&out.text).map_err(|error| format!("Windows 检测结果无法解析：{error}"))
+    serde_json::from_str(&out.text).map_err(|error| format!("诊断结果无法解析：{error}"))
+}
+
+fn host_probe() -> Result<Value, String> {
+    let (base, features) = thread::scope(|scope| {
+        let hardware = scope.spawn(|| host_fields(HOST_FEATURES, 12));
+        let base = host_fields(HOST_PROBE, 9);
+        let hardware = hardware
+            .join()
+            .unwrap_or_else(|_| Err("系统功能检查异常退出".into()));
+        (base, hardware)
+    });
+    let mut fields = serde_json::Map::new();
+    let mut issues = Vec::new();
+    for (name, result) in [("Windows 宿主", base), ("Windows 可选功能与固件", features)] {
+        match result {
+            Ok(data) => fields.extend(data),
+            Err(error) => issues.push(format!("{name}检查：{error}")),
+        }
+    }
+    if fields.is_empty() {
+        return Err(issues.join("。"));
+    }
+    if !issues.is_empty() {
+        fields.insert("probeIssues".into(), serde_json::json!(issues));
+    }
+    Ok(Value::Object(fields))
 }
 
 fn wsl_call(args: &[&str]) -> Result<Output, String> {
@@ -884,6 +911,11 @@ fn mall_browser_checks() -> Observations {
 
 fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observations {
     let mut data = Observations::new();
+    let running_wsl2 = distros
+        .iter()
+        .any(|distro| distro.version == 2 && distro.state == "running");
+    let active_hypervisor = host["hypervisor"].as_bool() == Some(true)
+        || (host["hypervisor"].is_null() && running_wsl2);
     let values = [
         ("windows-version", w_value(host, "windows", false)),
         ("cpu", w_value(host, "cpu", false)),
@@ -892,7 +924,11 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
         ("free-disk", capacity(&host["disk"], 20, "系统盘可用空间")),
         (
             "hypervisor",
-            w_bool(host, "hypervisor", "Windows 未报告 Hypervisor 运行。"),
+            if host["hypervisor"].is_null() && running_wsl2 {
+                Observation::ready("WSL 2 正在运行", "已观察到正在运行的 WSL 2 虚拟机。")
+            } else {
+                w_bool(host, "hypervisor", "Windows 未报告 Hypervisor 运行。")
+            },
         ),
         ("webview2", w_value(host, "webview2", false)),
         ("vmware", w_value(host, "vmware", true)),
@@ -923,7 +959,7 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
         ),
         (
             "firmware-virtualization",
-            if host["hypervisor"].as_bool() == Some(true) {
+            if active_hypervisor {
                 Observation::ready(
                     "Hypervisor 正在运行",
                     "运行状态表明虚拟化已可用。CIM 固件标志可能受 Hypervisor 影响。",
@@ -954,22 +990,29 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
                     Status::ManualAction,
                     "Windows 虚拟机平台未启用。请先确认权限和企业策略。",
                 ),
+                _ if running_wsl2 => Observation::ready(
+                    "WSL 2 正在运行",
+                    "已观察到正在运行的 WSL 2 虚拟机。Windows 可选功能接口未返回明确记录。",
+                ),
                 _ => Observation::problem(Status::CheckFailed, "CIM 未返回明确的虚拟机平台状态。"),
             },
         ),
         (
             "hyper-v",
-            match host["hyperVMgmt"].as_str() {
-                Some("permission_or_api") => Observation::problem(
-                    Status::PermissionRequired,
-                    "Hyper-V cmdlet 已安装，当前用户无法读取虚拟机清单。",
+            match (host["hyperV"].as_u64(), host["hyperVCmdlets"].as_bool()) {
+                (Some(1), Some(true)) => Observation::ready(
+                    "已启用",
+                    "Windows 功能和 Hyper-V PowerShell 模块可用。虚拟机访问权限需单独检查。",
                 ),
-                Some(info) => Observation::ready(info, "Hyper-V 管理接口响应。"),
-                None if host["hyperV"] == 1 => Observation::problem(
+                (Some(1), _) => Observation::problem(
                     Status::ManualAction,
-                    "功能已启用，Hyper-V PowerShell 管理接口未确认。",
+                    "Windows 功能已启用，Hyper-V PowerShell 模块未确认。",
                 ),
-                None => Observation::problem(Status::Optional, "Hyper-V 未检测到或未启用。"),
+                (None, Some(true)) | (Some(4), Some(true)) => Observation::problem(
+                    Status::ManualAction,
+                    "已检测到 Hyper-V PowerShell 模块，Windows 功能状态待确认。",
+                ),
+                _ => Observation::problem(Status::Optional, "Hyper-V 未检测到或未启用。"),
             },
         ),
         (
@@ -1227,6 +1270,9 @@ pub fn scan(profile: Option<&str>, distro: Option<&str>) -> Result<Snapshot, Str
         notes.push("无法确认 WSL 当前运行状态。为保护环境，常规扫描未启动任何访客。".into());
     }
     let host = host_result.unwrap_or(Value::Null);
+    if let Some(issues) = host["probeIssues"].as_array() {
+        notes.extend(issues.iter().filter_map(Value::as_str).map(str::to_owned));
+    }
     let captured_at = host["capturedAt"]
         .as_str()
         .map(str::to_string)
