@@ -3,6 +3,77 @@ use std::{os::windows::process::CommandExt, process::Command};
 #[tauri::command]
 async fn control(action: String, bundle: Option<String>) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
+        let gateway = match action.as_str() {
+            "gateway-start" | "providers" | "policy" | "audit" | "connections" => Some(vec![action.clone()]),
+            "client-http" | "client-stdio" | "client-external" => Some(vec![
+                "client".into(),
+                bundle.clone().ok_or("请求为空")?,
+                action.trim_start_matches("client-").into(),
+            ]),
+            "connection-save" | "connection-remove" => Some(vec![
+                "connection".into(),action.trim_start_matches("connection-").into(),
+                bundle.clone().ok_or("连接参数为空")?,
+            ]),
+            "profile" | "permission" => {
+                let value: serde_json::Value =
+                    serde_json::from_str(&bundle.clone().ok_or("参数为空")?)
+                        .map_err(|e| e.to_string())?;
+                let host = value["host"]
+                    .as_str()
+                    .filter(|s| matches!(*s, "codex" | "deepseek" | "claude" | "studio"))
+                    .ok_or("未知 Host")?;
+                let mode = value["mode"]
+                    .as_str()
+                    .filter(|s| {
+                        matches!(*s, "enable" | "disable" | "preview" | "apply" | "rollback")
+                    })
+                    .ok_or("未知操作")?;
+                Some(vec![action.clone(), host.into(), mode.into()])
+            }
+            _ => None,
+        };
+        if let Some(args) = gateway {
+            let path = std::env::current_exe()
+                .map_err(|e| e.to_string())?
+                .with_file_name("agentos-pilotd.exe");
+            let output = Command::new(path)
+                .args(args)
+                .creation_flags(0x08000000)
+                .output()
+                .map_err(|e| e.to_string())?;
+            return if output.status.success() {
+                Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+            } else {
+                Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
+            };
+        }
+        if action.starts_with("acp-") {
+            let exe = std::env::current_exe()
+                .map_err(|e| e.to_string())?
+                .with_file_name("agentosd.exe");
+            let mut cmd = Command::new(exe);
+            cmd.arg(&action).creation_flags(0x08000000);
+            match action.as_str() {
+                "acp-install" => {
+                    cmd.arg(bundle.ok_or("请输入 ACP 目录")?);
+                }
+                "acp-toggle" => {
+                    let d: serde_json::Value =
+                        serde_json::from_str(&bundle.ok_or("请输入 ACP 参数")?)
+                            .map_err(|e| e.to_string())?;
+                    cmd.arg(d["id"].as_str().ok_or("缺少 ACP ID")?)
+                        .arg(d["mode"].as_str().ok_or("缺少启用状态")?);
+                }
+                "acp-rollback" => (),
+                _ => return Err("未知 ACP 操作".into()),
+            }
+            let out = cmd.output().map_err(|e| e.to_string())?;
+            return if out.status.success() {
+                Ok(String::from_utf8_lossy(&out.stdout).trim().into())
+            } else {
+                Err(String::from_utf8_lossy(&out.stderr).trim().into())
+            };
+        }
         if ![
             "preflight",
             "status",

@@ -149,3 +149,70 @@ pre {
 .err {
   color: #ffb8ae;
 }
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0 18px;
+  padding: 11px;
+  border: 1px solid #536777;
+  border-radius: 5px;
+  background: #101921;
+  color: #e4e9ef;
+  font: inherit;
+}
+nav {
+  margin-top: 28px;
+  gap: 4px;
+}
+nav button {
+  padding: 8px 12px;
+}
+.items {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+.items li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.table-scroll {
+  overflow: auto;
+}
+.task-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+.task-list th,
+.task-list td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #33434d;
+  text-align: left;
+  white-space: nowrap;
+}
+.task-list th {
+  color: #acbac6;
+  font-weight: 500;
+}
+.task-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #a8d7ff;
+}
+.task-state {
+  font:
+    12px Consolas,
+    monospace;
+  color: #b8c8d1;
+}
+[data-state="SUCCEEDED"] .task-state {
+  color: #a4e8ce;
+}
+[data-state="UNKNOWN"] .task-state {
+  color: #ffcf92;
+}

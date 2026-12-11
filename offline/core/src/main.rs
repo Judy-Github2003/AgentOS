@@ -1,3 +1,5 @@
+mod pilot;
+
 use rmcp::{
     ErrorData, RoleServer, ServerHandler, ServiceExt, model::*, service::RequestContext,
     transport::stdio,
@@ -27,6 +29,9 @@ fn fail(code: &str) -> Value {
     json!({"ok":false,"code":code})
 }
 fn schema(name: &str) -> Value {
+    if pilot::TOOLS.contains(&name) {
+        return pilot::schema(name);
+    }
     let mut props = json!({});
     let mut required = Vec::new();
     if name != "runtime.health" {
@@ -97,6 +102,9 @@ fn call(name: &str, args: &Value) -> rusqlite::Result<Value> {
     })
 }
 fn outcome(name: &str, args: &Value) -> Value {
+    if pilot::TOOLS.contains(&name) {
+        return pilot::invoke(name, args);
+    }
     call(name, args).unwrap_or_else(|_| fail("journal_unavailable"))
 }
 #[derive(Clone)]
@@ -113,13 +121,15 @@ impl ServerHandler for Core {
         let mut result = ListToolsResult::default();
         result.tools = TOOLS
             .iter()
+            .chain(pilot::TOOLS.iter())
             .map(|n| {
                 Tool::new(
                     *n,
                     match *n {
                         "runtime.health" => "Check installed runtime and SQLite health",
                         "journal.append" => "Store a local note once per operation ID",
-                        _ => "Read a local note by operation ID",
+                        "journal.read" => "Read a local note by operation ID",
+                        _ => "AgentOS 0.2 pilot task or capability management",
                     },
                     schema(n).as_object().unwrap().clone(),
                 )
@@ -148,6 +158,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("A provisioned, unprivileged AgentOS runtime is required".into());
     }
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if args == ["--worker"] {
+        return pilot::worker();
+    }
     if args == ["--health"] {
         let out = outcome("runtime.health", &json!({}));
         println!("{out}");

@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 parser = argparse.ArgumentParser()
 parser.add_argument("directory", type=Path)
-parser.add_argument("kind", choices=["install", "update", "prerequisites"])
+parser.add_argument("kind", choices=["install", "update", "prerequisites", "acp"])
 parser.add_argument("version")
 parser.add_argument("--key", required=True, type=Path)
 args = parser.parse_args()
@@ -28,6 +28,7 @@ for path in sorted(root.rglob("*")):
             "size":path.stat().st_size, "sha256":hashlib.file_digest(stream,"sha256").hexdigest()
         }
 required = {"install": {"linux/rootfs.tar.gz"}, "update": {"linux/agentos-core"},
+            "acp":{"acp/catalog.json","metadata/sbom.json","metadata/LICENSE.txt"},
             "prerequisites": {"wsl.3.0.5.0.x64.msi", "MicrosoftEdgeWebView2RuntimeInstallerX64.exe"}}[args.kind]
 if not required.issubset(artifacts):
     raise ValueError("required payload missing")

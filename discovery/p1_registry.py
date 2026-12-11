@@ -12,7 +12,9 @@ from pathlib import Path
 from p1_inventory import RELEASES, SITES, atomic, docker, profile_fingerprint
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "docs/discovery/P1/evidence"
+EVIDENCE = Path(os.environ.get("AGENTOS_P1_EVIDENCE", REPO / "docs/discovery/P1/evidence")).resolve()
+if not EVIDENCE.is_relative_to(REPO):
+    raise ValueError("Registry receipts must remain under the verified source tree")
 LIFECYCLE = ["observed", "correlated", "hypothesized", "verified", "production_approved",
              "needs_revalidation", "deprecated"]
 

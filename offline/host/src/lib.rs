@@ -10,7 +10,7 @@ use std::{
     process::{Command, Stdio},
     time::{SystemTime, UNIX_EPOCH},
 };
-const DISTRO: &str = "AgentOS-Debian";
+const DISTRO: &str = "AgentOS-Debian-Pilot";
 const APP: &str = "/opt/agentos/current/agentos-core";
 const KEY: &str = include_str!("../lab-public-key.hex");
 type R<T> = Result<T, String>;
@@ -25,7 +25,7 @@ fn sys(name: &str) -> PathBuf {
 fn local() -> R<PathBuf> {
     Ok(
         PathBuf::from(env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA unavailable")?)
-            .join("AgentOS-Studio"),
+            .join("AgentOS-Studio-Pilot"),
     )
 }
 fn wsl() -> Command {
@@ -90,7 +90,7 @@ fn linux(root: bool, cmd: &str, args: &[&str]) -> Command {
 }
 fn registration(dir: &Path) -> R<String> {
     let mut c = Command::new(sys("WindowsPowerShell/v1.0/powershell.exe"));
-    let script = r#"$ErrorActionPreference='Stop';$r=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'AgentOS-Debian');if($r.Count -ne 1){exit 2};$p=$r[0].BasePath -replace '^\\\\\?\\','';if([IO.Path]::GetFullPath($p) -ne [IO.Path]::GetFullPath($env:AGENTOS_EXPECT_PATH)){exit 3};$r[0].PSChildName"#;
+    let script = r#"$ErrorActionPreference='Stop';$r=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'AgentOS-Debian-Pilot');if($r.Count -ne 1){exit 2};$p=$r[0].BasePath -replace '^\\\\\?\\','';if([IO.Path]::GetFullPath($p) -ne [IO.Path]::GetFullPath($env:AGENTOS_EXPECT_PATH)){exit 3};$r[0].PSChildName"#;
     c.creation_flags(0x08000000)
         .env("AGENTOS_EXPECT_PATH", dir.join("distribution"))
         .args(["-NoProfile", "-NonInteractive", "-Command", script]);
@@ -270,6 +270,122 @@ fn preflight() -> Value {
         .and_then(|s| serde_json::from_str::<Value>(&s).ok());
     json!({"wsl_present":sys("wsl.exe").is_file(),"wsl_version":version.ok(),"distributions":listed.as_ref().ok(),"wsl_error":listed.err(),"host":host,"offline_prerequisites":"see prerequisites inventory in delivery"})
 }
+const ACP_CATALOG: &str = "/etc/agentos-pilot/acp.json";
+const ACP_PREVIOUS: &str = "/etc/agentos-pilot/acp.previous.json";
+const ACP_STAGE: &str = "/etc/agentos-pilot/acp.staged.json";
+
+fn acp_catalog() -> R<Value> {
+    let text = capture(&mut linux(true, "/usr/bin/cat", &[ACP_CATALOG]))?;
+    serde_json::from_str(&text).map_err(|_| "invalid installed ACP catalog".into())
+}
+fn acp_write(dir: &Path, next: &Value, backup: bool) -> R<()> {
+    capture(&mut linux(
+        true,
+        "/usr/bin/install",
+        &["-d", "-m", "0755", "/etc/agentos-pilot"],
+    ))?;
+    let local = dir.join(format!("acp-stage-{}-{}.json", std::process::id(), epoch()));
+    receipt(&local, next)?;
+    let mut install = linux(
+        true,
+        "/usr/bin/install",
+        &["-m", "0644", "/dev/stdin", ACP_STAGE],
+    );
+    install.stdin(File::open(&local).map_err(ioe)?);
+    let written = capture(&mut install);
+    let _ = fs::remove_file(local);
+    written?;
+    if backup && capture(&mut linux(true, "/usr/bin/test", &["-f", ACP_CATALOG])).is_ok() {
+        capture(&mut linux(
+            true,
+            "/usr/bin/install",
+            &["-m", "0644", ACP_CATALOG, ACP_PREVIOUS],
+        ))?;
+    }
+    capture(&mut linux(
+        true,
+        "/usr/bin/mv",
+        &["-f", ACP_STAGE, ACP_CATALOG],
+    ))?;
+    Ok(())
+}
+fn acp_manage(dir: &Path, act: &str, args: &[String]) -> R<Value> {
+    let mut next = match (act, args) {
+        ("acp-install", [_, path]) => {
+            let root = Path::new(path);
+            let manifest = verified(root)?;
+            if manifest["kind"] != "acp"
+                || [
+                    "metadata/sbom.json",
+                    "metadata/LICENSE.txt",
+                    "acp/catalog.json",
+                ]
+                .iter()
+                .any(|name| manifest["artifacts"].get(name).is_none())
+            {
+                return Err("ACP_REQUIRED_METADATA_MISSING".into());
+            }
+            let stage = pin_file(root, &manifest, "acp/catalog.json", dir)?;
+            let data = fs::read(&stage);
+            let _ = fs::remove_file(stage);
+            let v: Value =
+                serde_json::from_slice(&data.map_err(ioe)?).map_err(|_| "malformed ACP catalog")?;
+            let rows = v
+                .as_array()
+                .filter(|rows| !rows.is_empty() && rows.len() <= 2)
+                .ok_or("invalid ACP catalog")?;
+            let known: Value = serde_json::from_str(include_str!("../../../pilot/lab/acp.json"))
+                .map_err(|_| "internal ACP map invalid")?;
+            let mut merged = acp_catalog().unwrap_or(json!([]));
+            let existing = merged
+                .as_array_mut()
+                .ok_or("invalid installed ACP catalog")?;
+            for row in rows {
+                let expected = known
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|r| r["id"] == row["id"])
+                    .ok_or("unknown ACP id")?;
+                if row["instance_id"] != expected["instance_id"]
+                    || row["erp_version"] != expected["erp_version"]
+                    || row["capabilities"] != expected["capabilities"]
+                    || row["permissions"] != expected["permissions"]
+                    || row["version"] != manifest["version"]
+                {
+                    return Err("ACP_INCOMPATIBLE".into());
+                }
+                let enabled = existing
+                    .iter()
+                    .find(|r| r["id"] == row["id"])
+                    .is_some_and(|r| r["enabled"] == true);
+                existing.retain(|r| r["id"] != row["id"]);
+                let mut row = row.clone();
+                row["enabled"] = json!(enabled);
+                existing.push(row);
+            }
+            merged
+        }
+        ("acp-toggle", [_, id, state]) if matches!(state.as_str(), "enable" | "disable") => {
+            let mut v = acp_catalog()?;
+            let row = v
+                .as_array_mut()
+                .and_then(|a| a.iter_mut().find(|r| r["id"] == id.as_str()))
+                .ok_or("ACP_NOT_INSTALLED")?;
+            row["enabled"] = json!(state == "enable");
+            v
+        }
+        ("acp-rollback", [_]) => {
+            let previous = capture(&mut linux(true, "/usr/bin/cat", &[ACP_PREVIOUS]))?;
+            serde_json::from_str(&previous).map_err(|_| "invalid prior ACP catalog")?
+        }
+        _ => return Err("invalid ACP operation".into()),
+    };
+    let rows = next.as_array_mut().ok_or("invalid ACP catalog")?;
+    rows.sort_by_key(|row| row["id"].as_str().unwrap_or("").to_owned());
+    acp_write(dir, &next, true)?;
+    Ok(next)
+}
 fn run(args: &[String], dir: &Path) -> R<Value> {
     let act = args.first().map(String::as_str).unwrap_or("status");
     if act == "preflight" {
@@ -388,9 +504,20 @@ fn run(args: &[String], dir: &Path) -> R<Value> {
     }
     owned(dir)?;
     match act {
-        "start" | "health" => health(),
+        "acp-install" | "acp-toggle" | "acp-rollback" => acp_manage(dir, act, args),
+        "start" => {
+            let state = health()?;
+            fs::write(dir.join("worker.enabled"), b"1").map_err(ioe)?;
+            Ok(state)
+        }
+        "health" => health(),
         "tools" | "tool-health" => mcp_query(act),
         "stop" => {
+            match fs::remove_file(dir.join("worker.enabled")) {
+                Ok(()) => (),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+                Err(e) => return Err(ioe(e)),
+            }
             capture(wsl().args(["--terminate", DISTRO]))?;
             Ok(json!({"state":"stopped"}))
         }

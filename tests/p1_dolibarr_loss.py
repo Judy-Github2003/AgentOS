@@ -115,7 +115,8 @@ def main():
             "attachment_sha256":digest(body),"recovery_cases":checks,"sql_read_only_verify":True,
             "sqlite_privacy":{"tables":[r[0] for r in tables],"files_checked":[f.name for f in files],
                               "args_content_digest_only":True,"payload_and_base64_absent":True}}
-    (root/"docs/discovery/P1/evidence/dolibarr-loss.json").write_text(json.dumps(report,indent=2)+"\n")
+    output = Path(os.environ.get("AGENTOS_P1_LOSS_OUT",root/"docs/discovery/P1/evidence/dolibarr-loss.json"))
+    output.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 if __name__=="__main__":
     if Path(sys.argv[0]).name=="dolibarr-loss-proxy":
