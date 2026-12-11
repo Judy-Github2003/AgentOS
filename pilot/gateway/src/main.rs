@@ -1,5 +1,6 @@
 mod connections;
 mod hosts;
+mod mall;
 mod provider;
 mod secrets;
 use axum::{
@@ -13,7 +14,7 @@ use axum::{
 use rmcp::{
     ErrorData, RoleServer, ServerHandler, ServiceExt,
     model::*,
-    service::RequestContext,
+    service::{RequestContext, ServiceError},
     transport::{
         TokioChildProcess,
         streamable_http_client::{
@@ -37,7 +38,6 @@ use std::{
 use subtle::ConstantTimeEq;
 use tokio::{process::Command, time::timeout};
 
-const URL: &str = "http://127.0.0.1:8765/mcp";
 const IDENTITIES: &[&str] = &["studio", "codex", "deepseek", "claude"];
 const READ: &[&str] = &[
     "runtime.health",
@@ -51,11 +51,60 @@ const READ: &[&str] = &[
 ];
 const WRITE: &[&str] = &["task.start", "task.cancel", "operation.reconcile"];
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-fn base() -> Result<PathBuf> {
-    Ok(
-        PathBuf::from(env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA unavailable")?)
-            .join("AgentOS-Studio-Pilot"),
-    )
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Profile {
+    Pilot,
+    Mall,
+}
+
+impl Profile {
+    fn from_env(relay_mall_explicit: bool) -> Result<Self> {
+        if relay_mall_explicit {
+            return Ok(Self::Mall);
+        }
+        match env::var("AGENTOS_GATEWAY_PROFILE").as_deref() {
+            Ok("mall-lab") => Ok(Self::Mall),
+            Ok("pilot") | Err(env::VarError::NotPresent) => Ok(Self::Pilot),
+            _ => Err("Unknown AGENTOS_GATEWAY_PROFILE".into()),
+        }
+    }
+
+    fn base(self) -> Result<PathBuf> {
+        let local = PathBuf::from(env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA unavailable")?);
+        Ok(match self {
+            Self::Pilot => local.join("AgentOS-Studio-Pilot"),
+            Self::Mall => local.join("AgentOS-Discovery-Lab").join("mall-gateway"),
+        })
+    }
+
+    fn socket(self) -> &'static str {
+        match self {
+            Self::Pilot => "127.0.0.1:8765",
+            Self::Mall => "127.0.0.1:18765",
+        }
+    }
+
+    fn local_host(self) -> &'static str {
+        match self {
+            Self::Pilot => "localhost:8765",
+            Self::Mall => "localhost:18765",
+        }
+    }
+
+    fn origin(self) -> &'static str {
+        match self {
+            Self::Pilot => "http://127.0.0.1:8765",
+            Self::Mall => "http://127.0.0.1:18765",
+        }
+    }
+
+    fn url(self) -> &'static str {
+        match self {
+            Self::Pilot => "http://127.0.0.1:8765/mcp",
+            Self::Mall => "http://127.0.0.1:18765/mcp",
+        }
+    }
 }
 fn token(dir: &Path, id: &str) -> Result<String> {
     secrets::load(dir, id)
@@ -78,32 +127,34 @@ fn policy(dir: &Path, id: &str, name: &str) -> bool {
     if READ.contains(&name) {
         return true;
     }
-    WRITE.contains(&name)
-        && fs::read(dir.join("policy.json"))
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-            .is_some_and(|v| v[id] == true)
+    WRITE.contains(&name) && allow_writes(dir, id)
+}
+fn allow_writes(dir: &Path, id: &str) -> bool {
+    fs::read(dir.join("policy.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .is_some_and(|v| v[id] == true)
 }
 async fn protect(
-    State(dir): State<Arc<PathBuf>>,
+    State(gateway): State<Gateway>,
     mut req: Request<Body>,
     next: Next,
 ) -> std::result::Result<Response, StatusCode> {
     if req
         .headers()
         .get("origin")
-        .is_some_and(|v| v != "http://127.0.0.1:8765")
+        .is_some_and(|v| v != gateway.1.origin())
     {
         return Err(StatusCode::FORBIDDEN);
     }
     if req
         .headers()
         .get("host")
-        .is_some_and(|v| v != "127.0.0.1:8765" && v != "localhost:8765")
+        .is_some_and(|v| v != gateway.1.socket() && v != gateway.1.local_host())
     {
         return Err(StatusCode::FORBIDDEN);
     }
-    let host = principal(&dir, req.headers()).ok_or(StatusCode::UNAUTHORIZED)?;
+    let host = principal(&gateway.0, req.headers()).ok_or(StatusCode::UNAUTHORIZED)?;
     req.extensions_mut().insert(Identity(host));
     Ok(next.run(req).await)
 }
@@ -145,7 +196,7 @@ fn transport(id: &str, write: bool) -> std::io::Result<TokioChildProcess> {
     TokioChildProcess::new(cmd)
 }
 #[derive(Clone)]
-struct Gateway(Arc<PathBuf>);
+struct Gateway(Arc<PathBuf>, Profile);
 fn audit(dir: &Path, actor: &str, tool: &str, ok: bool, since: Instant) {
     let at = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -185,6 +236,12 @@ impl ServerHandler for Gateway {
                 "Missing authenticated caller",
                 None,
             ));
+        }
+        if self.1 == Profile::Mall {
+            let started = Instant::now();
+            let result = mall::list(&self.0, who, allow_writes(&self.0, who)).await;
+            audit(&self.0, who, "tools/list", result.is_ok(), started);
+            return result;
         }
         timeout(Duration::from_secs(20), async {
             let c =
@@ -237,6 +294,17 @@ impl ServerHandler for Gateway {
         let who = actor(&ctx);
         let name = req.name.to_string();
         let started = Instant::now();
+        if self.1 == Profile::Mall {
+            let result = mall::call(&self.0, who, allow_writes(&self.0, who), req).await;
+            audit(
+                &self.0,
+                who,
+                &name.chars().take(128).collect::<String>(),
+                result.as_ref().is_ok_and(|r| r.is_error != Some(true)),
+                started,
+            );
+            return result.map(Into::into);
+        }
         if who != "unknown"
             && let Some((id, tool)) = name
                 .strip_prefix("external.")
@@ -324,17 +392,15 @@ impl ServerHandler for Gateway {
     }
 }
 
-async fn serve(dir: PathBuf) -> Result<()> {
+async fn serve(dir: PathBuf, profile: Profile) -> Result<()> {
     for id in IDENTITIES {
         secrets::create(&dir, id)?;
     }
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:8765").await?;
-    let enabled = dir.join("worker.enabled");
-    fs::write(&enabled, b"1")?;
-    let dir = Arc::new(dir);
-    let factory = dir.clone();
+    let listener = tokio::net::TcpListener::bind(profile.socket()).await?;
+    let gateway = Gateway(Arc::new(dir), profile);
+    let factory = gateway.clone();
     let service = StreamableHttpService::new(
-        move || Ok(Gateway(factory.clone())),
+        move || Ok(factory.clone()),
         Arc::new(LocalSessionManager::default()),
         StreamableHttpServerConfig::default()
             .with_legacy_session_mode(false)
@@ -343,29 +409,36 @@ async fn serve(dir: PathBuf) -> Result<()> {
     );
     let app = Router::new()
         .route_service("/mcp", service)
-        .layer(middleware::from_fn_with_state(dir, protect));
-    tokio::spawn(async move {
-        loop {
-            if !enabled.is_file() {
-                tokio::time::sleep(Duration::from_secs(1)).await;
-                continue;
+        .layer(middleware::from_fn_with_state(gateway.clone(), protect));
+    if profile == Profile::Pilot {
+        let enabled = gateway.0.join("worker.enabled");
+        fs::write(&enabled, b"1")?;
+        tokio::spawn(async move {
+            loop {
+                if !enabled.is_file() {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    continue;
+                }
+                let mut worker = wsl();
+                let _ = worker
+                    .args(["/opt/agentos/current/agentos-core", "--worker"])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+                    .await;
+                tokio::time::sleep(Duration::from_secs(3)).await;
             }
-            let mut worker = wsl();
-            let _ = worker
-                .args(["/opt/agentos/current/agentos-core", "--worker"])
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .await;
-            tokio::time::sleep(Duration::from_secs(3)).await;
-        }
-    });
+        });
+    }
     axum::serve(listener, app).await?;
     Ok(())
 }
-async fn client(request: &str, mode: &str, dir: &Path) -> Result<Value> {
+async fn client(request: &str, mode: &str, dir: &Path, profile: Profile) -> Result<Value> {
     let p: Value = serde_json::from_str(request)?;
+    if profile == Profile::Mall && mode != "http" {
+        return Err("Mall lab clients must use the authenticated loopback Gateway".into());
+    }
     if mode == "external" {
         let id = p["server"]
             .as_str()
@@ -381,7 +454,7 @@ async fn client(request: &str, mode: &str, dir: &Path) -> Result<Value> {
         ().serve(transport("studio", false)?).await?
     } else {
         let config =
-            StreamableHttpClientTransportConfig::with_uri(URL).auth_header(token(dir, "studio")?);
+            StreamableHttpClientTransportConfig::with_uri(profile.url()).auth_header(token(dir, "studio")?);
         let t = StreamableHttpClientTransport::from_config(config);
         return query(().serve(t).await?, p).await;
     };
@@ -418,15 +491,23 @@ pub fn atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 struct Relay {
     dir: PathBuf,
     id: String,
+    profile: Profile,
 }
 impl Relay {
     async fn connect(&self) -> Result<rmcp::service::RunningService<rmcp::RoleClient, ()>> {
-        let opts = StreamableHttpClientTransportConfig::with_uri(URL)
+        let opts = StreamableHttpClientTransportConfig::with_uri(self.profile.url())
             .auth_header(token(&self.dir, &self.id)?);
         Ok(
             ().serve(StreamableHttpClientTransport::from_config(opts))
                 .await?,
         )
+    }
+
+    fn upstream_error(&self, error: ServiceError) -> ErrorData {
+        if self.profile == Profile::Mall && let ServiceError::McpError(error) = error {
+            return error;
+        }
+        service_error()
     }
 }
 impl ServerHandler for Relay {
@@ -446,7 +527,7 @@ impl ServerHandler for Relay {
                 list.result_type.get_or_insert(ResultType::COMPLETE);
                 list
             })
-            .map_err(|_| service_error());
+            .map_err(|error| self.upstream_error(error));
         let _ = c.cancel().await;
         reply
     }
@@ -461,20 +542,25 @@ impl ServerHandler for Relay {
             .await
             .map(complete)
             .map(Into::into)
-            .map_err(|_| service_error());
+            .map_err(|error| self.upstream_error(error));
         let _ = c.cancel().await;
         reply
     }
 }
 #[tokio::main]
 async fn main() -> Result<()> {
-    let a: Vec<String> = env::args().skip(1).collect();
-    let dir = base()?;
+    let mut a: Vec<String> = env::args().skip(1).collect();
+    let explicit_mall = matches!(a.as_slice(), [cmd, _, flag] if cmd == "relay" && flag == "mall-lab");
+    if explicit_mall {
+        a.pop();
+    }
+    let profile = Profile::from_env(explicit_mall)?;
+    let dir = profile.base()?;
     fs::create_dir_all(&dir)?;
     let out = match a.as_slice() {
-        [cmd] if cmd == "serve" => return serve(dir).await,
+        [cmd] if cmd == "serve" => return serve(dir, profile).await,
         [cmd] if cmd == "gateway-start" => {
-            let connected = tokio::net::TcpStream::connect("127.0.0.1:8765")
+            let connected = tokio::net::TcpStream::connect(profile.socket())
                 .await
                 .is_ok();
             if !connected {
@@ -491,7 +577,7 @@ async fn main() -> Result<()> {
                     );
                 c.spawn()?;
                 for _ in 0..30 {
-                    if tokio::net::TcpStream::connect("127.0.0.1:8765")
+                    if tokio::net::TcpStream::connect(profile.socket())
                         .await
                         .is_ok()
                     {
@@ -500,20 +586,24 @@ async fn main() -> Result<()> {
                     tokio::time::sleep(Duration::from_millis(100)).await;
                 }
             }
+            let deadline = if profile == Profile::Mall { 50 } else { 25 };
             let result = timeout(
-                Duration::from_secs(25),
-                client(r#"{"action":"list"}"#, "http", &dir),
+                Duration::from_secs(deadline),
+                client(r#"{"action":"list"}"#, "http", &dir, profile),
             )
             .await??;
-            json!({"state":"ready","gateway":URL,"tools":result["tools"].as_array().map(Vec::len)})
+            json!({"state":"ready","gateway":profile.url(),"tools":result["tools"].as_array().map(Vec::len)})
+        }
+        [cmd, path] if cmd == "mall-acp-install" && profile == Profile::Mall => {
+            mall::install(&dir, Path::new(path))?
         }
         [cmd] if cmd == "providers" => provider::inventory().await,
-        [cmd] if cmd == "connections" => serde_json::to_value(connections::read(&dir)?)?,
-        [cmd, action, data] if cmd == "connection" => connections::manage(&dir, action, data)?,
-        [cmd, host, action] if cmd == "profile" => hosts::manage(&dir, host, action)?,
-        [cmd, host, action] if cmd == "profile-user" => hosts::manage_user(host, action)?,
+        [cmd] if cmd == "connections" && profile == Profile::Pilot => serde_json::to_value(connections::read(&dir)?)?,
+        [cmd, action, data] if cmd == "connection" && profile == Profile::Pilot => connections::manage(&dir, action, data)?,
+        [cmd, host, action] if cmd == "profile" => hosts::manage(&dir, profile, host, action)?,
+        [cmd, host, action] if cmd == "profile-user" && profile == Profile::Pilot => hosts::manage_user(host, action)?,
         [cmd, host] if cmd == "profile-test" && ["codex", "deepseek", "claude"].contains(&host.as_str()) => {
-            let probe = Relay { dir: dir.clone(), id: host.clone() };
+            let probe = Relay { dir: dir.clone(), id: host.clone(), profile };
             timeout(Duration::from_secs(25), query(probe.connect().await?,
                 json!({"action":"call","tool":"runtime.health","arguments":{}}))).await??
         }
@@ -521,6 +611,7 @@ async fn main() -> Result<()> {
             Relay {
                 dir,
                 id: id.clone(),
+                profile,
             }
             .serve(rmcp::transport::stdio())
             .await?
@@ -529,7 +620,8 @@ async fn main() -> Result<()> {
             return Ok(());
         }
         [cmd, request, mode] if cmd == "client" => {
-            timeout(Duration::from_secs(30), client(request, mode, &dir)).await??
+            let deadline = if profile == Profile::Mall { 50 } else { 30 };
+            timeout(Duration::from_secs(deadline), client(request, mode, &dir, profile)).await??
         }
         [cmd] if cmd == "audit" => {
             let s = fs::read_to_string(dir.join("audit.jsonl")).unwrap_or_default();

@@ -1,33 +1,41 @@
-use crate::{Result, URL, atomic};
+use crate::{Profile, Result, atomic};
 use serde_json::{Value, json};
 use std::{
     fs::{self, OpenOptions},
     path::{Path, PathBuf},
 };
 
-fn configured(dir: &Path, host: &str) -> Result<(PathBuf, String)> {
+fn configured(dir: &Path, profile: Profile, host: &str) -> Result<(PathBuf, String)> {
+    if !matches!(host, "codex" | "deepseek" | "claude") {
+        return Err("unsupported Host".into());
+    }
     let relay = std::env::current_exe()?;
     let folder = dir.join("profiles").join(host);
     fs::create_dir_all(&folder)?;
+    let mut args = vec!["relay", host];
+    if profile == Profile::Mall {
+        args.push("mall-lab");
+    }
     let entry = match host {
         "codex" => (
             "config.toml",
             format!(
-                "[mcp_servers.agentos]\nurl = \"{URL}\"\nbearer_token_env_var = \"AGENTOS_CODEX_TOKEN\"\n"
+                "[mcp_servers.agentos]\nurl = \"{}\"\nbearer_token_env_var = \"AGENTOS_CODEX_TOKEN\"\n",
+                profile.url()
             ),
         ),
         "deepseek" => (
             "cordis.patch.yml",
             serde_json::to_string_pretty(
                 &json!([{"op":"insert","id":"mcp-agentos","name":"@deepseek-ai/dsh-mcp-client","config":{
-                    "serverName":"agentos","transport":"stdio","command":relay,"args":["relay","deepseek"],"toolCallTimeoutMs":45000,"failOnStartupError":true
+                    "serverName":"agentos","transport":"stdio","command":relay,"args":args,"toolCallTimeoutMs":if profile == Profile::Mall { 50000 } else { 45000 },"failOnStartupError":true
                 }}]),
             )? + "\n",
         ),
         "claude" => (
             ".mcp.json",
             serde_json::to_string_pretty(
-                &json!({"mcpServers":{"agentos":{"type":"stdio","command":relay,"args":["relay","claude"]}}}),
+                &json!({"mcpServers":{"agentos":{"type":"stdio","command":relay,"args":args}}}),
             )? + "\n",
         ),
         _ => return Err("unsupported Host".into()),
@@ -81,8 +89,8 @@ fn merge(host: &str, old: &str, desired: &str) -> Result<String> {
     }
 }
 
-pub fn manage(dir: &Path, host: &str, action: &str) -> Result<Value> {
-    let (path, desired) = configured(dir, host)?;
+pub fn manage(dir: &Path, profile: Profile, host: &str, action: &str) -> Result<Value> {
+    let (path, desired) = configured(dir, profile, host)?;
     let lock = OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -132,7 +140,8 @@ pub fn manage(dir: &Path, host: &str, action: &str) -> Result<Value> {
     };
     Ok(
         json!({"host":host,"path":path,"changed":old!=update,"diff":diff,"preview":desired,
-        "backup":backup.is_file(),"action":action,"scope":"isolated pilot profile"}),
+        "backup":backup.is_file(),"action":action,
+        "scope":if profile == Profile::Mall { "isolated Mall lab profile" } else { "isolated pilot profile" }}),
     )
 }
 
