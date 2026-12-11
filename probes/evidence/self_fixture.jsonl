@@ -1,0 +1,15 @@
+{"source":"fixture.self","pid":14013,"seq":1,"elapsed_ns":9126,"event":"file.write_complete","value":19}
+{"source":"fixture.self","pid":14013,"seq":2,"elapsed_ns":20767,"event":"file.reopen_verified","value":19}
+{"source":"fixture.self","pid":14013,"seq":3,"elapsed_ns":80425,"event":"tcp.own_connection","value":1}
+{"source":"fixture.self","pid":14013,"seq":4,"elapsed_ns":91242,"event":"tcp.server_received","value":4}
+{"source":"fixture.self","pid":14013,"seq":5,"elapsed_ns":94379,"event":"tcp.client_verified","value":4}
+{"source":"fixture.self","pid":14013,"seq":6,"elapsed_ns":106485,"event":"target.caller_input","value":2}
+{"source":"fixture.self","pid":14013,"seq":7,"elapsed_ns":107200,"event":"target.caller_verified_return","value":7}
+{"source":"fixture.self","pid":14013,"seq":8,"elapsed_ns":107781,"event":"target.caller_input","value":4}
+{"source":"fixture.self","pid":14013,"seq":9,"elapsed_ns":108266,"event":"target.caller_verified_return","value":13}
+{"source":"fixture.self","pid":14013,"seq":10,"elapsed_ns":108786,"event":"target.caller_input","value":7}
+{"source":"fixture.self","pid":14013,"seq":11,"elapsed_ns":109333,"event":"target.caller_verified_return","value":22}
+{"source":"fixture.self","pid":14013,"seq":12,"elapsed_ns":109869,"event":"state.owned_verified","value":22}
+{"source":"fixture.self","pid":14013,"seq":13,"elapsed_ns":110421,"event":"target.count_verified","value":3}
+{"source":"fixture.self","pid":14013,"seq":14,"elapsed_ns":111067,"event":"libc.getpid_verified","value":14013}
+{"source":"fixture.self","pid":14013,"seq":15,"elapsed_ns":119844,"event":"fixture.cleanup_verified","value":1}

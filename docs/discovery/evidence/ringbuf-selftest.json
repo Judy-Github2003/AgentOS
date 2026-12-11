@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "experiment": "fixed-anonymous-ringbuf-selftest",
+  "observed_at": "2026-12-11T14:38:14+08:00",
+  "environment": {
+    "distribution": "Fedora Linux 45 (WSL)",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "architecture": "x86_64",
+    "libbpf_rpm": "libbpf-1.7.0-2.fc45.x86_64",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "source": "probes/ringbuf-selftest.rs",
+    "source_sha256": "faa1f2a0d3d3d0eeb8a9a72bde34d06a724fe3131192453d8c4456ee69d92e32",
+    "binary_sha256": "5c964c2dc75567f75cf4136916af835c3580a0bff717856007ed1d09d269cd20"
+  },
+  "scope": {
+    "mechanism": "BPF_PROG_TEST_RUN with a fixed socket-filter program and a synthetic 64-byte frame; user-space consumer calls libbpf on this process's new anonymous map.",
+    "external_target": false,
+    "network_device_attachment": false,
+    "process_or_system_probe": false,
+    "persistent_bpf_objects": false,
+    "sysctl_changes": false,
+    "verification": "Checked the exact marker bytes in the libbpf callback, one record, then an empty ring. Map, program and consumer handles closed before successful output."
+  },
+  "positive": {
+    "uid": 1000,
+    "effective_capabilities": [
+      "CAP_BPF"
+    ],
+    "no_new_privs": true,
+    "exit_code": 0,
+    "stdout": {
+      "input_bytes": 64,
+      "map_bytes": 4096,
+      "test_runs": 1,
+      "records_before": 0,
+      "records_read": 1,
+      "marker": "P0OK",
+      "remaining": 0,
+      "attached": false,
+      "uid": 1000,
+      "cap_eff": "0000008000000000",
+      "no_new_privs": 1
+    }
+  },
+  "negative_controls": [
+    {
+      "name": "same binary, ordinary Fedora user",
+      "uid": 1000,
+      "cap_eff": "0000000000000000",
+      "exit_code": 1,
+      "stage": "BPF_MAP_CREATE",
+      "errno": 1,
+      "error": "Operation not permitted"
+    },
+    {
+      "name": "same binary with an argument",
+      "uid": 1000,
+      "exit_code": 1,
+      "error": "This fixture takes no arguments"
+    }
+  ],
+  "limits": [
+    "One record is a functional delivery test, not a performance or packet-processing measurement.",
+    "No process/file/network events, cgroup target filtering, function hooks or ERP observations tested here."
+  ],
+  "reproduction": {
+    "build": "rustc --edition 2024 -D warnings -C opt-level=1 probes/ringbuf-selftest.rs -o ringbuf-selftest",
+    "host_note": "On this Fedora lab the private GNU-compatible linker described in P0_PROBE_RESULTS.md was supplied with -C linker. The executable dynamically uses Fedora's libbpf.so.1.",
+    "control": "Run the binary without arguments as an ordinary user. A temporary setpriv instance then runs the identical hash-checked root-owned staged binary as UID/GID 1000, with only CAP_BPF in the bounding, inheritable and ambient sets, no supplementary groups and no_new_privs. No file capabilities were set."
+  },
+  "upstream": [
+    "https://docs.kernel.org/bpf/bpf_prog_run.html",
+    "https://docs.kernel.org/bpf/ringbuf.html",
+    "https://github.com/libbpf/libbpf/blob/v1.7.0/src/bpf.h",
+    "https://github.com/libbpf/libbpf/blob/v1.7.0/src/libbpf.h"
+  ]
+}

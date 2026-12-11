@@ -1,0 +1,125 @@
+{
+  "desktop": {
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "uid": 1000,
+    "sandbox_requested": true,
+    "no_sandbox_flag": false,
+    "renderer_status": [
+      {
+        "Seccomp": "2",
+        "NoNewPrivs": "1",
+        "NSpid": "4440\t17\t1",
+        "CapEff": "0000000000000000"
+      }
+    ],
+    "synthetic_readback": true,
+    "fresh_browser_context": true,
+    "before_aria_snapshot": "- main:\n  - heading \"Vendors\" [level=1]\n  - text: Vendor name\n  - textbox \"Vendor name\"\n  - button \"Save vendor\"\n  - status",
+    "after_aria_snapshot": "- main:\n  - heading \"Vendors\" [level=1]\n  - text: Vendor name\n  - textbox \"Vendor name\"\n  - button \"Save vendor\"\n  - status: P0-fixture-d4f7",
+    "duration_ns": 219263796
+  },
+  "desktop_mobile": {
+    "source": "localhost synthetic fixture",
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "viewport_css_requested": {
+      "width": 390,
+      "height": 844
+    },
+    "layout_css_width": 390,
+    "touch_points": 1,
+    "touch_save": true,
+    "read_after_new_context": true,
+    "timing_unit": "ns",
+    "read_task": "warm context, reload DCL and locator(status).inner_text, first load excluded",
+    "quantile": "sorted nearest-rank",
+    "samples": {
+      "desktop": [
+        22645555,
+        21386062,
+        20536391,
+        27462465,
+        22495602,
+        19805391,
+        19388694,
+        18741493,
+        19572963,
+        20049265,
+        19578944,
+        17604359,
+        17719355,
+        21817533,
+        21890852,
+        19557332,
+        20140109,
+        20394442,
+        18323873,
+        17607427,
+        18061259,
+        17390971,
+        21207032,
+        17666979,
+        18200508,
+        17888859,
+        18752193,
+        22011690,
+        20187570,
+        20486750
+      ],
+      "mobile": [
+        21734234,
+        20100919,
+        23725229,
+        25763078,
+        20589641,
+        19587389,
+        18966317,
+        19137329,
+        19927719,
+        20559425,
+        19132145,
+        18359880,
+        17887784,
+        19122014,
+        19961364,
+        19197018,
+        21500499,
+        19718784,
+        17406278,
+        17366903,
+        17960315,
+        18265007,
+        18371889,
+        19035073,
+        17789929,
+        21222087,
+        18923433,
+        21459161,
+        20130761,
+        19857200
+      ]
+    },
+    "summary": {
+      "desktop": {
+        "n": 30,
+        "p50": 19578944,
+        "p95": 22645555
+      },
+      "mobile": {
+        "n": 30,
+        "p50": 19197018,
+        "p95": 23725229
+      }
+    }
+  },
+  "without_viewport_meta": {
+    "viewport_css_requested": {
+      "width": 390,
+      "height": 844
+    },
+    "layout_css_width": 980,
+    "touch_points": 1,
+    "read_after_new_context": true
+  }
+}

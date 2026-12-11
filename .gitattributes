@@ -1,2 +1,5 @@
 *.sh text eol=lf
 *.py text eol=lf
+docs/discovery/evidence/*.json text eol=lf
+probes/** text eol=lf
+adapters/odoo-lab/** text eol=lf

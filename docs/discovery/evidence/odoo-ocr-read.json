@@ -1,0 +1,294 @@
+{
+  "route": "A",
+  "task": "same contact same path read both fields after DCL using screenshot + OCR only",
+  "viewport": [
+    1280,
+    800
+  ],
+  "dpr": 1,
+  "ocr": "Tesseract 5.5.5, leptonica 1.87.0",
+  "psm": 11,
+  "threads": 1,
+  "tess_lang": "eng",
+  "n": 30,
+  "success": 0,
+  "source": "signed Fedora 45 packages verified against 4f50a6114cd5c6976a7f1179655a4b02f577861e",
+  "samples": [
+    {
+      "duration_ns": 516844210,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 580237415,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 604870951,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 642091837,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 781712636,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 576199535,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 556725562,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 528068959,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 500752241,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 518650830,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 423117928,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 386363241,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 502247137,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 420226910,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 513692636,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 486308132,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 520907217,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 459933684,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 596359760,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 546625253,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 467402582,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 654818868,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 514799441,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 582968784,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 506332683,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 515065985,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 457796598,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 527848061,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 511172865,
+      "attempts": 1,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    },
+    {
+      "duration_ns": 534875515,
+      "attempts": 2,
+      "key": false,
+      "city": false,
+      "anchors_present": true,
+      "name_zero_as_letter_o": true,
+      "city_zero_as_letter_o": true
+    }
+  ],
+  "start_ns": 8365877119957,
+  "end_ns": 8381812239669,
+  "overall_p50_ns": 516844210,
+  "overall_p95_ns": 654818868,
+  "success_p50_ns": null,
+  "success_p95_ns": null
+}

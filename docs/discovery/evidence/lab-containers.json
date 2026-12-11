@@ -1,0 +1,49 @@
+{
+  "captured_utc": "2026-12-11T06:29:13.850855+00:00",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "engine_version_kernel": "29.10.2 6.18.58.1-microsoft-standard-WSL2",
+  "services": [
+    {
+      "service": "db",
+      "host_pid": 6061,
+      "cgroup": "/user.slice/user-1000.slice/user@1000.service/user.slice/docker-cb2220682c91f072cd32e399a36a58c969560cb9548152c0c16397ceaeb5f447.scope",
+      "actual_limits": [
+        "100000 100000",
+        "805306368",
+        "192"
+      ],
+      "image": "postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37",
+      "mounts": "bind /docker-entrypoint-initdb.d/10-agentos.sql RW=false | bind /run/secrets/odoo_db RW=false | bind /run/secrets/pg_bootstrap RW=false | volume /var/lib/postgresql/data RW=true |",
+      "ports": "{}",
+      "networks": "agentos-discovery-lab_database",
+      "restart": "no",
+      "project": "agentos-discovery-lab",
+      "logs": "local",
+      "container_name": "agentos-discovery-lab-db-1",
+      "state": "running",
+      "started_at": "2026-12-11T06:27:18.988715947Z",
+      "host_start_ticks": "789782"
+    },
+    {
+      "service": "odoo",
+      "host_pid": 6226,
+      "cgroup": "/user.slice/user-1000.slice/user@1000.service/user.slice/docker-3345a32cb968fe74ba4013e1159311cc32c3fb70105c460ae81af0154b2b49b2.scope",
+      "actual_limits": [
+        "200000 100000",
+        "2147483648",
+        "256"
+      ],
+      "image": "odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0",
+      "mounts": "volume /mnt/extra-addons RW=true | bind /run/secrets/odoo_db RW=false | volume /var/lib/odoo RW=true |",
+      "ports": "{\"8069/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"18069\"}]}",
+      "networks": "agentos-discovery-lab_database agentos-discovery-lab_frontend",
+      "restart": "no",
+      "project": "agentos-discovery-lab",
+      "logs": "local",
+      "container_name": "agentos-discovery-lab-odoo-1",
+      "state": "running",
+      "started_at": "2026-12-11T06:27:24.826676236Z",
+      "host_start_ticks": "790365"
+    }
+  ]
+}

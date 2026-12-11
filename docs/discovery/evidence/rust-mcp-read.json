@@ -1,0 +1,153 @@
+{
+  "route": "C",
+  "task": "Read frozen active Odoo contact by exact name; check ID, name and city",
+  "server": "Rust rmcp 3.13.0, stdio",
+  "client": "official MCP Python 1.27.1",
+  "transport": "loopback Odoo JSON-RPC, Rust reqwest client with proxy and redirects disabled",
+  "clock": "Fedora CLOCK_MONOTONIC",
+  "n": 30,
+  "warmup": 2,
+  "samples_ns": [
+    20572993,
+    18740335,
+    20206772,
+    18844317,
+    17604175,
+    17948027,
+    17441724,
+    17044150,
+    15234450,
+    14864725,
+    16141974,
+    16299607,
+    17292700,
+    15250889,
+    15621873,
+    14257057,
+    14694450,
+    16054510,
+    15015069,
+    14752680,
+    13953562,
+    13825776,
+    17017447,
+    21085982,
+    18434461,
+    15093028,
+    16834665,
+    16337796,
+    15936781,
+    15959900
+  ],
+  "quantile": "nearest-rank",
+  "authentication": "once when MCP starts, excluded from timed reads",
+  "object": {
+    "id": 6,
+    "name": "AgentOS P0 Vendor 20261211",
+    "city": "P0 Harbor",
+    "verified": true
+  },
+  "error_path": {
+    "unknown_id": "MCP tool error",
+    "unknown_target": "MCP tool error",
+    "unknown_tool": "JSON-RPC error -32602"
+  },
+  "protocol_version": "2025-11-25",
+  "tools": [
+    "odoo_lab_read_contact"
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "type": "object"
+  },
+  "start_ns": 8462374513285,
+  "end_ns": 8462872918265,
+  "successes": 30,
+  "errors": 0,
+  "p50_ns": 16141974,
+  "p95_ns": 20572993,
+  "cgroup_observation": {
+    "project": "agentos-discovery-lab",
+    "period_ms": 250,
+    "services": {
+      "odoo": {
+        "samples": [
+          {
+            "timestamp_ns": 8462221634096,
+            "service": "odoo",
+            "pid": 6226,
+            "process_start_ticks": 790365,
+            "cpu_usage_us": 39752460,
+            "memory_bytes": 269238272
+          },
+          {
+            "timestamp_ns": 8462471835947,
+            "service": "odoo",
+            "pid": 6226,
+            "process_start_ticks": 790365,
+            "cpu_usage_us": 39917514,
+            "memory_bytes": 269623296
+          },
+          {
+            "timestamp_ns": 8462722030789,
+            "service": "odoo",
+            "pid": 6226,
+            "process_start_ticks": 790365,
+            "cpu_usage_us": 40042804,
+            "memory_bytes": 269393920
+          },
+          {
+            "timestamp_ns": 8462972261610,
+            "service": "odoo",
+            "pid": 6226,
+            "process_start_ticks": 790365,
+            "cpu_usage_us": 40115862,
+            "memory_bytes": 269508608
+          }
+        ],
+        "cpu_delta_us": 363402,
+        "max_sampled_memory_bytes": 269623296
+      },
+      "db": {
+        "samples": [
+          {
+            "timestamp_ns": 8462221667687,
+            "service": "db",
+            "pid": 6061,
+            "process_start_ticks": 789782,
+            "cpu_usage_us": 20047419,
+            "memory_bytes": 160858112
+          },
+          {
+            "timestamp_ns": 8462471875111,
+            "service": "db",
+            "pid": 6061,
+            "process_start_ticks": 789782,
+            "cpu_usage_us": 20102867,
+            "memory_bytes": 161423360
+          },
+          {
+            "timestamp_ns": 8462722068198,
+            "service": "db",
+            "pid": 6061,
+            "process_start_ticks": 789782,
+            "cpu_usage_us": 20195403,
+            "memory_bytes": 161800192
+          },
+          {
+            "timestamp_ns": 8462972298850,
+            "service": "db",
+            "pid": 6061,
+            "process_start_ticks": 789782,
+            "cpu_usage_us": 20247977,
+            "memory_bytes": 161271808
+          }
+        ],
+        "cpu_delta_us": 200558,
+        "max_sampled_memory_bytes": 161800192
+      }
+    },
+    "window": "first enclosing ticks; aggregate counters include other work in each service during the bracket"
+  }
+}
