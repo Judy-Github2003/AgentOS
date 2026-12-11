@@ -1,5 +1,7 @@
 # 独立 Odoo 实验室
 
+> 后续通过 Odoo 正常界面启用 Purchase，并完成登记供应商、商品、两笔采购单和两份附件。[采购闭环](P0_PROCUREMENT_FOLLOWUP.md) · [异构 ERP 样本](P0_HETEROGENEOUS_FOLLOWUP.md)
+
 第一目标是 Odoo Community 19 + PostgreSQL 16。使用 Fedora 普通账号的专属无根 Engine。首轮发现只使用专属合成账号和正常用户界面，答案验证另开一轮，以相同业务键对照。ERPNext 的官方 `pwd.yml` 为可销毁的评估设置，可在第二套实验时改为独立卷、回环地址和合成凭据；本次没有启动该系统。[Odoo 官方镜像](https://github.com/docker-library/docs/tree/master/odoo) · [Frappe Docker](https://github.com/frappe/frappe_docker)
 
 ## 启动前复核

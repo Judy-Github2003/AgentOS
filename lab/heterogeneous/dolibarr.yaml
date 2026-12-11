@@ -1,0 +1,53 @@
+name: agentos-p0-dolibarr
+services:
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_DB: dolilab
+      POSTGRES_USER: dolilab
+      POSTGRES_PASSWORD_FILE: /run/secrets/db
+    secrets: [db]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","dolilab","-d","dolilab"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+  web:
+    image: dolibarr/dolibarr@sha256:8cb93a77d3a5b61be736e27b0161b176cd30bd7246c8a54b3ed2c324dc2baa7d
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:18171:80"]
+    environment:
+      DOLI_DB_TYPE: pgsql
+      DOLI_DB_HOST: db
+      DOLI_DB_HOST_PORT: "5432"
+      DOLI_DB_NAME: dolilab
+      DOLI_DB_USER: dolilab
+      DOLI_DB_PASSWORD_FILE: /run/secrets/db
+      DOLI_ADMIN_LOGIN: labadmin
+      DOLI_ADMIN_PASSWORD_FILE: /run/secrets/admin
+      DOLI_URL_ROOT: http://127.0.0.1:18171
+      DOLI_COMPANY_NAME: AgentOS Heterogeneous Lab
+      DOLI_COMPANY_COUNTRYCODE: US
+      DOLI_ENABLE_MODULES: Societe,Product,Api
+      DOLI_INSTALL_AUTO: "1"
+      DOLI_INIT_DEMO: "0"
+    secrets: [db, admin]
+    volumes: [documents:/var/www/documents, custom:/var/www/html/custom]
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 160
+volumes:
+  pg: {}
+  documents: {}
+  custom: {}
+secrets:
+  db:
+    file: ./private/db
+  admin:
+    file: ./private/admin

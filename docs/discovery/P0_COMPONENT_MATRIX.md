@@ -1,5 +1,7 @@
 # P0 桌面、浏览器与 Rust 组件矩阵
 
+> 异构业务系统和 Android 原生 WebView 的后续实测收录于[业务技术栈矩阵](P0_HETEROGENEOUS_FOLLOWUP.md)和[实机回执](P0_ANDROID_DEVICE_FOLLOWUP.md)。
+
 核查日期为 2026-12-11（北京时间）。本机栏采用 FedoraLinux-45 的 RPM 查询结果。历史实测来自同仓库的 GTK 3 样例和 Python MCP 服务。未测表示本轮没有执行该组件的功能验收。上游发布版、发行包、实际运行的二进制分别记录。
 
 ## 桌面与会话

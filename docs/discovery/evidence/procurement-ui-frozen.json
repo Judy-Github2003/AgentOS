@@ -1,0 +1,58 @@
+{
+  "frozen_at": "2026-12-11T06:52:11.989788+00:00",
+  "database": "agentos_lab",
+  "source": "Odoo browser user interface before official RPC and SQL verification",
+  "product": {
+    "name": "AgentOS P0 Purchase Item 20261211",
+    "sku": "AGOS-P0-ITEM-01",
+    "purchase_enabled": true
+  },
+  "registered_vendor": {
+    "name": "AgentOS P0 Registered Supplier 20261211",
+    "city": "P0 Harbor",
+    "vendor_filter_matches": 1
+  },
+  "contact_vendor_filter_matches": 0,
+  "orders": [
+    {
+      "reference": "AGOS-P0-PO-20261211-01",
+      "number": "P00001",
+      "vendor": "AgentOS P0 Vendor 20261211",
+      "ui_states": [
+        "RFQ",
+        "Purchase Order"
+      ],
+      "qty": 2,
+      "unit_price": 12.5,
+      "subtotal": 25,
+      "tax": 3.75,
+      "total": 28.75,
+      "attachment": {
+        "name": "agentos-p0-purchase-verification-20261211.txt",
+        "size": 78,
+        "sha256": "97c370a9974363087bbf921826273b8f9cd9d71d332e530558ee81c648368168",
+        "download_matches": true
+      }
+    },
+    {
+      "reference": "AGOS-P0-PO-20261211-02",
+      "number": "P00002",
+      "vendor": "AgentOS P0 Registered Supplier 20261211",
+      "ui_states": [
+        "RFQ",
+        "Purchase Order"
+      ],
+      "qty": 2,
+      "unit_price": 12.5,
+      "subtotal": 25,
+      "tax": 3.75,
+      "total": 28.75,
+      "attachment": {
+        "name": "agentos-p0-registered-po.txt",
+        "size": 69,
+        "sha256": "42d188332f0dc8c4d61528a5e4985382f8def1a713048c5747c74f48e68e3be5",
+        "download_matches": true
+      }
+    }
+  ]
+}

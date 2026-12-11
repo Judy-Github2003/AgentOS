@@ -1,5 +1,7 @@
 # 行为时间线
 
+> 在原联系人操作之后，又记录了产品、供应商、询价单、确认和附件读回的步骤及证据。不同轮次分别保留时间窗。[采购事件](evidence/procurement-ui-events.json) · [执行结果](P0_PROCUREMENT_FOLLOWUP.md)
+
 时间戳和时长统一使用 Fedora 的 `time.monotonic_ns()`。数值单位为纳秒，只有同一次启动的同一时钟域内的差值可直接对比。以下为真实 Odoo 页面、独立测试数据库和合成联系人在第一轮黑盒实验中的观测。
 
 ## Odoo 业务闭环

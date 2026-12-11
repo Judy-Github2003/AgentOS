@@ -1,5 +1,7 @@
 # 黑盒探索记录
 
+> 后续采购实验从业务界面独立冻结了两笔单据，再以官方接口和只读数据库复核。实体 Android 已验证系统 WebView 到达 Odoo 登录页。[采购实验](P0_PROCUREMENT_FOLLOWUP.md) · [实机记录](P0_ANDROID_DEVICE_FOLLOWUP.md)
+
 **第一轮结论**　Fedora WSL2 上的 Linux Chromium 使用 Odoo 的正常界面，在专用库 `agentos_lab` 新建一条合成联系人并修改城市。关闭上下文后，桌面和模拟触屏各自重新登录，从搜索结果打开详情，均读回同一名称和城市。黑盒结果已于 2026-12-11 14:32:16（北京时间）冻结，供第二轮独立核对。
 
 ## 实际 Odoo、合成联系人

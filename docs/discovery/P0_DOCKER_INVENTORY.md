@@ -1,5 +1,9 @@
 # P0 Docker 盘点
 
+针对 Desktop 的第二次短时启动另验了真实进程。Fedora bpftrace 在本机 WSL2 后端捕获到 Desktop 容器内自有程序的 exec、七次固定系统调用及 exit。Fedora 的本地 PID 查询返回 -EINVAL。服务端、容器内与初始命名空间的 PID 分开记录。[跨引擎验证与恢复](P0_CROSS_ENGINE_FOLLOWUP.md)
+
+> Windows Desktop 补测时本地引擎 29.9.2 有 0 个容器、0 个镜像、0 个卷、0 个 Compose 项目，内置网络为 bridge、host、none。为取当前盘点短暂启动 Desktop，初次初始化创建了 WSL 发行版等本地状态，随后停回原状态并恢复 default context。结果只说明当前存储。[Desktop 原始清单](evidence/desktop-engine-followup.json)
+
 ## 现有 Windows 环境
 
 2026-12-11 第一阶段，本机客户端为 Docker CLI 29.9.2、Compose 5.6.1。唯一上下文 `default` 指向本机 `npipe:////./pipe/docker_engine`，`DOCKER_HOST` 和 `DOCKER_CONTEXT` 均未设置。以下命令访问本地管道，均因管道不存在而返回退出码 1。

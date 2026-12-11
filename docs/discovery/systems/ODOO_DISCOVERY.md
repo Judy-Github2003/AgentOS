@@ -1,5 +1,7 @@
 # Odoo Community 19 实验系统说明书
 
+> 后续确认 ID 6 的供应商等级为 0。ID 7 经 Purchase → Vendors 登记，供应商等级为 1。两张单据从询价变为已确认采购，商品行、价税和附件均通过官方 API 与 SQL 复核。[供应商与采购流程](../P0_PROCUREMENT_FOLLOWUP.md)
+
 **一个已验证的业务闭环是创建合成联系人、修改城市、重跑去重并从新会话读回。** 在 `agentos_lab` 中，独立只读查询按完整名称 `AgentOS P0 Vendor 20261211` 得到唯一活动记录，ID 6，城市 `P0 Harbor`。该样本的供应商会计或采购身份尚未确定。[独立核验](../P0_DISCOVERY_ACCURACY.md)
 
 ## 部署、技术与观测范围

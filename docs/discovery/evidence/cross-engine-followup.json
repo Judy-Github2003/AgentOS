@@ -1,0 +1,256 @@
+{
+  "platform": "Windows Docker Desktop with WSL2; FedoraLinux-45 (observer)",
+  "docker_server_version_kernel": "29.9.2 6.18.58.1-microsoft-standard-WSL2",
+  "fixture_source": "use std::time::Duration;\nuse std::{fs,thread};\nunsafe extern \"C\" { fn getppid() -> i32; }\nfn main() {\n    assert_eq!(std::env::args_os().count(), 1);\n    let comm=fs::read_to_string(\"/proc/self/comm\").unwrap();\n    let cgroup=fs::read_to_string(\"/proc/self/cgroup\").unwrap();\n    let ns=fs::read_link(\"/proc/self/ns/pid\").unwrap();\n    let boot=fs::read_to_string(\"/proc/sys/kernel/random/boot_id\").unwrap();\n    println!(\"START {} {} {:?} {} {}\",comm.trim(),std::process::id(),ns,cgroup.trim(),boot.trim());\n    for _ in 0..7 { std::hint::black_box(unsafe {getppid()}); }\n    thread::sleep(Duration::from_secs(5));\n    println!(\"DONE {}\",comm.trim());\n}",
+  "source_sha256": "5ed8f23708112cff9609e5b6a3f80360805ad41e859937078233ac16253108e2",
+  "binary_sha256": "2dba46de6d26d06bf881599e6053288a3fadf4c71d755e8e924f2877f5a4e311",
+  "image_id": "sha256:1b148f234763a6c1c818d8a3495420fe1180fd0e13bbdb832477ccad46c3f097",
+  "container_id": "a145517c6b4eddb30d455e1e623564c6c33abc787d36d90410b8e419b3b3f2f6",
+  "engine_state_pid": 464,
+  "container_exit": 0,
+  "runtime_settings": {
+    "running": "true",
+    "network_mode": "none",
+    "rootfs_readonly": "true",
+    "memory_bytes": "33554432",
+    "nanocpus": "250000000",
+    "pids_limit": "8",
+    "user": "65532:65532",
+    "image": "agentos-cross-a3b8e25c:fixture"
+  },
+  "compose_review_before_start": {
+    "name": "agentos-cross-a3b8e25c",
+    "services": {
+      "sample": {
+        "restart": "no",
+        "cap_drop": [
+          "ALL"
+        ],
+        "cpus": 0.25,
+        "command": null,
+        "entrypoint": [
+          "/aca3b8e25c"
+        ],
+        "image": "agentos-cross-a3b8e25c:fixture",
+        "mem_limit": "33554432",
+        "network_mode": "none",
+        "pids_limit": 8,
+        "pull_policy": "never",
+        "read_only": true,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "user": "65532:65532"
+      }
+    }
+  },
+  "self_reports": {
+    "container": {
+      "comm": "aca3b8e25c",
+      "pid": 1,
+      "pid_namespace": "pid:[4026532784]",
+      "cgroup": "0::/",
+      "boot_id_sha256": "cb087d1663822689353cc32df231e6a7b3a257010e0b290bd94ded9d04843231",
+      "completed": true
+    },
+    "fedora": {
+      "comm": "apa3b8e25c",
+      "pid": 64131,
+      "pid_namespace": "pid:[4026532215]",
+      "cgroup": "0::/non-systemd",
+      "boot_id_sha256": "cb087d1663822689353cc32df231e6a7b3a257010e0b290bd94ded9d04843231",
+      "completed": true
+    },
+    "negative": {
+      "comm": "ana3b8e25c",
+      "pid": 64132,
+      "pid_namespace": "pid:[4026532215]",
+      "cgroup": "0::/non-systemd",
+      "boot_id_sha256": "cb087d1663822689353cc32df231e6a7b3a257010e0b290bd94ded9d04843231",
+      "completed": true
+    }
+  },
+  "boot_id_hash_equal": true,
+  "bpftrace_filter": "BEGIN { printf(\"READY\\n\"); }\ntracepoint:sched:sched_process_exec,tracepoint:syscalls:sys_enter_getppid,tracepoint:sched:sched_process_exit\n/comm == \"apa3b8e25c\" || comm == \"aca3b8e25c\"/ { printf(\"TARGET %s %s %d %d %llu %llu\\n\",comm,probe,pid,pid(init),cgroup,nsecs(monotonic)); }\ntracepoint:sched:sched_process_exec\n/comm == \"ana3b8e25c\"/ { printf(\"NEGCONTROL %s %d %d\\n\", comm,pid,pid(init)); }\nEND { printf(\"END\\n\"); }",
+  "probe_count": 6,
+  "events": [
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:sched:sched_process_exec",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876141885
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876315690
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876316678
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876316928
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876317229
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876317436
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876317638
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9809876317851
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:sched:sched_process_exec",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407356088
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407679790
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407680899
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407681135
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407681381
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407681719
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407681930
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:syscalls:sys_enter_getppid",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9810407682134
+    },
+    {
+      "comm": "apa3b8e25c",
+      "event": "tracepoint:sched:sched_process_exit",
+      "fedora_pid": 64131,
+      "init_pid": 1500,
+      "cgroup_id": 238,
+      "monotonic_ns": 9814876447553
+    },
+    {
+      "comm": "aca3b8e25c",
+      "event": "tracepoint:sched:sched_process_exit",
+      "fedora_pid": 0,
+      "init_pid": 1574,
+      "cgroup_id": 10477,
+      "monotonic_ns": 9815407859422
+    }
+  ],
+  "negative_exec_audit": [
+    "NEGCONTROL ana3b8e25c 64132 1501"
+  ],
+  "observer_warnings": {
+    "Additional Info - helper: get_ns_current_pid_tgid, retcode: -22": 9
+  },
+  "inventory_before": {
+    "containers": [],
+    "images": [],
+    "volumes": [],
+    "networks": [
+      "bridge",
+      "host",
+      "none"
+    ]
+  },
+  "inventory_after": {
+    "containers": [],
+    "images": [],
+    "volumes": [],
+    "networks": [
+      "bridge",
+      "host",
+      "none"
+    ]
+  },
+  "initial_context": "default",
+  "initial_desktop_cli_status": "Could not retrieve status. Is Docker Desktop running?",
+  "restore": {
+    "processes": [],
+    "context": "default",
+    "desktop_stop_exit": 0,
+    "desktop_linux_info_exit": 1
+  }
+}

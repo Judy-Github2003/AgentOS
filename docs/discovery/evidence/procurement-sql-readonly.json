@@ -1,0 +1,40 @@
+{
+  "frozen_sha256": "90a2ff10d50fa876163c19bee1f053e40de2953f4b8b7cbe504dddef30fb6906",
+  "transaction": {
+    "database": "agentos_lab",
+    "readonly": "on",
+    "timestamp_utc": "2026-12-11T06:52:45.398497"
+  },
+  "records": [
+    {
+      "qty": 2.0,
+      "sku": "AGOS-P0-ITEM-01",
+      "order": "P00001",
+      "state": "purchase",
+      "total": 28.75,
+      "vendor": "AgentOS P0 Vendor 20261211",
+      "reference": "AGOS-P0-PO-20261211-01",
+      "attachment": "agentos-p0-purchase-verification-20261211.txt",
+      "unit_price": 12.5,
+      "line_subtotal": 25.0,
+      "supplier_rank": 0,
+      "attachment_bytes": 78,
+      "attachment_checksum_sha1": "7601a3478ba8d8cf972921fc66edebfa0c463062"
+    },
+    {
+      "qty": 2.0,
+      "sku": "AGOS-P0-ITEM-01",
+      "order": "P00002",
+      "state": "purchase",
+      "total": 28.75,
+      "vendor": "AgentOS P0 Registered Supplier 20261211",
+      "reference": "AGOS-P0-PO-20261211-02",
+      "attachment": "agentos-p0-registered-po.txt",
+      "unit_price": 12.5,
+      "line_subtotal": 25.0,
+      "supplier_rank": 1,
+      "attachment_bytes": 69,
+      "attachment_checksum_sha1": "8fd01542769c3417dad5148d99eb03b851838496"
+    }
+  ]
+}

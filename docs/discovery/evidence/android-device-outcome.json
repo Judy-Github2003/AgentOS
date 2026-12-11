@@ -1,0 +1,27 @@
+{
+  "setup_sha256": "014cb8d50ce694a5cd2b1f2b2f1e7f46d9c1f14f072677d9a07b157e6fe0cba6",
+  "physical_observation": "现场用户确认看到了 Odoo 登录页",
+  "shell_process_running_at_confirmation": true,
+  "project_server_evidence": {
+    "endpoint": "GET /web/login",
+    "status": 200,
+    "sampled_times_utc": [
+      "2026-12-11T06:55:00.458013370Z",
+      "2026-12-11T06:55:01.327489944Z"
+    ],
+    "attribution": "Concurrent desktop browser sessions also requested the endpoint; host logs alone do not uniquely identify the physical device."
+  },
+  "real_device_after_login": {
+    "login_verified": false,
+    "search_verified": false,
+    "record_touch_verified": false
+  },
+  "cleanup": {
+    "shell_uninstall": "Success",
+    "shell_package_present": false,
+    "lab_reverse_present": false,
+    "system_webview_provider": "com.google.android.webview",
+    "system_webview_version": "160.0.8195.6"
+  },
+  "recorded_at_utc": "2026-12-11T06:55:51.479601+00:00"
+}

@@ -1,5 +1,7 @@
 # P0 自有测试探针结果
 
+> 后续完成五项运行时测试。三次内核实验共交付 111 个系统事件及 9 对函数事件。四个 libc 包装通过四线程对照。Frida Gum 连续五轮有效，Cheat Engine Linux 社区实现对自有内存页通过八项只读检查。首次实验的阴性结果保留在下文。[A、B](P0_KERNEL_FOLLOWUP.md) · [C](P0_LOADER_FOLLOWUP.md) · [D、E](P0_DIAGNOSTIC_TOOLS_FOLLOWUP.md)
+
 2026-12-11 在 Fedora Linux 45 WSL2、Linux `6.18.58.1-microsoft-standard-WSL2`、x86-64 上实测。Rust 自有夹具的文件、TCP、函数及内存状态检查连续 **20/20 通过**。内核 Ring Buffer 分配和进程级动态符号替换分别取得有限正结果。独立 eBPF 函数计数与夹具自身计数不符，Uprobe 业务验收仍未通过。
 
 ## 结果与证据

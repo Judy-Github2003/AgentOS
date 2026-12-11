@@ -1,5 +1,7 @@
 # Fedora WSL2 的 eBPF 能力盘点
 
+> 后续已验证本机实际 tracepoint 交付、按范围排除无关进程和具名函数的入口与返回。下文保留首次权限及能力盘点。[三轮内核复测](P0_KERNEL_FOLLOWUP.md)
+
 2026-12-11 14:18（北京时间）在已运行的 `FedoraLinux-45` 上采样。Windows 11 Pro 26H2，WSL 3.0.5.0，Fedora 45（WSL），`x86_64`，运行内核 `6.18.58.1-microsoft-standard-WSL2`。
 
 **阶段结论**　可以确认内核含 BPF、BTF、tracepoint、uprobe 和 cgroup BPF 的基础配置。普通账号无法读取 tracefs 事件清单，也没有有效 capabilities。当前证据支持把 Fedora WSL2 保留为本机实验候选。仍待验证指定测试程序的事件交付、过滤正确性和性能。

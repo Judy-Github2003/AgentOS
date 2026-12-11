@@ -1,0 +1,4 @@
+AGENTOS_OWNED_P0 {
+  global: openat; read; write; connect;
+  local: *;
+};

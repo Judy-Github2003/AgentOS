@@ -1,0 +1,14 @@
+name: agentos-p0-ofbiz
+services:
+  web:
+    image: ghcr.io/apache/ofbiz@sha256:2177acf1a3f7daa12e0d3c155b1ed95583b25156aa2fcea3793345c2c4ee7de0
+    ports: ["127.0.0.1:18172:8443"]
+    env_file: [./private/app.env]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms160m -Xmx1300m -XX:ActiveProcessorCount=2"
+    volumes: [runtime:/ofbiz/runtime]
+    mem_limit: 2304m
+    cpus: 2
+    pids_limit: 256
+volumes:
+  runtime: {}

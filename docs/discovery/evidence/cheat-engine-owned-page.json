@@ -1,0 +1,80 @@
+{
+  "sampled_utc": "2026-12-11T06:50:55.770784+00:00",
+  "implementation": "wleeaf/cheat-engine-linux 1.3.1, cescan + libcecore from upstream AppImage",
+  "uid": 1000,
+  "yama_ptrace_scope": "1",
+  "subject": "owned cooperative Rust fixture only",
+  "range_bytes": 4096,
+  "external_writes": 0,
+  "subject_advanced_itself": true,
+  "appimage_sha256": "7680df1ecda37ce65ca6fa6e5f8a02d6447f377e817fe68ab809c78beb043b03",
+  "cescan_sha256": "52a8c2192075e8614606e2a999b77b9016cb5ca24fa09eb0e483eb36443da891",
+  "subject_sha256": "a7c65b8781a818dd1cf2cf9ec2ad736134ad90ef47d91a5f2619a0c6ee2c51cd",
+  "checks": [
+    {
+      "check": "unique UTF-8 marker",
+      "expected_offsets": [
+        64
+      ],
+      "observed_offsets": [
+        64
+      ]
+    },
+    {
+      "check": "synthetic integer",
+      "expected_offsets": [
+        128
+      ],
+      "observed_offsets": [
+        128
+      ]
+    },
+    {
+      "check": "two-field structure",
+      "expected_offsets": [
+        128
+      ],
+      "observed_offsets": [
+        128
+      ]
+    },
+    {
+      "check": "pointer to synthetic integer",
+      "expected_offsets": [
+        192
+      ],
+      "observed_offsets": [
+        192
+      ]
+    },
+    {
+      "check": "negative marker",
+      "expected_offsets": [],
+      "observed_offsets": []
+    },
+    {
+      "check": "old integer after application update",
+      "expected_offsets": [],
+      "observed_offsets": []
+    },
+    {
+      "check": "new integer after application update",
+      "expected_offsets": [
+        128
+      ],
+      "observed_offsets": [
+        128
+      ]
+    },
+    {
+      "check": "neighbor field preserved",
+      "expected_offsets": [
+        132
+      ],
+      "observed_offsets": [
+        132
+      ]
+    }
+  ],
+  "subject_exit": 0
+}
