@@ -210,6 +210,8 @@ type Observations = BTreeMap<String, Observation>;
 struct Output {
     success: bool,
     text: String,
+    error: String,
+    code: Option<i32>,
 }
 
 fn decode(bytes: &[u8]) -> String {
@@ -249,7 +251,7 @@ fn drain(mut reader: impl Read + Send + 'static) -> mpsc::Receiver<Vec<u8>> {
 
 fn bounded(
     mut command: Command,
-    input: Option<&'static [u8]>,
+    input: Option<Vec<u8>>,
     deadline: Duration,
 ) -> Result<Output, String> {
     command
@@ -267,7 +269,7 @@ fn bounded(
     if let Some(input) = input {
         let mut writer = child.stdin.take().ok_or("诊断输入管道不可用")?;
         thread::spawn(move || {
-            let _ = writer.write_all(input);
+            let _ = writer.write_all(&input);
         });
     }
     let start = Instant::now();
@@ -296,6 +298,8 @@ fn bounded(
     Ok(Output {
         success: status.success(),
         text: decode(result).trim().to_owned(),
+        error: decode(&error).trim().to_owned(),
+        code: status.code(),
     })
 }
 
@@ -491,23 +495,42 @@ fn inspect_guest(name: &str, mode: &str) -> Result<Observations, GuestFailure> {
         MALL_HARDENING_DISTRO => "mall-hardening",
         _ => "general",
     };
-    cmd.args([
+    // WSL transports the script as data. Read and verify the full stream before
+    // probing so a discovered tool cannot consume the rest of the script on stdin.
+    const LOADER: &str = r#"export LC_ALL=C; probe=$(/bin/cat) || exit 65
+test "${#probe}" -eq "$1" || { printf '%s\n' 'incomplete embedded guest probe' >&2; exit 65; }
+shift
+exec /bin/sh -c "$probe" agentos-probe "$@" < /dev/null"#;
+    let source = GUEST_PROBE
+        .trim_start_matches('\u{feff}')
+        .replace("\r\n", "\n");
+    let source = source.trim_end_matches('\n').as_bytes().to_vec();
+    let length = source.len().to_string();
+    cmd.env("WSL_UTF8", "1").args([
         "--distribution",
         name,
         "--exec",
         "/bin/sh",
-        "-s",
-        "--",
+        "-c",
+        LOADER,
+        "agentos-probe-loader",
+        &length,
         preset,
         mode,
         runtime_pin("browser-node")
             .ok_or_else(|| GuestFailure::failed("Browser Pack Node 锁定版本缺失"))?,
     ]);
-    let input = GUEST_PROBE.trim_start_matches('\u{feff}').as_bytes();
     let output =
-        bounded(cmd, Some(input), Duration::from_secs(70)).map_err(GuestFailure::failed)?;
+        bounded(cmd, Some(source), Duration::from_secs(70)).map_err(GuestFailure::failed)?;
     if !output.success {
-        let detail = first_line(&output.text);
+        let detail = output
+            .error
+            .lines()
+            .rev()
+            .find(|line| !line.trim().is_empty())
+            .map(first_line)
+            .filter(|text| !text.is_empty())
+            .unwrap_or_else(|| first_line(&output.text));
         let unavailable = detail.contains("WSL_E_")
             || detail.contains("execvpe(/bin/sh)")
             || detail.contains("unsupported distribution");
@@ -517,7 +540,7 @@ fn inspect_guest(name: &str, mode: &str) -> Result<Observations, GuestFailure> {
             } else {
                 Status::CheckFailed
             },
-            reason: format!("访客检测未完成：{detail}"),
+            reason: format!("访客检测未完成，退出码 {:?}。{detail}", output.code),
         });
     }
     let mut items = Observations::new();
