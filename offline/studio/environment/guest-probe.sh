@@ -54,7 +54,14 @@ elif has dnf; then run package-manager dnf --version
 elif has zypper; then run package-manager zypper --version
 elif has apk; then run package-manager apk --version
 else row package-manager optional "no supported package manager detected"; fi
-row guest-disk ready "$(df -Pk / | tail -n 1 | awk '{printf "%.1f GiB", $4 / 1048576}')"
+disk_free=$(df -Pk / 2>/dev/null | {
+    IFS= read -r heading
+    read -r filesystem total used free remaining && printf '%s' "$free"
+})
+case "$disk_free" in
+    ''|*[!0-9]*) row guest-disk check_failed "available disk size not returned" ;;
+    *) row guest-disk ready "$((disk_free / 1048576)) GiB" ;;
+esac
 if test "$(cat /proc/1/comm 2>/dev/null)" = systemd; then run systemd systemctl --version
 else row systemd optional "systemd is not PID 1"; fi
 if has busctl && has timeout && timeout -k 1s 2s busctl --user --no-pager list >/dev/null 2>&1; then
@@ -167,7 +174,7 @@ if test -r /proc/config.gz && has zcat; then
         *) row bpf-syscall check_failed "kernel configuration did not specify BPF syscall" ;;
     esac
 else row bpf-syscall check_failed "kernel configuration not exported; no program loaded"; fi
-caps=$(awk '/^CapEff:/{print $2}' /proc/self/status)
+caps=$(sed -n 's/^CapEff:[[:space:]]*//p' /proc/self/status)
 lockdown=$(cat /sys/kernel/security/lockdown 2>/dev/null)
 row bpf-permissions optional "UID=$(id -u); CapEff=${caps:-unavailable}; lockdown=${lockdown:-unavailable}"
 run readelf readelf --version
@@ -217,7 +224,7 @@ agentos-owned-target')"; then
             trace=$(timeout -k 1s 7s bpftrace -q -c "$scratch/host"                 -e "uprobe:$scratch/host:agentos_owned_fixture /pid == cpid/ { printf("agentos-owned-uprobe-ok\n"); }" 2>&1)
             if printf '%s
 ' "$trace" | grep -qx 'agentos-owned-uprobe-ok'; then
-                build_id=$(readelf -n "$scratch/host" 2>/dev/null | awk '/Build ID:/{print $3; exit}')
+                build_id=$(readelf -n "$scratch/host" 2>/dev/null | sed -n 's/^[[:space:]]*Build ID:[[:space:]]*//p' | head -n 1)
                 row uprobe ready "owned fixture called its exported function; Build ID ${build_id:-unavailable}"
             else row uprobe permission_required "owned test did not receive a trace event"; fi
         else row uprobe permission_required "bpftrace or a writable Uprobe interface is unavailable"; fi
