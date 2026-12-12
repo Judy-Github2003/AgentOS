@@ -131,6 +131,7 @@ struct Distro {
     selected: bool,
     probe_status: Status,
     managed: bool,
+    runtime_managed: bool,
     inspected: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     details: Option<BTreeMap<String, String>>,
@@ -394,6 +395,7 @@ fn parse_distros(list: &str, running: &BTreeSet<String>) -> Vec<Distro> {
         };
         distros.push(Distro {
             managed: managed_name(&name),
+            runtime_managed: false,
             name,
             version,
             state,
@@ -929,7 +931,7 @@ fn mall_distro(distros: &[Distro]) -> Observation {
 }
 
 fn dedicated_scope(area: &str, entry: &Distro) -> bool {
-    (area == "managed-wsl" && entry.managed) || (area == "mall-wsl" && entry.name == MALL_DISTRO)
+    area == "managed-wsl" || (area == "mall-wsl" && entry.name == MALL_DISTRO)
 }
 
 fn small_json(path: &Path) -> Result<Value, String> {
@@ -1202,19 +1204,24 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
         ),
         (
             "agentos-distro",
-            if distros.iter().any(|d| d.managed && d.version == 2) {
+            if distros.iter().any(|d| d.runtime_managed && d.version == 2) {
                 let names = distros
                     .iter()
-                    .filter(|d| d.managed && d.version == 2)
+                    .filter(|d| d.runtime_managed && d.version == 2)
                     .map(|d| d.name.as_str())
                     .collect::<Vec<_>>()
                     .join("、");
-                Observation::ready(
-                    names,
-                    "AgentOS Debian WSL 2 已注册。运行状态及健康检查另列。",
+                Observation::ready(names, "已确认 WSL 发行版中的 AgentOS Runtime 安装标记。")
+            } else if distros
+                .iter()
+                .any(|d| managed_name(&d.name) && !d.inspected)
+            {
+                Observation::problem(
+                    Status::NotChecked,
+                    "已登记 AgentOS Runtime 发行版；本次尚未核对安装标记。",
                 )
             } else {
-                Observation::problem(Status::Missing, "未检测到注册的 AgentOS Debian WSL 2。")
+                Observation::problem(Status::Missing, "未检测到可确认的 AgentOS Runtime 安装。")
             },
         ),
         (
@@ -1529,9 +1536,10 @@ pub fn scan(
                 })
                 .collect(),
             );
-            entry.managed = result
+            entry.runtime_managed = result
                 .get("__managed")
-                .is_some_and(|value| value.status == Status::Ready)
+                .is_some_and(|value| value.status == Status::Ready);
+            entry.managed = entry.runtime_managed
                 || result
                     .get("mall-identity")
                     .is_some_and(|value| value.status == Status::Ready);
@@ -1677,10 +1685,9 @@ pub fn scan(
         && win
             .get("gateway")
             .is_some_and(|gateway| gateway.status == Status::Ready)
-        && distros
-            .iter()
-            .any(|entry| entry.name == "AgentOS-Debian-Pilot" && entry.inspected && entry.managed)
-    {
+        && distros.iter().any(|entry| {
+            entry.name == "AgentOS-Debian-Pilot" && entry.inspected && entry.runtime_managed
+        }) {
         Some(authenticated_pilot_health())
     } else {
         None
@@ -1693,6 +1700,10 @@ pub fn scan(
         Observation::problem(Status::SkippedByProfile, "此检查不属于所选配置。");
     let unavailable =
         Observation::problem(Status::ProbeUnavailable, "当前配置或会话没有可运行的探针。");
+    let no_runtime = Observation::problem(
+        Status::NotApplicable,
+        "该发行版未报告 AgentOS Runtime 安装标记。",
+    );
     let omitted_mall = Observation::problem(
         Status::SkippedByProfile,
         "Mall 专用探针只报告当前配置需要的产品组件。",
@@ -1757,6 +1768,10 @@ pub fn scan(
             let observation = if let Some(guest) = guest {
                 if !include(item, profile) {
                     &deliberately_skipped
+                } else if item.scopes.iter().all(|scope| scope == "managed-wsl")
+                    && !entry.runtime_managed
+                {
+                    &no_runtime
                 } else {
                     let previous = guest.get(&item.id).unwrap_or(empty_observation);
                     if entry.name == "AgentOS-Debian-Pilot" {

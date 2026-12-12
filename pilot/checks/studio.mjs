@@ -347,6 +347,7 @@ try {
         returnByValue: true,
       });
       assert.ok(comparison.result.value.changes.some((row) => row.kind === "skipped_by_profile"));
+      assert.ok(!comparison.result.value.changes.some((row) => row.kind === "removed"), "same WSL inventory must preserve component rows across profile selection");
       assert.ok(comparison.result.value.changes.some((row) => row.before?.status === "not_checked"));
       await writeFile(join(outputDir, "environment-snapshot-diff-2.1.json"), JSON.stringify(comparison.result.value, null, 2) + "\n");
       assert.equal(await evaluate(
