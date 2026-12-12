@@ -1,13 +1,16 @@
-// Use the Gateway's authenticated 0.2.4 loopback only. The parent is
+// Use the Gateway's authenticated dedicated loopback only. The parent is
 // agentos-pilotd with-host and credentials are never printed or stored.
 import assert from "node:assert/strict";
 
 const [actor, tool, encoded] = process.argv.slice(2);
 assert.ok(["codex", "deepseek"].includes(actor));
-assert.ok(["runtime.health", "mall.workflow.complete", "mall.operation.get", "mall.operation.reconcile", "mall.admin.order.get"].includes(tool));
+assert.ok(["tools.list", "runtime.health", "mall.workflow.complete", "mall.operation.get", "mall.operation.reconcile", "mall.admin.order.get"].includes(tool));
 const token = process.env["AGENTOS_" + actor.toUpperCase() + "_TOKEN"];
 assert.match(token ?? "", /^[0-9a-f]{64}$/i);
-const url = "http://127.0.0.1:18766/mcp";
+const profile = process.env.AGENTOS_GATEWAY_PROFILE ?? "mall-reliability-024";
+const port = { "mall-reliability-024": 18766, "mall-hardening-025": 18767 }[profile];
+assert.ok(port, "Unrecognized dedicated Mall Gateway profile");
+const url = "http://127.0.0.1:" + port + "/mcp";
 const headers = {
   authorization: "Bearer " + token,
   accept: "application/json, text/event-stream",
@@ -31,10 +34,16 @@ async function rpc(message) {
 try {
   const ready = await rpc({ id: 1, method: "initialize", params: {
     protocolVersion: "2025-11-25", capabilities: {},
-    clientInfo: { name: "agentos-mall-reliability", version: "0.2.4" },
+    clientInfo: { name: "agentos-mall-reliability", version: port === 18767 ? "0.2.5" : "0.2.4" },
   } });
   headers["mcp-protocol-version"] = ready.protocolVersion;
   await rpc({ method: "notifications/initialized" });
+  if (tool === "tools.list") {
+    const listed = await rpc({ id: 2, method: "tools/list", params: {} });
+    assert.ok(Array.isArray(listed?.tools));
+    console.log(JSON.stringify({ ok: true, result: { names: listed.tools.map(entry => entry.name).sort() } }));
+    process.exit(0);
+  }
   const result = await rpc({ id: 2, method: "tools/call", params: {
     name: tool, arguments: JSON.parse(encoded),
   } });

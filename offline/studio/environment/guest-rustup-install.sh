@@ -15,7 +15,7 @@ case "$version" in *[!0-9.]*) exit 2;; esac
 case "$source_url" in https://static.rust-lang.org/rustup/archive/*/x86_64-unknown-linux-gnu/rustup-init) ;; *) exit 2;; esac
 
 # Use a versioned user directory without touching the user's normal Rustup home or shell.
-base="$HOME/.agentos-environment-0.2.4"
+base="$HOME/.agentos-environment-0.2.5"
 test ! -L "$base"
 mkdir -p -- "$base"
 target="$base/rust-$version"

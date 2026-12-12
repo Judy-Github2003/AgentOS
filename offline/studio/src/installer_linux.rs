@@ -11,6 +11,7 @@ use std::{
 
 const DEBIAN_REPO: &str = "https://deb.debian.org/debian/";
 const FEDORA_REPO: &str = "https://docs.fedoraproject.org/en-US/quick-docs/dnf/";
+const ROOT_RUNNER: &[u8] = include_bytes!("../environment/guest-package-authorized.sh");
 const MAX_PREVIEW: Duration = Duration::from_secs(105);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -217,7 +218,7 @@ struct Target {
     name: String,
     family: Family,
     fingerprint: String,
-    sudo: bool,
+    default_uid: u32,
 }
 
 fn wsl() -> Result<Command, String> {
@@ -232,6 +233,41 @@ fn target_command(distro: &str, argv: &[&str]) -> Result<Command, String> {
     Ok(command)
 }
 
+fn registration_identity(distro: &str) -> Result<String, String> {
+    let mut command = Command::new(system_tool("reg.exe")?);
+    command.args([
+        "query",
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss",
+        "/s",
+        "/v",
+        "DistributionName",
+    ]);
+    let listing = execute(
+        command,
+        "WSL registration identity",
+        Duration::from_secs(10),
+        None,
+    )?
+    .checked_output()?;
+    let mut key = None;
+    let mut result = None;
+    for row in listing.lines().map(str::trim) {
+        if row.starts_with("HKEY_CURRENT_USER\\") {
+            key = row.rsplit('\\').next().filter(|value| {
+                value.starts_with('{') && value.ends_with('}') && value.len() == 38
+            });
+        } else if let Some((_, value)) = row.split_once("REG_SZ") {
+            if row.starts_with("DistributionName") && value.trim() == distro {
+                if result.is_some() {
+                    return Err("发行版注册信息重复，无法安全确认安装范围。".into());
+                }
+                result = key.map(str::to_owned);
+            }
+        }
+    }
+    result.ok_or_else(|| "无法核对选中发行版的 WSL 注册记录。".into())
+}
+
 fn identify(distro: &str) -> Result<Target, String> {
     if distro.is_empty()
         || distro.len() > 120
@@ -243,7 +279,7 @@ fn identify(distro: &str) -> Result<Target, String> {
         return Err("TARGET_DISTRO_NOT_FOUND · 请选择已注册的普通 WSL 发行版。".into());
     }
     let mut listing = wsl()?;
-    listing.args(["--list", "--quiet"]);
+    listing.args(["--list", "--running", "--quiet"]);
     let list = execute(
         listing,
         "WSL registered distributions",
@@ -252,7 +288,7 @@ fn identify(distro: &str) -> Result<Target, String> {
     )?
     .checked_output()?;
     if !list.lines().any(|line| line.trim() == distro) {
-        return Err("TARGET_DISTRO_NOT_FOUND · 找不到选择的 WSL 发行版。".into());
+        return Err("TARGET_DISTRO_NOT_RUNNING · 请先明确启动并检查该发行版。".into());
     }
     let identity = execute(
         target_command(distro, &["/bin/cat", "/etc/os-release"])?,
@@ -279,16 +315,39 @@ fn identify(distro: &str) -> Result<Target, String> {
         None,
     )?;
     uid_log.checked_output()?;
-    let uid = uid_log.stdout.trim();
-    if uid.parse::<u32>().is_err() {
-        return Err("无法确认发行版默认 UID。".into());
+    let uid = uid_log
+        .stdout
+        .trim()
+        .parse::<u32>()
+        .map_err(|_| "无法确认发行版默认 UID。")?;
+    let machine_log = execute(
+        target_command(distro, &["/bin/cat", "/etc/machine-id"])?,
+        "WSL guest machine identity",
+        Duration::from_secs(15),
+        None,
+    )?;
+    let machine = machine_log.stdout.trim();
+    // Imported images may have an empty machine ID until their first systemd boot.
+    if machine_log.exit_code == Some(0) && !machine.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("发行版 machine-id 无法验证。".into());
     }
-    let fingerprint = format!("{}\n{}\n{}", field("ID"), field("VERSION_ID"), uid);
+    let fallback = if machine.is_empty() {
+        "<unset>"
+    } else {
+        machine
+    };
+    let registered = registration_identity(distro)?;
+    let fingerprint = format!(
+        "{registered}\n{}\n{}\n{}\n{fallback}",
+        field("ID"),
+        field("VERSION_ID"),
+        uid
+    );
     Ok(Target {
         name: distro.into(),
         family,
         fingerprint,
-        sudo: uid.trim() != "0",
+        default_uid: uid,
     })
 }
 
@@ -298,6 +357,40 @@ pub(super) struct Plan {
     packages: Vec<String>,
     reviewed: Preview,
     rustup: Option<super::windows::LinuxRustup>,
+}
+
+impl Plan {
+    pub(super) fn requires_root(&self) -> bool {
+        !self.reviewed.pins.is_empty()
+    }
+
+    pub(super) fn approval_payload(&self, plan_id: &str) -> Result<Vec<u8>, String> {
+        // Include the exact target, caller-allowed catalog IDs and resolved packages.
+        let catalog_ids: Vec<_> = self
+            .entries
+            .iter()
+            .map(|(id, _)| id.as_str())
+            .chain(self.rustup.iter().map(|_| "rustup"))
+            .collect();
+        serde_json::to_vec(&(
+            "agentos-wsl-install-2.1",
+            plan_id,
+            &self.target.name,
+            &self.target.fingerprint,
+            self.target.family.method(),
+            catalog_ids,
+            &self.packages,
+            &self.reviewed.pins,
+        ))
+        .map_err(|error| error.to_string())
+    }
+
+    pub(super) fn scope(&self) -> String {
+        format!("wsl:{}", self.target.name)
+    }
+    pub(super) fn default_uid(&self) -> u32 {
+        self.target.default_uid
+    }
 }
 
 pub(super) struct Prepared {
@@ -381,7 +474,7 @@ pub(super) fn plan(distro: &str, requested: Vec<String>) -> Result<Prepared, Str
                 target.family.method(),
                 component.package
             )],
-            requires_admin: true,
+            requires_admin: !reviewed.pins.is_empty(),
             requires_restart: false,
             rollback: "系统包事务不提供自动回滚。".into(),
             risk: "仅在选定发行版执行已预览的签名软件包事务。".into(),
@@ -438,58 +531,85 @@ fn planned_version(family: Family, pins: &BTreeSet<String>, package: &str) -> Op
     }
 }
 
-fn transaction_command(
-    target: &Target,
-    preview: bool,
-    packages: &[String],
-) -> Result<Command, String> {
-    let mut args = Vec::new();
-    if !preview && target.sudo {
-        args.extend(["/usr/bin/sudo", "-n", "--"]);
-    }
-    args.extend([
+fn preview_command(target: &Target, packages: &[String]) -> Result<Command, String> {
+    let mut args = vec![
         "/usr/bin/env",
+        "-i",
+        "PATH=/usr/bin:/bin",
         "LC_ALL=C",
         "LANG=C",
         "DEBIAN_FRONTEND=noninteractive",
         "/usr/bin/timeout",
         "--kill-after=15s",
-        if preview { "85s" } else { "600s" },
+        "85s",
         target.family.binary(),
-    ]);
+    ];
     match target.family {
-        Family::Debian => {
-            args.extend([
-                "-o",
-                "APT::Get::AllowUnauthenticated=false",
-                "-o",
-                "Acquire::AllowInsecureRepositories=false",
-                "--no-remove",
-                "--no-upgrade",
-                "--no-install-recommends",
-            ]);
-            args.push(if preview { "--simulate" } else { "--yes" });
-        }
-        Family::Fedora => {
-            args.extend([
-                "--disablerepo=*",
-                "--enablerepo=fedora",
-                "--enablerepo=updates",
-                "--setopt=gpgcheck=1",
-                "--setopt=install_weak_deps=False",
-                "--color=never",
-            ]);
-            args.push(if preview { "--assumeno" } else { "--assumeyes" });
-        }
+        Family::Debian => args.extend([
+            "-o",
+            "APT::Get::AllowUnauthenticated=false",
+            "-o",
+            "Acquire::AllowInsecureRepositories=false",
+            "--no-remove",
+            "--no-upgrade",
+            "--no-install-recommends",
+            "--simulate",
+        ]),
+        Family::Fedora => args.extend([
+            "--disablerepo=*",
+            "--enablerepo=fedora",
+            "--enablerepo=updates",
+            "--setopt=gpgcheck=1",
+            "--setopt=install_weak_deps=False",
+            "--color=never",
+            "--assumeno",
+        ]),
     }
     args.extend(["install", "--"]);
     args.extend(packages.iter().map(String::as_str));
     target_command(&target.name, &args)
 }
 
+fn authorized_command(
+    target: &Target,
+    plan_id: &str,
+    pins: &BTreeSet<String>,
+) -> Result<Command, String> {
+    if plan_id.is_empty()
+        || !plan_id
+            .bytes()
+            .all(|part| part.is_ascii_digit() || part == b'-')
+        || pins.is_empty()
+        || pins.len() > 128
+    {
+        return Err("PERMISSION_DENIED · 待执行包事务与授权格式不匹配。".into());
+    }
+    let mut command = wsl()?;
+    command.args([
+        "--distribution",
+        &target.name,
+        "--user",
+        "root",
+        "--exec",
+        "/usr/bin/env",
+        "-i",
+        "PATH=/usr/bin:/bin",
+        "LC_ALL=C",
+        "LANG=C",
+        "DEBIAN_FRONTEND=noninteractive",
+        "/bin/sh",
+        "-s",
+        "--",
+        plan_id,
+        target.family.method(),
+    ]);
+    command.args(pins);
+    Ok(command)
+}
+
 fn preview(target: &Target, packages: &[String]) -> Result<Preview, String> {
     let log = execute(
-        transaction_command(target, true, packages)?,
+        preview_command(target, packages)?,
         "package manager preview",
         MAX_PREVIEW,
         None,
@@ -660,6 +780,8 @@ fn installed_version(
 fn result_status(message: &str) -> &'static str {
     if message.starts_with("VERSION_CONFLICT") {
         "VERSION_CONFLICT"
+    } else if message.starts_with("POSTCHECK_FAILED") {
+        "POSTCHECK_FAILED"
     } else if message.starts_with("PERMISSION_DENIED") {
         "PERMISSION_DENIED"
     } else {
@@ -667,7 +789,11 @@ fn result_status(message: &str) -> &'static str {
     }
 }
 
-fn execute_transaction(plan: &Plan, logs: &mut Vec<CommandLog>) -> Result<bool, String> {
+fn execute_transaction(
+    plan: &Plan,
+    plan_id: &str,
+    logs: &mut Vec<CommandLog>,
+) -> Result<bool, String> {
     let fresh = identify(&plan.target.name)?;
     if fresh.fingerprint != plan.target.fingerprint {
         return Err("VERSION_CONFLICT · 发行版版本或默认 UID 已变化，请重新生成计划。".into());
@@ -680,35 +806,40 @@ fn execute_transaction(plan: &Plan, logs: &mut Vec<CommandLog>) -> Result<bool, 
     if reviewed.pins.is_empty() {
         return Ok(true);
     }
-    if fresh.sudo {
-        let sudo_check = execute(
-            target_command(&fresh.name, &["/usr/bin/sudo", "-n", "-v"])?,
-            "noninteractive sudo availability",
-            Duration::from_secs(15),
-            None,
-        )?;
-        let success = sudo_check.exit_code == Some(0);
-        logs.push(sudo_check);
-        if !success {
-            return Err("PERMISSION_DENIED · 目标发行版需要可用的 sudo 授权。控制台不会读取密码或切换为 root。".into());
-        }
-    }
-    let pinned: Vec<_> = reviewed.pins.into_iter().collect();
     let log = execute(
-        transaction_command(&fresh, false, &pinned)?,
-        "approved package transaction",
+        authorized_command(&fresh, plan_id, &reviewed.pins)?,
+        &format!("approved package transaction ({plan_id})"),
         Duration::from_secs(630),
-        None,
+        Some(ROOT_RUNNER),
     )?;
+    let marker = format!("AGENTOS_APPROVED_PLAN={plan_id} executor_uid=0");
+    if !log.stdout.lines().any(|line| line == marker) {
+        logs.push(log);
+        return Err("PERMISSION_DENIED · 受控 WSL 安装器未能启动或验证授权边界。".into());
+    }
     let outcome = log.checked_output();
     logs.push(log);
     outcome.map(|_| false)
 }
 
-pub(super) fn install(plan: Plan) -> Vec<InstallReceipt> {
+pub(super) fn install(plan: Plan, plan_id: &str) -> Vec<InstallReceipt> {
     let started_at = timestamp();
     let mut logs = plan.reviewed.logs.clone();
-    let operation = execute_transaction(&plan, &mut logs);
+    let operation = execute_transaction(&plan, plan_id, &mut logs).and_then(|already_present| {
+        let check = execute(
+            target_command(&plan.target.name, &["/usr/bin/id", "-u"])?,
+            "post-check default guest UID",
+            Duration::from_secs(15),
+            None,
+        )?;
+        let expected = plan.target.default_uid.to_string();
+        let success = check.exit_code == Some(0) && check.stdout.trim() == expected;
+        logs.push(check);
+        if !success {
+            return Err("POSTCHECK_FAILED · 默认访客用户身份已变更。".into());
+        }
+        Ok(already_present)
+    });
     let mut receipts = Vec::new();
     for (index, (id, component)) in plan.entries.iter().enumerate() {
         let mut checks = Vec::new();
@@ -736,6 +867,28 @@ pub(super) fn install(plan: Plan) -> Vec<InstallReceipt> {
                                     result
                                 })
                         };
+                        let result = result.and_then(|mut detail| {
+                            if id == "readelf" {
+                                let sample = execute(
+                                    target_command(
+                                        &plan.target.name,
+                                        &["/usr/bin/readelf", "--file-header", "/bin/true"],
+                                    )?,
+                                    "read-only ELF header fixture",
+                                    Duration::from_secs(15),
+                                    None,
+                                )?;
+                                let header = sample.stdout.contains("ELF Header:");
+                                let output = sample.checked_output();
+                                checks.push(sample);
+                                output?;
+                                if !header {
+                                    return Err("ELF 样例输出缺少有效文件头。".into());
+                                }
+                                detail.push_str("\nELF header verified on /bin/true.");
+                            }
+                            Ok(detail)
+                        });
                         match result {
                             Ok(detail) => (
                                 if *already_present {
@@ -767,7 +920,8 @@ pub(super) fn install(plan: Plan) -> Vec<InstallReceipt> {
             sha256: String::new(),
             license: component.license.into(),
             message,
-            install_path: None,
+            install_path: component.check.first().map(|path| (*path).to_owned()),
+            plan_id: Some(plan_id.to_owned()),
             scope: format!("wsl:{}", plan.target.name),
             method: plan.target.family.method().into(),
             logs: checks,
@@ -809,6 +963,7 @@ pub(super) fn install(plan: Plan) -> Vec<InstallReceipt> {
             license: "MIT OR Apache-2.0".into(),
             message: detail,
             install_path: None,
+            plan_id: Some(plan_id.to_owned()),
             scope: format!("wsl:{}", plan.target.name),
             method: "rustup".into(),
             logs: rust_logs,

@@ -4,7 +4,7 @@
   "version": "0.2.4",
   "target": {
     "product": "macrozheng mall and its admin and storefront frontends",
-    "productVersionRange": "*",
+    "productVersionRange": "=1.0.0-SNAPSHOT",
     "testedBuilds": [
       {
         "component": "backend",

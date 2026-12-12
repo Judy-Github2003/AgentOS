@@ -24,6 +24,7 @@ const options = {
   "pay-type": { type: "string" },
   phase: { type: "string", default: "final" },
   "reliability-024": { type: "boolean" },
+  "hardening-025": { type: "boolean" },
   out: { type: "string" },
   help: { type: "boolean", short: "h" },
 };
@@ -33,6 +34,7 @@ if (args.help) {
     "Usage: node pilot/checks/mall-verify.mjs --run-id RUN --sku SKU --customer MEMBER " +
     "--order-sn ORDER --delivery-sn TRACK --company CARRIER --out NEW_FILE.json\n" +
     "Use --phase cart before checkout. Pass its output with --cart-receipt for final validation. " +
+    "Use --hardening-025 --phase unpaid or --phase closed for recovery evidence. " +
     "See pilot/checks/mall-verify.md for all evidence fields and defaults.",
   );
   process.exit(0);
@@ -67,8 +69,10 @@ assert.match(run, /^[a-z0-9][a-z0-9_-]{5,59}$/iu, "Expected a synthetic run ID")
 const sku = required("sku", 64);
 const customer = required("customer", 64);
 const phase = args.phase;
-assert.ok(phase === "cart" || phase === "final", "Unknown verification phase");
-const orderSn = phase === "final" ? required("order-sn", 64) : null;
+assert.ok(["cart", "final", "unpaid", "closed"].includes(phase), "Unknown verification phase");
+const recovery = ["unpaid", "closed"].includes(phase);
+assert.ok(!recovery || args["hardening-025"] === true, "Recovery checks require the explicit 0.2.5 lab selector.");
+const orderSn = phase !== "cart" ? required("order-sn", 64) : null;
 const tracking = phase === "final" ? required("delivery-sn", 64) : null;
 const carrier = phase === "final" ? required("company", 64) : null;
 const quantity = whole(args.quantity, 10000);
@@ -85,9 +89,11 @@ for (const name of ["product-sn", "category", "address-detail", "cart-receipt"])
 assert.ok([sku, args["product-sn"], customer, tracking].some((value) =>
   value?.toUpperCase().includes(run.toUpperCase())), "One exact synthetic identifier must carry this run ID");
 
-const reliability = args["reliability-024"] === true;
-const distro = reliability ? "AgentOS-Mall-Reliability-024" : "AgentOS-Mall-Lab";
-const project = reliability ? "agentos-mall-reliability-024" : "agentos-mall-lab";
+const hardening = args["hardening-025"] === true;
+assert.ok(!hardening || !args["reliability-024"], "Choose only one dedicated lab selector.");
+const reliability = hardening || args["reliability-024"] === true;
+const distro = hardening ? "AgentOS-Mall-Hardening-025" : reliability ? "AgentOS-Mall-Reliability-024" : "AgentOS-Mall-Lab";
+const project = hardening ? "agentos-mall-hardening-025" : reliability ? "agentos-mall-reliability-024" : "agentos-mall-lab";
 const socket = "unix:///run/agentos-mall/docker.sock";
 const dbName = "mall";
 const principal = "mall_audit@%";
@@ -138,7 +144,7 @@ assert.ok(normal.length === patterns.length && patterns.every((pattern) =>
 const productKey = "BINARY s.sku_code = BINARY " + sql(sku) +
   (args["product-sn"] ? " AND BINARY p.product_sn = BINARY " + sql(args["product-sn"]) : "");
 const memberKey = "BINARY m.username = BINARY " + sql(customer);
-const orderKey = phase === "final" ? "BINARY o.order_sn = BINARY " + sql(orderSn) : "";
+const orderKey = phase !== "cart" ? "BINARY o.order_sn = BINARY " + sql(orderSn) : "";
 const skus = "pms_sku_stock s JOIN pms_product p ON p.id = s.product_id";
 const orderSource = "oms_order o JOIN ums_member m ON m.id=o.member_id";
 const selects = [
@@ -226,8 +232,8 @@ check("product_sku", product.sku === sku && (!args["product-sn"] || product.prod
 check("product_category", Boolean(product.category_id && product.category) &&
   (!args.category || product.category === args.category));
 check("enabled_synthetic_customer", member.customer === customer && member.status === 1 && member.created_at);
-check("sku_inventory_and_locks", product.stock === initialStock - (phase === "cart" ? 0 : quantity) &&
-  product.lock_stock === 0);
+check("sku_inventory_and_locks", product.stock === initialStock - (phase === "final" ? quantity : 0) &&
+  product.lock_stock === (phase === "unpaid" ? quantity : 0));
 if (review === 1 && product.verify_status === 1 && !product.verified_rows) {
   notes.push("The approved product status is persisted. No corresponding approval-history row was observed.");
 }
@@ -237,6 +243,31 @@ if (phase === "cart") {
   const match = cart.filter((row) => row.deletion_status === 0);
   check("active_cart_line", match.length === 1 && match[0].quantity === quantity && isAmount(match[0].price, unit));
   check("saved_address", (groups.address ?? []).some((row) => (row.complete === true || row.complete === 1) && row.member_id === member.id));
+} else if (recovery) {
+  const order = exactlyOne("order");
+  const line = exactlyOne("line");
+  const history = groups.history ?? [];
+  const absent = value => value === null || value === "";
+  check("customer_identity", order.customer === customer && order.member_id === member.id);
+  check("one_order_for_synthetic_customer", groups.duplicate_probe?.[0]?.order_count === 1);
+  check("unpaid_or_closed_status", order.status === (phase === "unpaid" ? 0 : 4) &&
+    order.confirm_status === 0 && order.delete_status === 0);
+  check("no_payment", order.pay_type === 0 && absent(order.paid_at));
+  check("no_shipment_or_receipt", [order.company, order.tracking, order.shipped_at, order.received_at].every(absent));
+  check("no_payment_shipment_or_receipt_history", history.every(row => row.order_id === order.id &&
+    (row.status === 0 || (phase === "closed" && row.status === 4))));
+  check("order_totals", isAmount(order.total, unit * quantity) && isAmount(order.pay_amount, pay));
+  check("order_address_matches_saved", order.address_count === 1 &&
+    (!args["address-detail"] || (order.expected_detail_match === true || order.expected_detail_match === 1)));
+  check("order_line_references", Boolean(order.id && product.id && product.sku_id && product.category_id) &&
+    line.order_id === order.id && line.order_sn === orderSn && line.product_id === product.id &&
+    line.sku_id === product.sku_id && line.product_sn === product.product_sn &&
+    line.sku === sku && line.category_id === product.category_id);
+  check("line_quantity_and_price", line.quantity === quantity &&
+    isAmount(line.price, unit) && isAmount(line.real_amount, unit));
+  check("checkout_cleared_active_cart", !cart.some(row => row.deletion_status === 0));
+  check("dedicated_database_time_zone", identity.time_zone === "+08:00");
+  notes.push("Recovery readback did not execute payment, cancellation, shipment or stock writes.");
 } else {
   const order = exactlyOne("order");
   const line = exactlyOne("line");

@@ -1,12 +1,14 @@
 use chrono::Utc;
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::{
     collections::HashMap,
     env, fs,
     io::{self, Write},
     path::{Path, PathBuf},
     sync::{
-        Mutex,
+        Mutex, OnceLock,
         atomic::{AtomicU64, Ordering},
     },
     time::{Duration, Instant},
@@ -64,6 +66,31 @@ pub struct InstallPlan {
     scope: String,
     method: String,
     transaction_preview: Option<String>,
+    root_approval: Option<RootApproval>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RootApproval {
+    proof: String,
+    default_uid: u32,
+    actor: &'static str,
+}
+
+type ApprovalMac = Hmac<Sha256>;
+
+fn encode_signature(bytes: &[u8]) -> String {
+    bytes.iter().map(|value| format!("{value:02x}")).collect()
+}
+
+fn decode_signature(value: &str) -> Option<Vec<u8>> {
+    if !valid_sha256(value) {
+        return None;
+    }
+    (0..value.len())
+        .step_by(2)
+        .map(|offset| u8::from_str_radix(&value[offset..offset + 2], 16).ok())
+        .collect()
 }
 
 enum PlanItems {
@@ -80,9 +107,33 @@ struct Plan {
 pub struct Manager {
     plans: Mutex<HashMap<String, Plan>>,
     active: Mutex<()>,
+    proof_key: OnceLock<Result<[u8; 32], String>>,
 }
 
 impl Manager {
+    fn approval_mac(&self, id: &str, plan: &linux::Plan) -> Result<ApprovalMac, String> {
+        let key = self
+            .proof_key
+            .get_or_init(|| {
+                let mut key = [0; 32];
+                getrandom::fill(&mut key).map_err(|error| error.to_string())?;
+                Ok(key)
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let mut mac = ApprovalMac::new_from_slice(key).map_err(|_| "安装授权密钥无效。")?;
+        mac.update(&plan.approval_payload(id)?);
+        Ok(mac)
+    }
+
+    fn root_approval(&self, id: &str, plan: &linux::Plan) -> Result<RootApproval, String> {
+        Ok(RootApproval {
+            proof: encode_signature(&self.approval_mac(id, plan)?.finalize().into_bytes()),
+            default_uid: plan.default_uid(),
+            actor: "wsl-root",
+        })
+    }
+
     pub fn plan_for(
         &self,
         requested: Vec<String>,
@@ -118,6 +169,12 @@ impl Manager {
                 )
             }
         };
+        let root_approval = match &stored {
+            Some(PlanItems::Guest(guest)) if guest.requires_root() => {
+                Some(self.root_approval(&id, guest)?)
+            }
+            _ => None,
+        };
         if let Some(items) = stored {
             let mut plans = self.plans.lock().map_err(|_| "安装管理器暂不可用")?;
             plans.retain(|_, plan| plan.created_at.elapsed() < PLAN_AGE);
@@ -139,6 +196,7 @@ impl Manager {
             scope,
             method,
             transaction_preview,
+            root_approval,
         })
     }
 
@@ -151,9 +209,15 @@ impl Manager {
             .is_some())
     }
 
-    pub fn install(&self, id: &str, approved: bool) -> Result<Vec<InstallReceipt>, String> {
+    pub fn install(
+        &self,
+        id: &str,
+        approved: bool,
+        root_proof: Option<&str>,
+    ) -> Result<Vec<InstallReceipt>, String> {
         if !approved {
-            return Err("请先确认安装计划".into());
+            self.cancel(id)?;
+            return Err("安装计划已取消。".into());
         }
         let _active = self.active.try_lock().map_err(|_| "已有安装任务进行中")?;
         let plan = self
@@ -164,13 +228,37 @@ impl Manager {
             .filter(|plan| plan.created_at.elapsed() < PLAN_AGE)
             .ok_or("计划已执行或过期，请重新生成。")?;
         let root = managed_root()?;
+        let mut authorization_audit = None;
+        if let PlanItems::Guest(guest) = &plan.items {
+            if guest.requires_root() {
+                let proof = root_proof
+                    .and_then(decode_signature)
+                    .ok_or("PERMISSION_DENIED · 系统包必须明确确认受控管理员授权。")?;
+                self.approval_mac(id, guest)?
+                    .verify_slice(&proof)
+                    .map_err(|_| "PERMISSION_DENIED · 管理员授权与本次计划不匹配。")?;
+                let audit = windows::managed_subdir(&root, "approval-audit")?;
+                write_json(
+                    &audit,
+                    "approved",
+                    &serde_json::json!({
+                        "planId": id, "defaultUid": guest.default_uid(), "at": timestamp(),
+                        "scope": guest.scope(), "actor": "wsl-root",
+                        "reviewedTransactionSha256": encode_signature(&Sha256::digest(guest.approval_payload(id)?)),
+                        "phase": "approved",
+                    }),
+                )?;
+                authorization_audit = Some(audit);
+            }
+        }
         let history = windows::managed_subdir(&root, "history")?;
         let receipts = match plan.items {
-            PlanItems::Guest(plan) => linux::install(plan),
+            PlanItems::Guest(plan) => linux::install(plan, id),
             PlanItems::Windows(packages) => {
                 let mut receipts = Vec::new();
                 for package in packages {
-                    let receipt = windows::install(&root, package);
+                    let mut receipt = windows::install(&root, package);
+                    receipt.plan_id = Some(id.to_owned());
                     write_json(&history, "install", &receipt)?;
                     receipts.push(receipt);
                 }
@@ -179,6 +267,19 @@ impl Manager {
         };
         for receipt in &receipts {
             write_json(&history, "install", receipt)?;
+        }
+        if let Some(dir) = authorization_audit {
+            let results: Vec<_> = receipts
+                .iter()
+                .map(|receipt| (&receipt.component_id, &receipt.status))
+                .collect();
+            write_json(
+                &dir,
+                "finished",
+                &serde_json::json!({
+                    "planId":id,"at":timestamp(),"phase":"finished","results":results
+                }),
+            )?;
         }
         Ok(receipts)
     }
@@ -198,6 +299,8 @@ pub struct InstallReceipt {
     license: String,
     message: String,
     install_path: Option<String>,
+    #[serde(default)]
+    plan_id: Option<String>,
     #[serde(default)]
     scope: String,
     #[serde(default)]
@@ -264,7 +367,7 @@ pub fn managed_root() -> Result<PathBuf, String> {
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .ok_or("缺少当前用户的本地应用数据目录")?;
-    Ok(root.join("AgentOS-Discovery-Lab").join("environment-0.2.4"))
+    Ok(root.join("AgentOS-Discovery-Lab").join("environment-0.2.5"))
 }
 
 pub fn linux_installable(id: &str, family: &str) -> bool {
@@ -327,9 +430,9 @@ mod tests {
             .collect();
         assert_eq!(ids, ["clang", "rust"]);
         assert_eq!(p.unavailable[0].component_id, "invalid.exe");
-        assert!(m.install(&p.id, false).is_err());
-        assert!(m.cancel(&p.id).unwrap());
-        assert!(m.install(&p.id, true).is_err());
+        assert!(m.install(&p.id, false, None).is_err());
+        assert!(!m.cancel(&p.id).unwrap());
+        assert!(m.install(&p.id, true, None).is_err());
     }
 }
 
@@ -337,40 +440,102 @@ mod tests {
 mod live_acceptance {
     use super::*;
 
-    // Deliberately ignored during ordinary tests; explicit operator invocation performs installs.
+    const DEBIAN: &str = "AgentOS-Env-Debian025";
+
+    fn package_present() -> bool {
+        let mut command = std::process::Command::new(process::system_tool("wsl.exe").unwrap());
+        command.args([
+            "--distribution",
+            DEBIAN,
+            "--exec",
+            "/usr/bin/dpkg-query",
+            "-W",
+            "--",
+            "binutils",
+        ]);
+        process::execute(
+            command,
+            "normal-user package presence",
+            Duration::from_secs(15),
+            None,
+        )
+        .unwrap()
+        .exit_code
+            == Some(0)
+    }
+
     #[test]
-    #[ignore = "performs approved installation in the release's managed directories or a named disposable WSL test distro"]
-    fn toolchain_install_live() {
-        let mode = env::var("AGENTOS_024_INSTALL_SMOKE").expect("select a dedicated test scope");
-        let (components, distro) = match mode.as_str() {
-            "windows" => (vec!["clang", "rust", "git", "python", "pnpm", "node"], None),
-            "windows-extra" => (vec!["cmake", "frida", "java", "maven"], None),
-            "debian-build" => (vec!["cc"], Some("AgentOS-Toolchain-Debian024".into())),
-            "debian" => (vec!["strace"], Some("AgentOS-Toolchain-Debian024".into())),
-            "fedora" => (vec!["strace"], Some("AgentOS-Toolchain-Fedora024".into())),
-            "linux-rustup" => (vec!["rustup"], Some("AgentOS-Toolchain-Debian024".into())),
-            _ => panic!("unexpected installation smoke scope"),
-        };
+    #[ignore = "installs binutils only in the independent AgentOS-Env-Debian025 UID1000 fixture"]
+    fn nonroot_approved_transaction() {
+        assert_eq!(env::var("AGENTOS_025_INSTALL_SMOKE").as_deref(), Ok(DEBIAN));
         let manager = Manager::default();
-        let plan = manager
-            .plan_for(components.into_iter().map(str::to_owned).collect(), distro)
-            .expect("provisioning plan");
-        assert!(plan.unavailable.is_empty());
-        println!("{}", serde_json::to_string(&plan).unwrap());
-        assert!(manager.install(&plan.id, false).is_err());
+        let create = || {
+            manager
+                .plan_for(vec!["readelf".into()], Some(DEBIAN.into()))
+                .expect("provisioning plan")
+        };
+        let prior = package_present();
+        assert!(
+            !prior,
+            "the installation fixture must begin without binutils"
+        );
+        let first = create();
+        let other = create();
+        assert_eq!(first.root_approval.as_ref().unwrap().default_uid, 1000);
+        assert_ne!(
+            first.root_approval.as_ref().unwrap().proof,
+            other.root_approval.as_ref().unwrap().proof
+        );
+        let bad = manager.install(
+            &first.id,
+            true,
+            Some(&other.root_approval.as_ref().unwrap().proof),
+        );
+        assert!(matches!(bad,Err(ref error) if error.contains("PERMISSION_DENIED")));
+        assert!(!package_present());
+        assert!(manager.install(&other.id, false, None).is_err());
+        assert!(
+            manager
+                .install(
+                    &other.id,
+                    true,
+                    Some(&other.root_approval.as_ref().unwrap().proof)
+                )
+                .is_err()
+        );
+        assert!(!package_present());
+        println!(
+            "{}",
+            serde_json::json!({
+                "defaultUid":1000, "wrongPlanProof":"DENIED", "deniedPlanReplay":"REJECTED",
+                "packageInstalledAfterDenials":false, "deniedPlanIds":[first.id,other.id]
+            })
+        );
+        let approved = create();
+        let mut shown = serde_json::to_value(&approved).unwrap();
+        shown["rootApproval"]["proof"] = "<redacted>".into();
+        println!("{shown}");
+        let proof = &approved.root_approval.as_ref().unwrap().proof;
         let receipts = manager
-            .install(&plan.id, true)
+            .install(&approved.id, true, Some(proof))
             .expect("installation receipts");
         println!("{}", serde_json::to_string(&receipts).unwrap());
-        assert!(!receipts.is_empty());
-        for receipt in &receipts {
-            assert!(
-                matches!(receipt.status.as_str(), "READY" | "ALREADY_READY"),
-                "{}: {} ({})",
-                receipt.component_id,
-                receipt.status,
-                receipt.message
-            );
-        }
+        assert_eq!(receipts.len(), 1);
+        assert_eq!(receipts[0].status, "READY", "{}", receipts[0].message);
+        assert_eq!(receipts[0].plan_id.as_deref(), Some(approved.id.as_str()));
+        assert!(
+            receipts[0]
+                .logs
+                .iter()
+                .any(|log| log.stdout.contains("executor_uid=0"))
+        );
+        assert!(
+            receipts[0]
+                .logs
+                .iter()
+                .any(|log| log.stdout.trim() == "1000")
+        );
+        assert!(package_present());
+        assert!(manager.install(&approved.id, true, Some(proof)).is_err());
     }
 }

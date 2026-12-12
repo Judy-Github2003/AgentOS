@@ -18,6 +18,8 @@ pub struct Product {
     pub id: i64,
     pub sku_id: i64,
     pub category_id: i64,
+    pub stock: i64,
+    pub locked: i64,
 }
 
 impl Admin {
@@ -138,7 +140,10 @@ impl Admin {
         if row["name"] != name {
             return Err("new product does not match its exact synthetic identity".into());
         }
-        Ok((required_id(row, "id")?, required_id(row, "productCategoryId")?))
+        Ok((
+            required_id(row, "id")?,
+            required_id(row, "productCategoryId")?,
+        ))
     }
 
     pub async fn approve(&self, product_id: i64) -> Result<(), String> {
@@ -156,7 +161,11 @@ impl Admin {
 
     pub async fn reviewed(&self, product_id: i64, sku: &str) -> Result<bool, String> {
         let detail = self
-            .get("read audited product", &format!("product/updateInfo/{product_id}"), &[])
+            .get(
+                "read audited product",
+                &format!("product/updateInfo/{product_id}"),
+                &[],
+            )
             .await?;
         Ok(number(&detail["id"]) == Some(product_id)
             && detail["productSn"] == sku
@@ -175,7 +184,7 @@ impl Admin {
         .await
     }
 
-    pub async fn product(&self, product_id: i64, sku: &str, stock: i64) -> Result<Product, String> {
+    pub async fn inventory(&self, product_id: i64, sku: &str) -> Result<Product, String> {
         let detail = self
             .get(
                 "read product and SKU",
@@ -195,7 +204,6 @@ impl Admin {
             || detail["productSn"] != sku
             || detail["verifyStatus"] != 1
             || detail["publishStatus"] != 1
-            || number(&row["stock"]) != Some(stock)
             || cents(&row["price"]) != Some(UNIT_CENTS)
             || cents(&detail["price"]) != Some(UNIT_CENTS)
         {
@@ -203,11 +211,55 @@ impl Admin {
                 "product review, publication, stock, or price did not match the run".into(),
             );
         }
+        // updateInfo exposes sku_stock but omits sku_lock_stock at the pinned
+        // version. The official SKU listing returns both fields via its mapper.
+        let inventory = self
+            .get(
+                "read official SKU inventory",
+                &format!("sku/{product_id}"),
+                &[("keyword", sku.to_owned())],
+            )
+            .await?;
+        let exact = unique(
+            inventory
+                .as_array()
+                .ok_or("missing official SKU stock rows")?
+                .iter(),
+            "skuCode",
+            sku,
+        )?;
+        let sku_id = required_id(row, "id")?;
+        let stock = number(&exact["stock"])
+            .filter(|value| *value >= 0)
+            .ok_or("SKU stock is missing or invalid")?;
+        if number(&exact["id"]) != Some(sku_id)
+            || number(&exact["productId"]) != Some(product_id)
+            || cents(&exact["price"]) != Some(UNIT_CENTS)
+            || number(&row["stock"]) != Some(stock)
+        {
+            return Err("official SKU inventory does not match the product projection".into());
+        }
         Ok(Product {
             id: product_id,
-            sku_id: required_id(row, "id")?,
+            sku_id,
             category_id: required_id(&detail, "productCategoryId")?,
+            stock,
+            locked: number(&exact["lockStock"])
+                .filter(|value| *value >= 0)
+                .ok_or("SKU locked stock is missing or invalid")?,
         })
+    }
+    pub async fn product(
+        &self,
+        product_id: i64,
+        sku: &str,
+        expected_stock: i64,
+    ) -> Result<Product, String> {
+        let product = self.inventory(product_id, sku).await?;
+        if product.stock != expected_stock || product.locked != 0 {
+            return Err("product stock or lock count did not match the completed stage".into());
+        }
+        Ok(product)
     }
 
     pub async fn order(&self, id: i64) -> Result<Value, String> {

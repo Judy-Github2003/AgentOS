@@ -40,8 +40,8 @@ type Component = {
   requiresRestart: boolean;
 };
 
-type Distro = { name: string; version?: number; state?: string; managed: boolean; inspected?: boolean; details?: Record<string,string> };
-type ScanRequest = { profile: string | null; distro: string | null; includeStopped?: boolean; validateOwned?: boolean };
+type Distro = { name: string; version?: number; state?: string; stateAtScan?: string; selected?: boolean; probeStatus?: string; managed: boolean; inspected?: boolean; details?: Record<string,string> };
+type ScanRequest = { profile: string | null; distroNames: string[]; validateOwned?: boolean };
 type Snapshot = {
   capturedAt: string;
   snapshotId?: string;
@@ -53,7 +53,7 @@ type Snapshot = {
 };
 
 type SavedSnapshot = { id: string; capturedAt: string; componentCount: number; distroCount: number };
-type SnapshotChanges = { changes: {key: string; before: unknown; after: unknown}[] };
+type SnapshotChanges = { changes: {key: string; kind: string; before: unknown; after: unknown}[] };
 
 type PlanItem = {
   componentId: string;
@@ -81,6 +81,7 @@ type Plan = {
   id: string;
   scope?: string;
   transactionPreview?: string;
+  rootApproval?: { proof: string; defaultUid: number; actor: "wsl-root" } | null;
   items: PlanItem[];
   unavailable: { componentId: string; reason: string }[];
 };
@@ -96,6 +97,7 @@ type Receipt = {
   sha256: string;
   message: string;
   installPath?: string;
+  planId?: string;
   scope?: string;
   logs?: { action?: string; exitCode?: number; stdout?: string; stderr?: string }[];
 };
@@ -133,7 +135,12 @@ const statusLabels: Record<string, string> = {
   optional: "可选",
   experimental: "仅研发",
   not_applicable: "不适用",
+  not_checked: "未检查",
+  skipped_by_profile: "按配置跳过",
+  probe_unavailable: "探针不可用",
   check_failed: "检查失败",
+  postcheck_failed: "安装后复验失败",
+  permission_denied: "授权未通过",
 };
 
 const developmentProfiles = new Set(["build-development", "discovery"]);
@@ -165,7 +172,7 @@ function Status({ status }: { status: string }) {
   const kind = status.toLowerCase();
   const tone = ["ready", "already_ready"].includes(kind)
     ? "ready"
-    : ["optional", "experimental", "not_applicable"].includes(kind)
+    : ["optional", "experimental", "not_applicable", "not_checked", "skipped_by_profile"].includes(kind)
       ? "quiet"
       : "attention";
   return <span className={"env-status " + tone}>{statusLabel(status)}</span>;
@@ -270,10 +277,11 @@ function ReviewPlan({
 }: {
   plan: Plan;
   onClose: () => void;
-  onInstall: () => void;
+  onInstall: (rootProof?: string) => void;
   lookup: (id: string) => string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [authorizeRoot, setAuthorizeRoot] = useState(false);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return (
     <dialog
@@ -287,7 +295,7 @@ function ReviewPlan({
         <p>核对来源、版本和权限。确认后在所选范围下载组件，校验发行版签名或固定 SHA-256，再执行安装。</p>
       </header>
       <div className="env-plan-body">
-        {plan.transactionPreview && <details className="env-details"><summary>查看完整包事务</summary><pre>{plan.transactionPreview}</pre></details>}
+        {plan.transactionPreview && <details className="env-details" open={Boolean(plan.rootApproval)}><summary>查看完整包事务</summary><pre>{plan.transactionPreview}</pre></details>}
         {plan.items.map((item) => (
           <section className="env-plan-item" key={item.componentId}>
             <div className="env-component-top">
@@ -321,10 +329,19 @@ function ReviewPlan({
           </section>
         )}
       </div>
+      {plan.rootApproval && (
+        <div className="env-root-consent">
+          <label>
+            <input type="checkbox" checked={authorizeRoot} onChange={(event) => setAuthorizeRoot(event.target.checked)} />
+            以受控管理员权限执行此安装计划
+          </label>
+          <p>仅安装上方事务列出的软件包。Studio 会用选中发行版的 root 运行安装，再以默认用户（UID {plan.rootApproval.defaultUid}）复验。</p>
+        </div>
+      )}
       <footer className="buttons env-dialog-actions">
         <button className="action" autoFocus onClick={onClose}>{plan.items.length ? "取消" : "关闭"}</button>
         {plan.items.length > 0 && (
-          <button className="primary" onClick={onInstall}>
+          <button className="primary" disabled={Boolean(plan.rootApproval) && !authorizeRoot} onClick={() => onInstall(authorizeRoot ? plan.rootApproval?.proof : undefined)}>
             <Download size={16} aria-hidden="true" /> 确认并安装 {plan.items.length} 项
           </button>
         )}
@@ -335,7 +352,7 @@ function ReviewPlan({
 
 export function EnvironmentPage() {
   const [profileId, setProfileId] = useState("core-runtime");
-  const [distroName, setDistroName] = useState("");
+  const [distroNames, setDistroNames] = useState<string[]>([]);
   const [installScope, setInstallScope] = useState("windows");
   const [saved, setSaved] = useState<SavedSnapshot[]>([]);
   const [older, setOlder] = useState("");
@@ -363,12 +380,13 @@ export function EnvironmentPage() {
 
   const allChecks = snapshot?.checks ?? [];
   const profile = snapshot?.profiles.find((entry) => entry.id === profileId);
-  const distro = snapshot?.distros.find((entry) => entry.name === distroName);
+  const selectedGuest = distroNames.length === 1 ? distroNames[0] : undefined;
   const guestTargets = snapshot?.distros.filter((entry) => !/^docker-desktop(?:-data)?$/i.test(entry.name)) ?? [];
   const profileIds = [...new Set([...Object.keys(profileLabels), ...(snapshot?.profiles.map((entry) => entry.id) ?? [])])];
+  const relevantChecks = allChecks.filter((item) => item.status !== "not_checked" || item.componentId === "wsl-distro");
   const checks = needsAttention
-    ? allChecks.filter((item) => !["ready", "optional", "experimental", "not_applicable"].includes(item.status.toLowerCase()))
-    : allChecks;
+    ? relevantChecks.filter((item) => !["ready", "optional", "experimental", "not_applicable", "not_checked", "skipped_by_profile"].includes(item.status.toLowerCase()))
+    : relevantChecks;
   const requiredIds = profile?.requiredIds ?? [];
   const confirmed = requiredIds.filter((id) => allChecks.some((item) => item.componentId === id && item.status.toLowerCase() === "ready"));
   const profileNeedsAction = requiredIds.filter((id) =>
@@ -376,7 +394,8 @@ export function EnvironmentPage() {
       !["ready", "not_applicable"].includes(item.status.toLowerCase())));
   const installTargets = guestTargets.filter((item) =>
     allChecks.some((check) => check.scope === "wsl:" + item.name && check.installable));
-  const showOwnedValidation = ["AgentOS-Mall-Reliability-024", "AgentOS-Toolchain-Debian024"].includes(distroName);
+  const showOwnedValidation = selectedGuest && ["AgentOS-Mall-Hardening-025", "AgentOS-Env-Debian025"].includes(selectedGuest);
+  const startsStopped = guestTargets.some((entry) => distroNames.includes(entry.name) && entry.state !== "running");
 
   async function refreshSnapshots() {
     try {
@@ -406,7 +425,7 @@ export function EnvironmentPage() {
   }
 
   async function getSnapshot(request: ScanRequest) {
-    const next = await invoke<Snapshot>("environment_scan", request);
+    const next = await invoke<Snapshot>("environment_scan", { ...request, sourceSnapshotId: snapshot?.snapshotId });
     setSnapshot(next);
     if (next.snapshotWarning) setSnapshotError(next.snapshotWarning);
     else await refreshSnapshots();
@@ -446,20 +465,20 @@ export function EnvironmentPage() {
     }
   }
 
-  async function install(approvedPlan: Plan) {
+  async function install(approvedPlan: Plan, rootProof?: string) {
     setPlan(undefined);
     setBusy("install");
     setError("");
     setNotice("");
     try {
-      const result = await invoke<Receipt[]>("environment_install", { planId: approvedPlan.id, approved: true });
+      const result = await invoke<Receipt[]>("environment_install", { planId: approvedPlan.id, approved: true, rootProof });
       setReceipts((history) => [...result, ...history]);
       setSelected([]);
       const failed = result.filter((receipt) => !["READY", "ALREADY_READY"].includes(receipt.status.toUpperCase())).length;
       setNotice(failed ? "部分组件未完成安装，请查看安装历史。" : "安装及组件复验已完成。");
       if (lastRequest) {
         try {
-          await getSnapshot({ ...lastRequest, distro: installScope.startsWith("wsl:") ? installScope.slice(4) : lastRequest.distro });
+          await getSnapshot({ ...lastRequest, distroNames: installScope.startsWith("wsl:") ? [installScope.slice(4)] : lastRequest.distroNames });
         } catch (cause) {
           setError("安装结果已保存，但环境复查失败。");
           setNotice(String(cause));
@@ -496,7 +515,7 @@ export function EnvironmentPage() {
           <h1>环境与组件</h1>
           <p>按使用场景检查本机环境，选择需要补齐的组件。</p>
         </div>
-        <button className="primary" disabled={!!busy} onClick={() => void scan({ profile: null, distro: null })}>
+        <button className="primary" disabled={!!busy} onClick={() => void scan({ profile: null, distroNames: [] })}>
           <ScanLine size={17} aria-hidden="true" /> 检查全部环境
         </button>
       </header>
@@ -526,26 +545,26 @@ export function EnvironmentPage() {
             {outdatedSelection && " · 请检查新选定的配置"}
           </p>
         )}
+        {guestTargets.length > 0 && (
+          <fieldset className="env-scan-targets" disabled={!!busy}>
+            <legend>选择 WSL 发行版</legend>
+            <p>留空时只检查运行中的发行版。</p>
+            {guestTargets.map((item) => (
+              <label key={item.name}>
+                <input type="checkbox" checked={distroNames.includes(item.name)} onChange={() =>
+                  setDistroNames((names) => names.includes(item.name) ? names.filter((name) => name !== item.name) : [...names, item.name])
+                } />
+                {item.name} · {distroState(item.state)}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <div className="env-buttons">
-          {guestTargets.length > 0 && (
-            <label className="env-scope">
-              Linux 检查范围
-              <select value={distroName} onChange={(event) => setDistroName(event.target.value)} disabled={!!busy}>
-                <option value="">运行中的发行版</option>
-                {guestTargets.map((item) => (
-                  <option value={item.name} key={item.name}>{item.name} · {distroState(item.state)}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button className="action" disabled={!!busy} onClick={() => void scan({ profile: profileId, distro: distroName || null })}>
-            <ScanLine size={16} aria-hidden="true" /> 检查选定配置
+          <button className="action" disabled={!!busy} onClick={() => void scan({ profile: profileId, distroNames })}>
+            <ScanLine size={16} aria-hidden="true" /> {startsStopped ? "启动所选并检查" : "检查选定配置"}
           </button>
-          <button className="action" disabled={!!busy} onClick={() => void scan({ profile: null, distro: null, includeStopped: true })}>
-            启动并检查全部 WSL
-          </button>
-          {showOwnedValidation && (
-            <button className="action" disabled={!!busy} onClick={() => void scan({ profile: "discovery", distro: distroName, validateOwned: true })}>
+          {showOwnedValidation && selectedGuest && (
+            <button className="action" disabled={!!busy} onClick={() => void scan({ profile: "discovery", distroNames: [selectedGuest], validateOwned: true })}>
               验证独立环境的样例程序
             </button>
           )}
@@ -555,7 +574,7 @@ export function EnvironmentPage() {
             </button>
           )}
         </div>
-        {distro && /stopped/i.test(distro.state ?? "") && <p className="env-scope-note">检查选定配置时会启动这个发行版。</p>}
+        {startsStopped && <p className="env-scope-note">确认检查时会启动所选的已停止发行版。</p>}
       </section>
 
       {busy && (
@@ -580,7 +599,8 @@ export function EnvironmentPage() {
                       {item.version ? "WSL " + item.version + " · " : ""}
                       {distroState(item.state)}
                       {item.managed && " · AgentOS 管理"}
-                      {item.inspected === false && " · 仅枚举"}
+                      {item.probeStatus && " · " + statusLabel(item.probeStatus)}
+                      {item.stateAtScan && item.stateAtScan !== item.state && " · 扫描前" + distroState(item.stateAtScan)}
                       {item.details?.["wsl-distro"] && " · " + item.details["wsl-distro"]}
                       {item.details?.kernel && " · " + item.details.kernel}
                     </span>
@@ -647,7 +667,7 @@ export function EnvironmentPage() {
         {changes && <p role="status">发现 {changes.changes.length} 项变化。</p>}
         {changes?.changes.map((change) => (
           <details className="env-receipt" key={change.key}>
-            <summary>{change.key}</summary>
+            <summary>{change.key} · {({ added:"新增", removed:"移除", changed:"已变化" } as Record<string,string>)[change.kind] ?? statusLabel(change.kind)}</summary>
             <pre>{JSON.stringify({ "较早":change.before, "较新":change.after }, null, 2)}</pre>
           </details>
         ))}
@@ -670,6 +690,7 @@ export function EnvironmentPage() {
               <div><dt>结束</dt><dd>{dateLabel(receipt.finishedAt)}</dd></div>
               <div><dt>下载地址</dt><dd>{receipt.source}</dd></div>
               <div><dt>SHA-256</dt><dd><code>{receipt.sha256}</code></dd></div>
+              {receipt.planId && <div><dt>安装计划</dt><dd><code>{receipt.planId}</code></dd></div>}
               {receipt.scope && <div><dt>安装范围</dt><dd>{scopeLabel(receipt.scope)}</dd></div>}
               {!!receipt.logs?.length && <div><dt>安装与复验日志</dt><dd><pre>{JSON.stringify(receipt.logs, null, 2)}</pre></dd></div>}
               {receipt.installPath && <div><dt>安装路径</dt><dd>{receipt.installPath}</dd></div>}
@@ -681,7 +702,7 @@ export function EnvironmentPage() {
       {plan && <ReviewPlan
         plan={plan}
         onClose={() => { setPlan(undefined); void invoke("environment_cancel", { planId: plan.id }).catch(() => undefined); }}
-        onInstall={() => void install(plan)}
+        onInstall={(rootProof) => void install(plan, rootProof)}
         lookup={(id) => allChecks.find((item) => item.componentId === id)?.name ?? id}
       />}
     </div>

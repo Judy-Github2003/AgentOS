@@ -56,6 +56,8 @@ struct Manifest {
     evidence_file: String,
     evidence_sha256: String,
     tools: Vec<ToolPermission>,
+    #[serde(skip)]
+    schemas: Option<HashMap<String,Value>>,
 }
 
 impl Manifest {
@@ -144,7 +146,7 @@ fn bounded_file(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
     Ok(content)
 }
 
-fn adapter_path(expected: &str) -> Result<PathBuf> {
+pub(super) fn adapter_path(expected: &str) -> Result<PathBuf> {
     let gateway = env::current_exe()?;
     let path = gateway.with_file_name(ADAPTER);
     let mut file = File::open(&path)?;
@@ -177,6 +179,18 @@ fn trusted_evidence(dir: &Path, sha256: &str) -> PathBuf {
 }
 
 fn active(dir: &Path, profile: Profile) -> Result<Option<Manifest>> {
+    if profile == Profile::MallHardening {
+        let Some((raw, tools)) = crate::acp_registry::verified_runtime(dir)? else { return Ok(None); };
+        let mut manifest: Manifest = serde_json::from_slice(&raw)?;
+        manifest.validate(profile)?;
+        let mut schemas = HashMap::new();
+        for tool in tools.as_array().ok_or("Invalid signed tool list")? {
+            let name = tool["name"].as_str().ok_or("Invalid signed tool name")?;
+            schemas.insert(name.to_owned(), tool["inputSchema"].clone());
+        }
+        manifest.schemas = Some(schemas);
+        return Ok(Some(manifest));
+    }
     let bytes = match bounded_file(&activation(dir), MANIFEST_LIMIT) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -230,6 +244,13 @@ fn adapter(
     let config = dir.join("mall-config.json");
     if !config.is_file() {
         return Err("Private Mall lab configuration is unavailable".into());
+    }
+    if manifest.version == "0.2.5" {
+        let raw: Value = serde_json::from_slice(&bounded_file(&config, MANIFEST_LIMIT)?)?;
+        if raw["admin_base"] != "http://127.0.0.1:18867/api/" ||
+           raw["store_base"] != "http://127.0.0.1:18868/api/" {
+            return Err("The 0.2.5 activation is restricted to the fresh isolated Mall carrier".into());
+        }
     }
     let mut command = Command::new(adapter_path(&manifest.adapter_sha256)?);
     command
@@ -295,6 +316,9 @@ pub(super) async fn list(
         let tool = adapter_tools
             .remove(&permission.name)
             .ok_or_else(service_error)?;
+        if manifest.schemas.as_ref().is_some_and(|schemas| {
+            schemas.get(&permission.name) != Some(&Value::Object(tool.input_schema.as_ref().clone()))
+        }) { return Err(service_error()); }
         tools.push(tool);
     }
     Ok(ListToolsResult::with_all_items(tools))

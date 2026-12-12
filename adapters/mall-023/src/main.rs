@@ -39,7 +39,7 @@ fn specs() -> Vec<ToolSpec> {
     vec![
         ToolSpec {
             name: WORKFLOW,
-            description: "Run the complete synthetic Mall purchase, simulated local payment, shipment and receipt inside the dedicated lab. Retry only with the same idempotency key.",
+            description: "Run the complete synthetic Mall purchase, simulated local payment, shipment and receipt inside the dedicated lab. Use the original idempotency key for readback after an uncertain result.",
             mutating: true,
             input_schema: object(
                 json!({"run_id":id(8,37),"idempotency_key":id(8,80)}),
@@ -54,7 +54,7 @@ fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: RECONCILE,
-            description: "Reconcile an uncertain Mall workflow using read-only upstream order evidence and record the outcome.",
+            description: "Read back an uncertain Mall workflow. Matching unpaid orders return operator instructions with exact SKU lock evidence.",
             mutating: true,
             input_schema: operation,
         },
@@ -149,7 +149,17 @@ impl Adapter {
                 order["reconciled"] = json!(true);
                 Ok(result(lease.success(order)?, false))
             }
+            Ok(Some(order)) if let Some(recovery) = workflow::manual_recovery(&order) => {
+                Ok(result(lease.needs_manual_action(recovery)?, false))
+            }
             outcome => {
+                if lease.record.state == State::NeedsManualAction {
+                    let mut response = result(lease.record, false);
+                    response["warning"] = json!(
+                        "The latest readback did not confirm the prior finding; keep the operation on hold."
+                    );
+                    return Ok(response);
+                }
                 let record = lease.unknown()?;
                 let reason = outcome.err().unwrap_or_else(|| {
                     "Independent upstream fields do not yet show a completed order".into()
@@ -163,6 +173,8 @@ impl Adapter {
 fn result(record: Record, replayed: bool) -> Value {
     if record.state == State::Succeeded {
         json!({"ok":true,"result":record.value,"replayed":replayed})
+    } else if record.state == State::NeedsManualAction {
+        json!({"ok":false,"code":"needs_manual_action","result":record,"replayed":replayed})
     } else {
         json!({"ok":false,"code":"unknown_outcome","result":record,"replayed":replayed})
     }
@@ -268,7 +280,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
-        _ => return Err("Use --stdio, --schema, or --direct-lab RUN_ID KEY".into()),
+        [arg, owner, run_id, key, backup, sha] if arg == "--restore-journal-copy" => {
+            let adapter = Adapter::from_environment()?;
+            if adapter.actor != "studio" || !adapter.writable {
+                return Err("Verified backup restore requires the local studio operator identity".into());
+            }
+            if !matches!(owner.as_str(), "codex" | "deepseek" | "studio" | "claude") { return Err("Unknown backup owner".into()); }
+            let record = journal::restore_copy(
+                &adapter.journal, owner, run_id, key, std::path::Path::new(backup), sha,
+            )?;
+            println!("{}", json!({"ok":true,"state":record.state,"run_id":record.run_id}));
+        }
+        _ => return Err("Use --stdio, --schema, --direct-lab RUN_ID KEY, or --restore-journal-copy OWNER RUN_ID KEY PATH SHA256".into()),
     }
     Ok(())
 }

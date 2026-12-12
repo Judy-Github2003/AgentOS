@@ -9,6 +9,7 @@ name = "agentos-pilotd"
 path = "src/main.rs"
 
 [dependencies]
+agentos-acp-generator = { path = "../acp-generator" }
 axum = "0.8"
 getrandom = "0.4"
 hex = "0.4"

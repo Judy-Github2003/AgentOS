@@ -4,15 +4,18 @@ param(
     [ValidateRange(1024,65535)] [int] $AdminPort = 18837,
     [ValidateRange(1024,65535)] [int] $PortalPort = 18838,
     [switch] $ReliabilityLab,
+    [switch] $HardeningLab,
     [string] $ArtifactSource = ""
 )
 
 $ErrorActionPreference = 'Stop'
-$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+if ($HardeningLab -and $ReliabilityLab) { throw 'Choose one explicit lab generation.' }
+$distro = if ($HardeningLab) { 'AgentOS-Mall-Hardening-025' } elseif ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $run = Join-Path $lab 'run'
-$source = if ($ReliabilityLab -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+$source = if (($ReliabilityLab -or $HardeningLab) -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+if ($HardeningLab -and (Split-Path -Leaf $lab) -cne 'mall-025') { throw 'Hardening lab requires the mall-025 data directory.' }
 if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
 if ($AdminPort -eq $PortalPort) { throw 'Choose separate admin and storefront ports.' }
 

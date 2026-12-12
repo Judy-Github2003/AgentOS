@@ -1,17 +1,23 @@
 [CmdletBinding()]
-param([string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-024")
+param(
+    [string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-024",
+    [switch] $HardeningLab,
+    [string] $RegistryDirectory = ''
+)
 
 $ErrorActionPreference = 'Stop'
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
-if ((Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Invalid reliability data directory.' }
-$registry = Join-Path $lab 'registry'
+$leaf = if ($HardeningLab) { 'mall-025' } else { 'mall-024' }
+if ((Split-Path -Leaf $lab) -cne $leaf) { throw 'Invalid reliability data directory.' }
+$registry = if ($RegistryDirectory -and $HardeningLab) { (Resolve-Path -LiteralPath $RegistryDirectory).Path } else { Join-Path $lab 'registry' }
 $run = Join-Path $lab 'run'
-$distro = 'AgentOS-Mall-Reliability-024'
+$distro = if ($HardeningLab) { 'AgentOS-Mall-Hardening-025' } else { 'AgentOS-Mall-Reliability-024' }
+$mode = if ($HardeningLab) { '--hardening-025' } else { '--reliability-024' }
 $script = Join-Path $PSScriptRoot 'guest-docker.sh'
 $guestPath = (& wsl.exe --distribution $distro --exec wslpath -u $script | Select-Object -Last 1).Trim()
 if ($LASTEXITCODE -or !$guestPath.StartsWith('/mnt/')) { throw 'Invalid reliability Docker script path.' }
-$docker = @('--distribution', $distro, '--user', 'root', '--exec', '/bin/bash', $guestPath, '--reliability-024')
+$docker = @('--distribution', $distro, '--user', 'root', '--exec', '/bin/bash', $guestPath, $mode)
 & wsl.exe @docker start
 if ($LASTEXITCODE) { throw 'Private Docker Engine not verified.' }
 

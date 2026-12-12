@@ -6,6 +6,7 @@ param(
     [string] $MallSourceRoot,
     [string] $CargoExecutable = 'cargo',
     [string] $RustupToolchain,
+    [string] $ReleaseVersion = '0.2.4',
     [string] $Target = 'x86_64-pc-windows-gnullvm'
 )
 
@@ -239,7 +240,7 @@ if ($MallSourceRoot) {
         throw 'All three distinct Mall pinned source receipts are required.'
     }
     Write-Json 'mall-source-provenance.json' ([ordered]@{
-        format='agentos-release-provenance-v1'; scope='Frozen 0.2.3 source references reused by the 0.2.4 lab'; sources=$sources
+        format='agentos-release-provenance-v1'; scope="Frozen 0.2.3 source references reused by the $ReleaseVersion lab"; sources=$sources
     })
 }
 Remove-Item -LiteralPath $incomplete

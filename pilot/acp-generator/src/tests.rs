@@ -171,7 +171,7 @@ fn nested_output_preserves_original_input() {
     ));
     fs::create_dir(&temp).unwrap();
     let forbidden = temp.join("inside");
-    let decision = super::reject_nested_output(&temp, &forbidden);
+    let decision = crate::bundle::reject_nested_output(&temp, &forbidden);
     fs::remove_dir(&temp).unwrap();
     assert!(decision.is_err());
 }

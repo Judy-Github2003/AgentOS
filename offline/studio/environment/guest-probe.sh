@@ -16,7 +16,7 @@ run() {
     component=$1
     shift
     if ! has "$1"; then row "$component" missing "$1 not installed"; return; fi
-    if ! has timeout; then row "$component" check_failed "timeout not installed"; return; fi
+    if ! has timeout; then row "$component" probe_unavailable "timeout not installed"; return; fi
     line=$(timeout -k 1s 2s "$@" 2>&1)
     code=$?
     first=$(printf '%s\n' "$line" | head -n 1)
@@ -106,12 +106,13 @@ if test "$mode" = build || test "$mode" = owned-validation; then
         rm -f -- "$scratch/main.rs" "$scratch/example" "$scratch/error"
         rmdir "$scratch"
     else row rust-compile missing "rustc, timeout or temporary directory unavailable"; fi
-else row rust-compile experimental "select Build profile for compile and link check"; fi
+else row rust-compile skipped_by_profile "select Build profile for compile and link check"; fi
 run docker-cli docker --version
 run compose docker compose version --short
-if test "$1" = mall || test "$1" = mall-reliability; then
+if test "$1" = mall || test "$1" = mall-reliability || test "$1" = mall-hardening; then
     expected_mall=AgentOS-Mall-Lab
     if test "$1" = mall-reliability; then expected_mall=AgentOS-Mall-Reliability-024; fi
+    if test "$1" = mall-hardening; then expected_mall=AgentOS-Mall-Hardening-025; fi
     mall_docker() {
         timeout -k 1s 8s env -u DOCKER_CONTEXT -u DOCKER_HOST -u DOCKER_TLS \
             -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH -u DOCKER_API_VERSION \
@@ -145,7 +146,10 @@ if test "$1" = mall || test "$1" = mall-reliability; then
             esac
         fi
     fi
-    if test "$mode" != owned-validation; then exit 0; fi
+    if test "$mode" = mall-profile; then
+        row __coverage skipped_by_profile "mall-limited"
+        exit 0
+    fi
 fi
 
 run bpftool bpftool version
@@ -157,7 +161,9 @@ presence btf /sys/kernel/btf/vmlinux "kernel BTF"
 if grep -q ' tracefs ' /proc/mounts; then row tracefs ready "mounted"
 else row tracefs optional "tracefs not mounted"; fi
 if test -r /sys/kernel/tracing/uprobe_events || test -r /sys/kernel/debug/tracing/uprobe_events; then
-    row uprobe experimental "kernel interface visible; event creation was not attempted"
+    row uprobe experimental "tracefs interface visible; event creation was not attempted"
+elif test -r /sys/bus/event_source/devices/uprobe/type; then
+    row uprobe experimental "perf Uprobe PMU visible; an owned sample is required to prove event delivery"
 else row uprobe optional "interface not readable in this distribution/session"; fi
 if test -r /proc/sys/kernel/unprivileged_bpf_disabled; then
     restriction=$(cat /proc/sys/kernel/unprivileged_bpf_disabled)
@@ -165,7 +171,7 @@ if test -r /proc/sys/kernel/unprivileged_bpf_disabled; then
         1|2) row bpf-kernel permission_required "unprivileged_bpf_disabled=$restriction; no permission changes made" ;;
         *) row bpf-kernel experimental "unprivileged_bpf_disabled=$restriction; no BPF program loaded" ;;
     esac
-else row bpf-kernel check_failed "kernel capability flag unavailable"; fi
+else row bpf-kernel probe_unavailable "kernel capability flag unavailable"; fi
 if test -r /proc/config.gz && has zcat; then
     bpf_option=$(zcat /proc/config.gz | grep -m 1 -E '^(CONFIG_BPF_SYSCALL=|# CONFIG_BPF_SYSCALL is not set)')
     case "$bpf_option" in
@@ -173,7 +179,7 @@ if test -r /proc/config.gz && has zcat; then
         '# CONFIG_BPF_SYSCALL is not set') row bpf-syscall incompatible "kernel configuration disables BPF syscall" ;;
         *) row bpf-syscall check_failed "kernel configuration did not specify BPF syscall" ;;
     esac
-else row bpf-syscall check_failed "kernel configuration not exported; no program loaded"; fi
+else row bpf-syscall probe_unavailable "kernel configuration not exported; no program loaded"; fi
 caps=$(sed -n 's/^CapEff:[[:space:]]*//p' /proc/self/status)
 lockdown=$(cat /sys/kernel/security/lockdown 2>/dev/null)
 row bpf-permissions optional "UID=$(id -u); CapEff=${caps:-unavailable}; lockdown=${lockdown:-unavailable}"
@@ -189,7 +195,7 @@ if has pkg-config && pkg-config --exists frida-gum-1.0 2>/dev/null; then
     run frida-gum pkg-config --modversion frida-gum-1.0
 else row frida-gum optional "Frida Gum metadata not found"; fi
 if has cescan; then
-    row cescan experimental "cescan executable present; publisher and version require review"
+    row cescan manual_action "cescan executable present; publisher, release and commercial terms require review"
 else row cescan optional "cescan not found on PATH"; fi
 if has cheatengine || has cheatengine-x86_64; then
     row ce-community manual_action "possible Linux distribution detected; match exact source and license"

@@ -293,6 +293,10 @@ fn existing_tool(root: &Path, package: &Package) -> Option<PathBuf> {
     if trusted_directory(&path) {
         return Some(path);
     }
+    let prior = tool_dir(&root.with_file_name("environment-0.2.4"), package);
+    if trusted_directory(&prior) {
+        return Some(prior);
+    }
     if !matches!(package.component_id.as_str(), "java" | "maven" | "node") {
         return None;
     }
@@ -383,6 +387,7 @@ pub(super) fn install(root: &Path, package: Package) -> InstallReceipt {
         license: package.license,
         message: detail,
         install_path: path.map(|path| path.display().to_string()),
+        plan_id: None,
         scope: "windows".into(),
         method: package.kind.label().into(),
         logs,

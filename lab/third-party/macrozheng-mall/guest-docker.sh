@@ -13,6 +13,10 @@ if [[ "${1:-}" == --reliability-024 ]]; then
     identity=AgentOS-Mall-Reliability-024
     address_pool=172.30.224.0/21
     shift
+elif [[ "${1:-}" == --hardening-025 ]]; then
+    identity=AgentOS-Mall-Hardening-025
+    address_pool=172.29.216.0/21
+    shift
 fi
 # Each suite supplies an identity matching its own WSL installation.
 [[ -f "$runtime/dedicated-distro" ]] || { echo 'Dedicated Mall distro required.' >&2; exit 1; }

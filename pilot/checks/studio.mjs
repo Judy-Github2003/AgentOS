@@ -18,6 +18,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const [exe, outputDir] = process.argv.slice(2);
 const environmentOnly = process.argv.includes("--environment-only");
 const environmentV2 = process.argv.includes("--environment-v2");
+const environmentV21 = process.argv.includes("--environment-v2.1");
 const checkEnvironment = environmentOnly || process.argv.includes("--environment");
 assert.ok(exe && outputDir);
 await mkdir(outputDir, { recursive: true });
@@ -292,6 +293,78 @@ try {
         returnByValue: true,
       });
     }
+    if (environmentV21) {
+      const guests = ["AgentOS-Env-Debian025", "AgentOS-Env-Fedora025"];
+      const guestScope = (name) => "wsl:" + name;
+      assert.equal(before.schemaVersion, "agentos.environment.snapshot.v2.1");
+      assert.equal(before.scanId, before.snapshotId);
+      assert.ok(before.host?.windows && before.host?.cpu && before.host?.ram > 0);
+      for (const name of guests) {
+        const row = before.distros.find((entry) => entry.name === name);
+        assert.equal(row?.stateAtScan, "stopped", JSON.stringify(row));
+        assert.equal(row?.probeStatus, "not_checked");
+        assert.equal(before.checks.find((entry) => entry.scope === guestScope(name) && entry.componentId === "git")?.status, "not_checked");
+      }
+      const blocked = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_scan', {includeStopped:true}).then(()=>false,()=>true)",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      assert.equal(blocked.result.value, true);
+      await until(() => click("技术研究"));
+      for (const name of guests) {
+        assert.equal(await evaluate(
+          "(()=>{const label=[...document.querySelectorAll('.env-scan-targets label')].find(label=>label.textContent.includes(" +
+          JSON.stringify(name) + ")); if(!label)return false; label.querySelector('input').click();return true})()"
+        ), true);
+      }
+      await until(() => click("启动所选并检查"));
+      await until(() => evaluate("document.querySelector('.env-page')?.getAttribute('aria-busy')==='false'"), 150000);
+      await until(() => click("导出诊断报告"));
+      const chosenPath = await until(async () => {
+        const path = await evaluate("document.querySelector('.env-export-path')?.textContent");
+        return path && path !== firstPath ? path : false;
+      });
+      const chosen = JSON.parse(await readFile(chosenPath, "utf8"));
+      assert.deepEqual(chosen.selectedDistros, guests);
+      assert.deepEqual(chosen.selectedProfiles, ["discovery"]);
+      assert.equal(chosen.sourceSnapshotId, before.snapshotId);
+      for (const name of guests) {
+        const row = chosen.distros.find((entry) => entry.name === name);
+        assert.equal(row?.stateAtScan, "stopped", JSON.stringify(row));
+        assert.equal(row?.probeStatus, "ready");
+        assert.equal(row?.details?.["os-id"], name.includes("Debian") ? "debian" : "fedora");
+        assert.equal(chosen.checks.find((entry) => entry.scope === guestScope(name) && entry.componentId === "wsl-distro")?.status, "ready");
+        assert.equal(chosen.checks.find((entry) => entry.scope === guestScope(name) && entry.componentId === "maven")?.status, "skipped_by_profile");
+      }
+      assert.ok(chosen.checks.some((entry) => !entry.scope.startsWith("windows") && entry.status === "not_checked"));
+      await writeFile(join(outputDir, "environment-selected-distros.json"), JSON.stringify(chosen, null, 2) + "\n");
+      await screenshot("environment-selected-distros.png");
+      const comparison = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_snapshot_diff'," +
+          JSON.stringify({before:before.snapshotId, after:chosen.snapshotId}) + ")",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      assert.ok(comparison.result.value.changes.some((row) => row.kind === "skipped_by_profile"));
+      assert.ok(comparison.result.value.changes.some((row) => row.before?.status === "not_checked"));
+      await writeFile(join(outputDir, "environment-snapshot-diff-2.1.json"), JSON.stringify(comparison.result.value, null, 2) + "\n");
+      assert.equal(await evaluate(
+        "(()=>{const select=[...document.querySelectorAll('.env-actions select')].find(s=>[...s.options].some(o=>o.value===" +
+        JSON.stringify(guestScope(guests[0])) + "));if(!select)return false;select.value=" +
+        JSON.stringify(guestScope(guests[0])) + ";select.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+      ), true);
+      await until(() => evaluate(
+        "(()=>{const item=[...document.querySelectorAll('.env-component')].find(item=>item.querySelector('input')&&item.innerText.includes('strace'));if(!item)return false;item.querySelector('input').click();return true})()"
+      ));
+      await until(() => click("补齐所选组件", true));
+      await until(() => contains("[role=dialog],dialog", "以受控管理员权限执行此安装计划"), 100000);
+      assert.equal(await evaluate("document.querySelector('.env-dialog .primary')?.disabled"),true);
+      await screenshot("environment-root-authorization.png");
+      await until(() => click("取消"));
+      assert.equal(await evaluate("document.querySelector('.env-dialog')===null"),true);
+    }
+
     if (process.argv.includes("--install-cmake")) {
       await until(() => evaluate(
         "(()=>{const box=document.querySelector('input[aria-label=\"选择补齐 CMake\"]'); if(!box)return false; box.click(); return box.checked})()",
@@ -381,6 +454,7 @@ try {
     compactWidth: 800,
     environmentScanAndExport: checkEnvironment,
     environmentV2SnapshotDiff: environmentV2 ? true : null,
+    environmentV21MultiDistro: environmentV21 ? true : null,
     environmentApprovedInstall: process.argv.some((arg) => ["--install-maven","--install-cmake"].includes(arg)) ? true : null,
     mallProfilePrivateComponentsReady: process.argv.includes("--mall-lab") ? true : null,
   };

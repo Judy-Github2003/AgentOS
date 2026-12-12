@@ -14,11 +14,11 @@ const LIMIT: u64 = 4 * 1024 * 1024;
 
 fn root() -> Result<PathBuf, String> {
     env::var_os("LOCALAPPDATA")
-        .map(|path| PathBuf::from(path).join("AgentOS-Discovery-Lab/environment-0.2.4/snapshots"))
+        .map(|path| PathBuf::from(path).join("AgentOS-Discovery-Lab/environment-0.2.5/snapshots"))
         .ok_or_else(|| "未找到当前用户的应用数据目录。".into())
 }
 
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     id.len() <= 70
         && id.starts_with("env-")
         && id.len() > 4
@@ -40,19 +40,25 @@ fn load(dir: &Path, id: &str) -> Result<Value, String> {
     serde_json::from_slice(&raw).map_err(|error| error.to_string())
 }
 
-pub fn store(snapshot: &impl Serialize, history: &impl Serialize) -> Result<String, String> {
-    let dir = root()?;
-    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+pub fn new_scan_id() -> Result<String, String> {
     let ts = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|e| e.to_string())?;
-    let id = format!(
+    Ok(format!(
         "env-{}-{:09}-{}-{}",
         ts.as_secs(),
         ts.subsec_nanos(),
         std::process::id(),
         NEXT_ID.fetch_add(1, Ordering::Relaxed)
-    );
+    ))
+}
+
+pub fn store(id: &str, snapshot: &impl Serialize, history: &impl Serialize) -> Result<(), String> {
+    if !valid_id(id) {
+        return Err("无效的快照编号。".into());
+    }
+    let dir = root()?;
+    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     let value = json!({"id": id, "snapshot": snapshot, "installHistory": history});
     let raw = serde_json::to_vec_pretty(&value).map_err(|error| error.to_string())?;
     if raw.len() as u64 > LIMIT {
@@ -70,7 +76,7 @@ pub fn store(snapshot: &impl Serialize, history: &impl Serialize) -> Result<Stri
         let _ = fs::remove_file(staging);
         return Err(error.to_string());
     }
-    Ok(id)
+    Ok(())
 }
 
 pub fn list() -> Result<Vec<Value>, String> {
@@ -96,7 +102,7 @@ pub fn list() -> Result<Vec<Value>, String> {
             Some(
                 json!({"id":id, "capturedAt":value["snapshot"]["capturedAt"],
             "componentCount":value["snapshot"]["checks"].as_array().map(Vec::len),
-            "distroCount":value["snapshot"]["distros"].as_array().map(Vec::len)}),
+            "distroCount":value["snapshot"]["distros"].as_array().map(Vec::len), "selectedProfiles":value["snapshot"]["selectedProfiles"], "selectedDistros":value["snapshot"]["selectedDistros"]}),
             )
         })
         .collect())
@@ -110,7 +116,7 @@ fn index(value: &Value) -> BTreeMap<String, Value> {
                 format!("{scope}/{id}"),
                 json!({
                     "status":row["status"],"detectedVersion":row["detectedVersion"],
-                    "requiredVersion":row["requiredVersion"],"reason":row["reason"]
+                    "requiredVersion":row["requiredVersion"],"reason":row["reason"],"capabilityEvidence":row["capabilityEvidence"]
                 }),
             );
         }
@@ -134,7 +140,17 @@ fn changes(before: &Value, after: &Value) -> Vec<Value> {
         .filter_map(|key| {
             let from = before.get(key);
             let to = after.get(key);
-            (from != to).then(|| json!({"key":key,"before":from,"after":to}))
+            let kind = match (from, to) {
+                (None, _) => "added",
+                (_, None) => "removed",
+                (_, Some(after)) => match after["status"].as_str() {
+                    Some("not_checked") => "not_checked",
+                    Some("probe_unavailable") => "probe_unavailable",
+                    Some("skipped_by_profile") => "skipped_by_profile",
+                    _ => "changed",
+                },
+            };
+            (from != to).then(|| json!({"key":key,"kind":kind,"before":from,"after":to}))
         })
         .collect()
 }
@@ -143,16 +159,53 @@ pub fn diff(before: &str, after: &str) -> Result<Value, String> {
     let dir = root()?;
     let first = load(&dir, before)?;
     let second = load(&dir, after)?;
-    Ok(json!({"before":before,"after":after,
-        "changes":changes(&first["snapshot"], &second["snapshot"]),
-        "installHistoryBefore":first["installHistory"].as_array().map(Vec::len),
-        "installHistoryAfter":second["installHistory"].as_array().map(Vec::len)
-    }))
+    Ok(
+        json!({"before":before,"after":after,"sourceSnapshotId":before,
+            "profilesBefore":first["snapshot"]["selectedProfiles"],"profilesAfter":second["snapshot"]["selectedProfiles"],
+            "distrosBefore":first["snapshot"]["selectedDistros"],"distrosAfter":second["snapshot"]["selectedDistros"],
+            "changes":changes(&first["snapshot"], &second["snapshot"]),
+            "installHistoryBefore":first["installHistory"].as_array().map(Vec::len),
+            "installHistoryAfter":second["installHistory"].as_array().map(Vec::len)
+        }),
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn diff_keeps_absence_and_probe_status_distinct() {
+        let before = json!({"checks":[
+            {"componentId":"curl","scope":"wsl:test","status":"ready"},
+            {"componentId":"git","scope":"wsl:test","status":"ready"},
+            {"componentId":"rust","scope":"wsl:test","status":"ready"},
+            {"componentId":"bpf","scope":"wsl:test","status":"ready"},
+        ]});
+        let after = json!({"checks":[
+            {"componentId":"curl","scope":"wsl:test","status":"not_checked"},
+            {"componentId":"git","scope":"wsl:test","status":"skipped_by_profile"},
+            {"componentId":"rust","scope":"wsl:test","status":"probe_unavailable"},
+            {"componentId":"python","scope":"wsl:test","status":"ready"},
+        ]});
+        let kinds: BTreeSet<_> = changes(&before, &after)
+            .into_iter()
+            .map(|row| row["kind"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                "added",
+                "removed",
+                "not_checked",
+                "skipped_by_profile",
+                "probe_unavailable"
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+        );
+    }
 
     #[test]
     fn snapshot_comparison_uses_scope_and_ignores_check_time() {

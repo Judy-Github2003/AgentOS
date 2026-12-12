@@ -1,3 +1,4 @@
+mod acp_registry;
 mod connections;
 mod hosts;
 mod mall;
@@ -57,6 +58,7 @@ enum Profile {
     Pilot,
     Mall,
     MallReliability,
+    MallHardening,
 }
 
 impl Profile {
@@ -64,6 +66,7 @@ impl Profile {
         match value {
             "mall-lab" => Ok(Self::Mall),
             "mall-reliability-024" => Ok(Self::MallReliability),
+            "mall-hardening-025" => Ok(Self::MallHardening),
             "pilot" => Ok(Self::Pilot),
             _ => Err("Unknown AGENTOS_GATEWAY_PROFILE".into()),
         }
@@ -74,6 +77,7 @@ impl Profile {
             Self::Pilot => "pilot",
             Self::Mall => "mall-lab",
             Self::MallReliability => "mall-reliability-024",
+            Self::MallHardening => "mall-hardening-025",
         }
     }
 
@@ -85,6 +89,7 @@ impl Profile {
         match self {
             Self::Mall => "0.2.3",
             Self::MallReliability => "0.2.4",
+            Self::MallHardening => "0.2.5",
             Self::Pilot => unreachable!("a pilot profile cannot activate Mall ACPs"),
         }
     }
@@ -95,6 +100,7 @@ impl Profile {
             Self::Pilot => local.join("AgentOS-Studio-Pilot"),
             Self::Mall => local.join("AgentOS-Discovery-Lab").join("mall-gateway"),
             Self::MallReliability => local.join("AgentOS-Discovery-Lab").join("mall-reliability-gateway-024"),
+            Self::MallHardening => local.join("AgentOS-Discovery-Lab").join("mall-hardening-gateway-025"),
         })
     }
 
@@ -103,6 +109,7 @@ impl Profile {
             Self::Pilot => "127.0.0.1:8765",
             Self::Mall => "127.0.0.1:18765",
             Self::MallReliability => "127.0.0.1:18766",
+            Self::MallHardening => "127.0.0.1:18767",
         }
     }
 
@@ -111,6 +118,7 @@ impl Profile {
             Self::Pilot => "localhost:8765",
             Self::Mall => "localhost:18765",
             Self::MallReliability => "localhost:18766",
+            Self::MallHardening => "localhost:18767",
         }
     }
 
@@ -119,6 +127,7 @@ impl Profile {
             Self::Pilot => "http://127.0.0.1:8765",
             Self::Mall => "http://127.0.0.1:18765",
             Self::MallReliability => "http://127.0.0.1:18766",
+            Self::MallHardening => "http://127.0.0.1:18767",
         }
     }
 
@@ -127,6 +136,7 @@ impl Profile {
             Self::Pilot => "http://127.0.0.1:8765/mcp",
             Self::Mall => "http://127.0.0.1:18765/mcp",
             Self::MallReliability => "http://127.0.0.1:18766/mcp",
+            Self::MallHardening => "http://127.0.0.1:18767/mcp",
         }
     }
 }
@@ -574,7 +584,7 @@ impl ServerHandler for Relay {
 #[tokio::main]
 async fn main() -> Result<()> {
     let mut a: Vec<String> = env::args().skip(1).collect();
-    let profile = if matches!(a.as_slice(), [cmd, _, flag] if cmd == "relay" && matches!(flag.as_str(), "mall-lab" | "mall-reliability-024")) {
+    let profile = if matches!(a.as_slice(), [cmd, _, flag] if cmd == "relay" && matches!(flag.as_str(), "mall-lab" | "mall-reliability-024" | "mall-hardening-025")) {
         Profile::from_name(&a.pop().expect("explicit relay profile"))?
     } else {
         let name = env::var("AGENTOS_GATEWAY_PROFILE").or_else(|error| match error {
@@ -622,7 +632,22 @@ async fn main() -> Result<()> {
             .await??;
             json!({"state":"ready","gateway":profile.url(),"tools":result["tools"].as_array().map(Vec::len)})
         }
+        [cmd, key, approval] if cmd == "mall-acp-trust" && approval == "--approve-isolated-lab" && profile == Profile::MallHardening => {
+            acp_registry::trust(&dir,Path::new(key))?
+        }
+        [cmd, package] if cmd == "mall-acp-activate" && profile == Profile::MallHardening => {
+            acp_registry::activate(&dir,Path::new(package))?
+        }
+        [cmd] if cmd == "mall-acp-disable" && profile == Profile::MallHardening => {
+            acp_registry::disable(&dir)?
+        }
+        [cmd] if cmd == "mall-acp-rollback" && profile == Profile::MallHardening => {
+            acp_registry::rollback(&dir)?
+        }
         [cmd, path] if cmd == "mall-acp-install" && profile.is_mall() => {
+            if profile == Profile::MallHardening {
+                return Err("0.2.5 requires the signed, independently verified ACP activation flow".into());
+            }
             mall::install(&dir, profile, Path::new(path))?
         }
         [cmd] if cmd == "providers" => provider::inventory().await,

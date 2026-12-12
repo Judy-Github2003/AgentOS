@@ -47,7 +47,8 @@ impl Checkout {
             return Err("shipment must be present on the synthetic customer's order".into());
         }
         lease.checkpoint("confirming_receipt")?;
-        let confirmation = self.session
+        let confirmation = self
+            .session
             .post_form(
                 "confirm receipt",
                 "order/confirmReceiveOrder",
@@ -145,10 +146,7 @@ pub async fn buy(
         .as_str()
         .filter(|code| code.len() == 6 && code.bytes().all(|byte| byte.is_ascii_digit()))
         .ok_or("the local registration service did not return a six-digit test code")?;
-    let login = [
-        ("username", username.clone()),
-        ("password", password),
-    ];
+    let login = [("username", username.clone()), ("password", password)];
     data(
         session
             .post_form(
@@ -337,8 +335,14 @@ pub async fn buy(
     {
         return Err("the unpaid order did not match the checked cart".into());
     }
-    lease.record.evidence.insert("order_id".into(), json!(order_id));
-    lease.record.evidence.insert("order_sn".into(), json!(checkout.order_sn));
+    lease
+        .record
+        .evidence
+        .insert("order_id".into(), json!(order_id));
+    lease
+        .record
+        .evidence
+        .insert("order_sn".into(), json!(checkout.order_sn));
     lease.checkpoint("order_created")?;
     lease
         .record
@@ -395,7 +399,8 @@ fn member_credentials(cfg: &Config, record: &Record) -> (String, String, String)
         "agentos-mall-password\0{}\0{identity_text}",
         cfg.admin_password
     )));
-    let suffix = u32::from_be_bytes([identity[0], identity[1], identity[2], identity[3]]) % 100_000_000;
+    let suffix =
+        u32::from_be_bytes([identity[0], identity[1], identity[2], identity[3]]) % 100_000_000;
     (
         format!("agmall_{}", &identity_text[..13]),
         password[..20].to_owned(),
@@ -405,14 +410,25 @@ fn member_credentials(cfg: &Config, record: &Record) -> (String, String, String)
 
 async fn login_member(session: &mut Session, login: &[(&str, String); 2]) -> Result<i64, String> {
     let credentials = data(
-        session.post_form("sign in synthetic customer", "sso/login", login).await?,
+        session
+            .post_form("sign in synthetic customer", "sso/login", login)
+            .await?,
         "sign in synthetic customer",
     )?;
-    let token = credentials["token"].as_str().filter(|token| !token.is_empty())
+    let token = credentials["token"]
+        .as_str()
+        .filter(|token| !token.is_empty())
         .ok_or("local customer sign-in did not return an authorization token")?;
-    let prefix = credentials["tokenHead"].as_str().ok_or("local customer token prefix is missing")?;
+    let prefix = credentials["tokenHead"]
+        .as_str()
+        .ok_or("local customer token prefix is missing")?;
     session.authenticate(format!("{prefix}{token}"));
-    let member = data(session.get("read signed-in customer", "sso/info", &[]).await?, "read signed-in customer")?;
+    let member = data(
+        session
+            .get("read signed-in customer", "sso/info", &[])
+            .await?,
+        "read signed-in customer",
+    )?;
     if member["username"].as_str() != Some(login[0].1.as_str()) {
         return Err("the authenticated customer was not the synthetic account".into());
     }
@@ -421,18 +437,33 @@ async fn login_member(session: &mut Session, login: &[(&str, String); 2]) -> Res
 
 async fn unique_owner_order(session: &Session) -> Result<(i64, String), String> {
     let action = "list synthetic customer's orders for readback";
-    let list = data(session.get(action, "order/list", &[
-        ("status", "-1".into()), ("pageNum", "1".into()), ("pageSize", "2".into()),
-    ]).await?, action)?;
+    let list = data(
+        session
+            .get(
+                action,
+                "order/list",
+                &[
+                    ("status", "-1".into()),
+                    ("pageNum", "1".into()),
+                    ("pageSize", "2".into()),
+                ],
+            )
+            .await?,
+        action,
+    )?;
     if number(&list["total"]) != Some(1) {
-        return Err("the synthetic customer must own exactly one order to recover an order reply".into());
+        return Err(
+            "the synthetic customer must own exactly one order to recover an order reply".into(),
+        );
     }
     order_identity(only_row(&list["list"], action)?)
 }
 
 fn order_identity(order: &Value) -> Result<(i64, String), String> {
     let id = positive(&order["id"]).ok_or("checkout returned no order ID")?;
-    let serial = order["orderSn"].as_str().filter(|sn| !sn.is_empty())
+    let serial = order["orderSn"]
+        .as_str()
+        .filter(|sn| !sn.is_empty())
         .ok_or("checkout returned no order number")?;
     Ok((id, serial.into()))
 }
@@ -445,27 +476,50 @@ pub async fn observe_order(cfg: &Config, record: &Record) -> Result<Option<Value
     let Some(expected_member) = evidence.get("member_id").and_then(positive) else {
         return Ok(None);
     };
-    let address_detail = evidence.get("address_detail").and_then(Value::as_str)
-        .ok_or("journal does not contain the synthetic address")?.to_owned();
+    let address_detail = evidence
+        .get("address_detail")
+        .and_then(Value::as_str)
+        .ok_or("journal does not contain the synthetic address")?
+        .to_owned();
     let (username, password, _) = member_credentials(cfg, record);
     if evidence.get("customer_username").and_then(Value::as_str) != Some(username.as_str()) {
         return Err("journal and deterministic synthetic user do not match".into());
     }
     let mut session = Session::local(&cfg.store_base)?;
-    let member_id = login_member(&mut session, &[("username", username.clone()), ("password", password)]).await?;
+    let member_id = login_member(
+        &mut session,
+        &[("username", username.clone()), ("password", password)],
+    )
+    .await?;
     if member_id != expected_member {
-        return Err("reconciliation customer is different from the original checkout customer".into());
+        return Err(
+            "reconciliation customer is different from the original checkout customer".into(),
+        );
     }
-    let checkpointed_id = evidence.get("order_id").and_then(positive);
-    let (order_id, order_sn) = match checkpointed_id {
-        Some(id) => (id, evidence.get("order_sn").and_then(Value::as_str)
-            .ok_or("journal order number missing")?.to_owned()),
-        None => unique_owner_order(&session).await?,
-    };
+    let (order_id, order_sn) = unique_owner_order(&session).await?;
+    if evidence
+        .get("order_id")
+        .and_then(positive)
+        .is_some_and(|id| id != order_id)
+        || evidence
+            .get("order_sn")
+            .and_then(Value::as_str)
+            .is_some_and(|sn| sn != order_sn)
+    {
+        return Err("the uniquely owned storefront order differs from the checkpoint".into());
+    }
     let checkout = Checkout {
-        order_id, order_sn, username, address_detail, session, member_id, pay_amount_cents: amount,
+        order_id,
+        order_sn,
+        username,
+        address_detail,
+        session,
+        member_id,
+        pay_amount_cents: amount,
     };
-    let order = checkout.detail("reconcile exact synthetic storefront order").await?;
+    let order = checkout
+        .detail("reconcile exact synthetic storefront order")
+        .await?;
     let line = only_row(&order["orderItemList"], "reconciled order item")?;
     if positive(&line["productId"]) != evidence.get("product_id").and_then(positive)
         || positive(&line["productSkuId"]) != evidence.get("sku_id").and_then(positive)
@@ -473,7 +527,10 @@ pub async fn observe_order(cfg: &Config, record: &Record) -> Result<Option<Value
         || positive(&line["productQuantity"]) != Some(QUANTITY)
         || self::amount(&line["realAmount"]) != evidence.get("unit_price_cents").and_then(positive)
     {
-        return Err("reconciliation storefront line did not match the recorded SKU, amount, or quantity".into());
+        return Err(
+            "reconciliation storefront line did not match the recorded SKU, amount, or quantity"
+                .into(),
+        );
     }
     Ok(Some(order))
 }

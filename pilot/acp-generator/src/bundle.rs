@@ -201,3 +201,14 @@ pub fn write_tree(root: &Path, files: &Files) -> Result<()> {
     fs::remove_file(marker)?;
     Ok(())
 }
+
+pub fn reject_nested_output(source: &Path, target: &Path) -> Result<()> {
+    let parent = target
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if fs::canonicalize(parent)?.starts_with(fs::canonicalize(source)?) {
+        return Err(error("Write outputs outside read-only bundle inputs"));
+    }
+    Ok(())
+}

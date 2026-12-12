@@ -19,11 +19,12 @@ use std::{
 const HIDDEN: u32 = 0x08000000;
 const MALL_DISTRO: &str = "AgentOS-Mall-Lab";
 const MALL_RELIABILITY_DISTRO: &str = "AgentOS-Mall-Reliability-024";
+const MALL_HARDENING_DISTRO: &str = "AgentOS-Mall-Hardening-025";
 const OUTPUT_CAP: usize = 64 * 1024;
 const CATALOG: &str = include_str!("../environment/catalog.json");
 const HOST_PROBE: &str = include_str!("../environment/host-probe.ps1");
 const HOST_FEATURES: &str = include_str!("../environment/host-features.ps1");
-const PROBE_VERSION: &str = "agentos-environment-2.0.0";
+const PROBE_VERSION: &str = "agentos-environment-2.1.0";
 const RUNTIME_LOCK: &str = include_str!("../../../pilot/browser/versions.json");
 const GUEST_PROBE: &str = include_str!("../environment/guest-probe.sh");
 const PROFILES: [(&str, &str, &str); 7] = [
@@ -77,6 +78,9 @@ enum Status {
     Optional,
     Experimental,
     NotApplicable,
+    NotChecked,
+    SkippedByProfile,
+    ProbeUnavailable,
     CheckFailed,
 }
 
@@ -123,6 +127,9 @@ struct Distro {
     name: String,
     version: u8,
     state: &'static str,
+    state_at_scan: &'static str,
+    selected: bool,
+    probe_status: Status,
     managed: bool,
     inspected: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -139,6 +146,7 @@ struct Check {
     required_version: Option<String>,
     status: Status,
     reason: String,
+    capability_evidence: Option<String>,
     official_source: String,
     publisher: String,
     license: String,
@@ -163,6 +171,11 @@ pub struct Snapshot {
     host: Value,
     captured_at: String,
     profiles: Vec<Profile>,
+    selected_profiles: Vec<String>,
+    selected_distros: Vec<String>,
+    checked_component_ids: Vec<String>,
+    skipped_component_ids: Vec<String>,
+    probe_errors: BTreeMap<String, String>,
     checks: Vec<Check>,
     distros: Vec<Distro>,
     notes: Vec<String>,
@@ -354,16 +367,22 @@ fn parse_distros(list: &str, running: &BTreeSet<String>) -> Vec<Distro> {
     let mut distros = Vec::new();
     for line in list.lines() {
         let row = line.trim().trim_start_matches('*').trim();
-        let columns: Vec<_> = row.split_whitespace().collect();
-        let Some(version) = columns.last().and_then(|val| val.parse::<u8>().ok()) else {
+        let Some((name_and_state, version)) = row.rsplit_once(char::is_whitespace) else {
             continue;
         };
-        if columns.len() < 3 || !matches!(version, 1 | 2) {
+        let Ok(version @ (1 | 2)) = version.parse::<u8>() else {
+            continue;
+        };
+        // Identify state by the separate --running output. The localized table is only
+        // used to recover names and WSL versions, preserving internal spaces in names.
+        let Some((name, _state)) = name_and_state.trim_end().rsplit_once(char::is_whitespace)
+        else {
+            continue;
+        };
+        let name = name.trim_end().to_owned();
+        if name.is_empty() {
             continue;
         }
-        // The state label is localized. Where available, match inventory names from
-        // WSL's --running list; the standard state column is a single localized word.
-        let name = columns[..columns.len() - 2].join(" ");
         let state = if running.contains(&name) {
             "running"
         } else {
@@ -374,6 +393,9 @@ fn parse_distros(list: &str, running: &BTreeSet<String>) -> Vec<Distro> {
             name,
             version,
             state,
+            state_at_scan: state,
+            selected: false,
+            probe_status: Status::NotChecked,
             inspected: false,
             details: None,
         });
@@ -447,11 +469,26 @@ fn runtime_pin(id: &str) -> Option<&'static str> {
         .map(String::as_str)
 }
 
-fn inspect_guest(name: &str, mode: &str) -> Result<Observations, String> {
+struct GuestFailure {
+    status: Status,
+    reason: String,
+}
+
+impl GuestFailure {
+    fn failed(reason: impl Into<String>) -> Self {
+        Self {
+            status: Status::CheckFailed,
+            reason: reason.into(),
+        }
+    }
+}
+
+fn inspect_guest(name: &str, mode: &str) -> Result<Observations, GuestFailure> {
     let mut cmd = Command::new(system32().join("wsl.exe"));
     let preset = match name {
         MALL_DISTRO => "mall",
         MALL_RELIABILITY_DISTRO => "mall-reliability",
+        MALL_HARDENING_DISTRO => "mall-hardening",
         _ => "general",
     };
     cmd.args([
@@ -463,19 +500,32 @@ fn inspect_guest(name: &str, mode: &str) -> Result<Observations, String> {
         "--",
         preset,
         mode,
-        runtime_pin("browser-node").ok_or("Browser Pack Node 锁定版本缺失")?,
+        runtime_pin("browser-node")
+            .ok_or_else(|| GuestFailure::failed("Browser Pack Node 锁定版本缺失"))?,
     ]);
     let input = GUEST_PROBE.trim_start_matches('\u{feff}').as_bytes();
-    let output = bounded(cmd, Some(input), Duration::from_secs(50))?;
+    let output =
+        bounded(cmd, Some(input), Duration::from_secs(70)).map_err(GuestFailure::failed)?;
     if !output.success {
-        return Err(format!("访客检测失败：{}", first_line(&output.text)));
+        let detail = first_line(&output.text);
+        let unavailable = detail.contains("WSL_E_")
+            || detail.contains("execvpe(/bin/sh)")
+            || detail.contains("unsupported distribution");
+        return Err(GuestFailure {
+            status: if unavailable {
+                Status::ProbeUnavailable
+            } else {
+                Status::CheckFailed
+            },
+            reason: format!("访客检测未完成：{detail}"),
+        });
     }
     let mut items = Observations::new();
     for line in output.text.lines() {
         let values: Vec<_> = line.splitn(3, '\t').collect();
         if let [id, status, data] = values.as_slice() {
             let status: Status = serde_json::from_value(Value::String((*status).into()))
-                .map_err(|error| format!("访客检测状态无法识别：{error}"))?;
+                .map_err(|error| GuestFailure::failed(format!("访客检测状态无法识别：{error}")))?;
             let obs = if status == Status::Ready {
                 Observation::ready(*data, "当前访客实测")
             } else {
@@ -485,7 +535,7 @@ fn inspect_guest(name: &str, mode: &str) -> Result<Observations, String> {
         }
     }
     if !items.contains_key("wsl-distro") {
-        return Err("访客未返回有效的环境清单".into());
+        return Err(GuestFailure::failed("访客未返回有效的环境清单"));
     }
     Ok(items)
 }
@@ -1059,9 +1109,9 @@ fn windows_checks(host: &Value, wsl: Observation, distros: &[Distro]) -> Observa
             "cheat-engine",
             match host["cheatEngine"].as_str() {
                 Some(version) => Observation {
-                    status: Status::Experimental,
+                    status: Status::ManualAction,
                     data: version.into(),
-                    reason: "检测到研究工具文件。实际运行与许可证需单独确认。".into(),
+                    reason: "检测到软件文件。请先核对发行来源、版本和商业许可条款。".into(),
                 },
                 None => Observation::problem(
                     Status::Optional,
@@ -1217,9 +1267,6 @@ fn check(
                 ),
             )
         }
-        _ if observation.status == Status::Missing && item.required_by.is_empty() => {
-            (Status::Optional, observation.reason.clone())
-        }
         _ => (observation.status, observation.reason.clone()),
     };
     let portable = scope == "windows"
@@ -1227,7 +1274,14 @@ fn check(
         && item.install_action == "managed-portable"
         && crate::installer::managed_version(&item.id).is_some();
     let linux = family.is_some_and(|family| crate::installer::linux_installable(&item.id, family));
-    let installable = portable || linux;
+    let installable = (portable || linux)
+        && !matches!(
+            status,
+            Status::NotChecked
+                | Status::SkippedByProfile
+                | Status::ProbeUnavailable
+                | Status::NotApplicable
+        );
     Check {
         component_id: item.id.clone(),
         name: item.name.clone(),
@@ -1235,6 +1289,7 @@ fn check(
         detected_version,
         required_version,
         status,
+        capability_evidence: (!observation.data.is_empty()).then(|| observation.data.clone()),
         reason,
         official_source: item.official_source.clone(),
         publisher: item.publisher.clone(),
@@ -1315,8 +1370,7 @@ fn include(item: &Item, profile: Option<&str>) -> bool {
 
 pub fn scan(
     profile: Option<&str>,
-    distro: Option<&str>,
-    include_stopped: bool,
+    selected_distros: &[String],
     validate_owned: bool,
 ) -> Result<Snapshot, String> {
     let items = read_catalog()?;
@@ -1327,11 +1381,15 @@ pub fn scan(
             id
         }
     });
+    let requested: BTreeSet<_> = selected_distros.iter().map(String::as_str).collect();
+    if requested.len() > 24 {
+        return Err("单次最多选择 24 个发行版。".into());
+    }
     if validate_owned
-        && !matches!(
-            distro,
-            Some("AgentOS-Mall-Reliability-024" | "AgentOS-Toolchain-Debian024")
-        )
+        && (requested.len() != 1
+            || !requested
+                .iter()
+                .any(|name| matches!(*name, MALL_HARDENING_DISTRO | "AgentOS-Env-Debian025")))
     {
         return Err("能力实测需要选定本轮独立测试发行版。".into());
     }
@@ -1347,27 +1405,31 @@ pub fn scan(
             guest,
         )
     });
-    if let Some(name) = distro {
-        if engine_distro(name) || !distros.iter().any(|candidate| candidate.name == name) {
+    for name in &requested {
+        if engine_distro(name) || !distros.iter().any(|entry| &entry.name == *name) {
             return Err(
                 "请选择已注册的用户 WSL 发行版。Docker Desktop 内部发行版仅做清单登记。".into(),
             );
         }
     }
-    if profile == Some("mall-lab")
-        && distro.is_some_and(|name| !matches!(name, MALL_DISTRO | MALL_RELIABILITY_DISTRO))
-    {
-        return Err("请选 Mall 专用发行版或 Mall 可靠性试验发行版。".into());
-    }
-    if !observed_running {
-        for entry in &mut distros {
+    for entry in &mut distros {
+        if !observed_running {
             entry.state = "unknown";
+            entry.state_at_scan = "unknown";
         }
+        entry.selected = !engine_distro(&entry.name)
+            && if requested.is_empty() {
+                observed_running && entry.state_at_scan == "running"
+            } else {
+                requested.contains(entry.name.as_str())
+            };
     }
     let mode = if validate_owned {
         "owned-validation"
     } else if profile == Some("build-development") {
         "build"
+    } else if profile == Some("mall-lab") {
+        "mall-profile"
     } else {
         "inventory"
     };
@@ -1375,13 +1437,7 @@ pub fn scan(
     let (guest_runs, tool_runs) = thread::scope(|scope| {
         let guests: Vec<_> = distros
             .iter()
-            .filter(|entry| {
-                !engine_distro(&entry.name)
-                    && (profile != Some("mall-lab")
-                        || matches!(entry.name.as_str(), MALL_DISTRO | MALL_RELIABILITY_DISTRO))
-                    && (distro == Some(entry.name.as_str())
-                        || (distro.is_none() && (entry.state == "running" || include_stopped)))
-            })
+            .filter(|entry| entry.selected)
             .map(|entry| {
                 (
                     &entry.name,
@@ -1400,7 +1456,7 @@ pub fn scan(
                 (
                     name.clone(),
                     run.join()
-                        .unwrap_or_else(|_| Err("发行版检测异常退出".into())),
+                        .unwrap_or_else(|_| Err(GuestFailure::failed("发行版检测异常退出"))),
                 )
             })
             .collect();
@@ -1421,6 +1477,7 @@ pub fn scan(
         if let Some(Ok(result)) = guest_runs.get(&entry.name) {
             entry.state = "running";
             entry.inspected = true;
+            entry.probe_status = Status::Ready;
             entry.details = Some(
                 [
                     "wsl-distro",
@@ -1455,10 +1512,14 @@ pub fn scan(
                 || result
                     .get("mall-identity")
                     .is_some_and(|value| value.status == Status::Ready);
+        } else if let Some(Err(error)) = guest_runs.get(&entry.name) {
+            entry.probe_status = error.status;
+        } else if engine_distro(&entry.name) {
+            entry.probe_status = Status::NotApplicable;
         }
     }
     let mut notes = vec![
-        "检查已停止的 WSL 发行版会启动发行版。可逐个选择，也可明确选择启动并检查全部。Docker Desktop 内部发行版仅登记。".into(),
+        "只有明确选择的已停止 WSL 发行版会启动。未选择的发行版保持仅登记。Docker Desktop 内部发行版仅登记。".into(),
         "工具未安装、服务未运行、内核接口与当前权限分别标记。常规扫描只读。能力验证限于独立试验发行版与其创建的样例进程。".into(),
         "同名工具可能分布于不同宿主与发行版。部署前请在实际执行环境核对对应项目。".into(),
     ];
@@ -1507,7 +1568,7 @@ pub fn scan(
                 windows_rust_smoke()
             } else {
                 Observation::problem(
-                    Status::Experimental,
+                    Status::SkippedByProfile,
                     "选择「开发与构建」进行本机编译和链接测试。",
                 )
             },
@@ -1517,6 +1578,7 @@ pub fn scan(
         ("gateway", 8765),
         ("mall-gateway", 18765),
         ("mall-reliability-gateway", 18766),
+        ("mall-hardening-gateway", 18767),
     ] {
         if selected.iter().any(|item| item.id == id) {
             win.insert(id.into(), gateway(port));
@@ -1561,6 +1623,33 @@ pub fn scan(
         };
         win.insert("mall-reliability-distro".into(), observation);
     }
+    if selected
+        .iter()
+        .any(|item| item.id == "mall-hardening-distro")
+    {
+        let observation = match guest_runs.get(MALL_HARDENING_DISTRO) {
+            Some(Ok(guest))
+                if guest
+                    .get("mall-identity")
+                    .is_some_and(|row| row.data == MALL_HARDENING_DISTRO) =>
+            {
+                match guest.get("mall-docker") {
+                    Some(row) if row.status == Status::Ready => Observation::ready(
+                        format!("{} · Docker {}", MALL_HARDENING_DISTRO, row.data),
+                        "已确认本轮独立 WSL 发行版和专用 Docker。",
+                    ),
+                    Some(row) => Observation::problem(row.status, &row.reason),
+                    None => {
+                        Observation::problem(Status::ProbeUnavailable, "未取得专用 Docker 读回。")
+                    }
+                }
+            }
+            Some(Ok(_)) => Observation::problem(Status::Incompatible, "专用标记不匹配。"),
+            Some(Err(error)) => Observation::problem(error.status, &error.reason),
+            None => Observation::problem(Status::NotChecked, "本次未检查 0.2.5 独立环境。"),
+        };
+        win.insert("mall-hardening-distro".into(), observation);
+    }
     let pilot_health = if selected.iter().any(|item| item.id == "runtime-health")
         && win
             .get("gateway")
@@ -1577,47 +1666,77 @@ pub fn scan(
         .as_ref()
         .and_then(|result| result.as_ref().err())
         .map(|error| Observation::problem(Status::ManualAction, error));
-    let fail = Observation::problem(Status::CheckFailed, "诊断未返回该组件的可核验结果。");
-    let mut checks: Vec<_> = selected
+    let deliberately_skipped =
+        Observation::problem(Status::SkippedByProfile, "此检查不属于所选配置。");
+    let unavailable =
+        Observation::problem(Status::ProbeUnavailable, "当前配置或会话没有可运行的探针。");
+    let omitted_mall = Observation::problem(
+        Status::SkippedByProfile,
+        "Mall 专用探针只报告当前配置需要的产品组件。",
+    );
+    let mut probe_errors = BTreeMap::new();
+    if let Some(issues) = host["probeIssues"].as_array() {
+        for (index, issue) in issues.iter().filter_map(Value::as_str).enumerate() {
+            probe_errors.insert(format!("windows:{index}"), issue.to_owned());
+        }
+    }
+    if host.is_null() {
+        probe_errors.insert("windows".into(), notes.last().cloned().unwrap_or_default());
+    }
+    let mut checks: Vec<_> = items
         .iter()
         .filter(|item| item.scopes.iter().any(|scope| scope == "windows"))
         .map(|item| {
-            check(
-                item,
-                "windows",
-                None,
-                &captured_at,
-                win.get(&item.id).unwrap_or(&fail),
-            )
+            let observation = if include(item, profile) {
+                win.get(&item.id).unwrap_or(&unavailable)
+            } else {
+                &deliberately_skipped
+            };
+            check(item, "windows", None, &captured_at, observation)
         })
         .collect();
     for entry in &distros {
         let scope = format!("wsl:{}", entry.name);
         let result = guest_runs.get(&entry.name);
-        let not_inspected = if engine_distro(&entry.name) {
-            Observation::problem(
-                Status::NotApplicable,
-                "Docker Desktop 内部发行版。只登记，不进入。",
-            )
-        } else if let Some(Err(error)) = result {
-            Observation::problem(Status::CheckFailed, error)
-        } else if entry.state == "running" {
-            Observation::problem(Status::ManualAction, "本次扫描选择了其他发行版。")
-        } else {
-            Observation::problem(
-                Status::ManualAction,
-                "本次未启动或进入发行版。需要时可显式选择它进行扫描。",
-            )
+        if let Some(Err(error)) = result {
+            probe_errors.insert(scope.clone(), error.reason.clone());
+        }
+        let idle = match result {
+            Some(Err(error)) => Observation::problem(error.status, &error.reason),
+            _ if engine_distro(&entry.name) => {
+                Observation::problem(Status::NotApplicable, "Docker Desktop 内部发行版仅登记。")
+            }
+            _ => Observation::problem(
+                Status::NotChecked,
+                "本次未选择此发行版。选择后可明确启动并检查。",
+            ),
         };
-        if let Some(Ok(guest)) = result {
-            for item in &selected {
-                if item
-                    .scopes
-                    .iter()
-                    .any(|area| area == "wsl" || dedicated_scope(area, entry))
-                {
-                    let previous = guest.get(&item.id).unwrap_or(&fail);
-                    let observation = if entry.name == "AgentOS-Debian-Pilot" {
+        let guest = result.and_then(|probe| probe.as_ref().ok());
+        let family = guest
+            .and_then(|rows| rows.get("os-id"))
+            .map(|row| row.data.as_str());
+        let empty_observation = if guest.is_some_and(|rows| rows.contains_key("__coverage")) {
+            &omitted_mall
+        } else {
+            &unavailable
+        };
+        for item in &items {
+            if engine_distro(&entry.name) && item.id != "wsl-distro" {
+                continue;
+            }
+            if !item
+                .scopes
+                .iter()
+                .any(|area| area == "wsl" || dedicated_scope(area, entry))
+            {
+                continue;
+            }
+            let observation = if let Some(guest) = guest {
+                if !include(item, profile) {
+                    &deliberately_skipped
+                } else {
+                    let previous = guest.get(&item.id).unwrap_or(empty_observation);
+                    if entry.name == "AgentOS-Debian-Pilot" {
                         match (item.id.as_str(), &pilot_health) {
                             ("runtime-health", Some(Ok((runtime, _)))) => runtime,
                             ("sqlite", Some(Ok((_, sqlite)))) => sqlite,
@@ -1630,21 +1749,51 @@ pub fn scan(
                         }
                     } else {
                         previous
-                    };
-                    let family = guest.get("os-id").map(|row| row.data.as_str());
-                    checks.push(check(item, &scope, family, &captured_at, observation));
+                    }
                 }
-            }
-        } else {
-            for item in &selected {
-                if item.id == "wsl-distro"
-                    || item.scopes.iter().any(|area| dedicated_scope(area, entry))
-                {
-                    checks.push(check(item, &scope, None, &captured_at, &not_inspected));
-                }
-            }
+            } else {
+                &idle
+            };
+            checks.push(check(item, &scope, family, &captured_at, observation));
         }
     }
+    let mut checked_component_ids = Vec::new();
+    let mut skipped_component_ids = Vec::new();
+    for check in &checks {
+        let id = format!("{}/{}", check.scope, check.component_id);
+        if matches!(
+            check.status,
+            Status::NotChecked
+                | Status::SkippedByProfile
+                | Status::ProbeUnavailable
+                | Status::NotApplicable
+        ) {
+            skipped_component_ids.push(id);
+        } else {
+            checked_component_ids.push(id);
+        }
+    }
+    for check in checks
+        .iter()
+        .filter(|row| row.status == Status::CheckFailed)
+    {
+        probe_errors.insert(
+            format!("{}/{}", check.scope, check.component_id),
+            check.reason.clone(),
+        );
+    }
+
+    let selected_profiles = PROFILES
+        .iter()
+        .map(|(id, _, _)| *id)
+        .filter(|id| profile.is_none_or(|profile| profile == *id))
+        .map(str::to_owned)
+        .collect();
+    let selected_distros = distros
+        .iter()
+        .filter(|entry| entry.selected)
+        .map(|entry| entry.name.clone())
+        .collect();
     let profiles = PROFILES
         .into_iter()
         .map(|(id, name, description)| Profile {
@@ -1659,11 +1808,16 @@ pub fn scan(
         })
         .collect();
     Ok(Snapshot {
-        schema_version: "agentos.environment.snapshot.v2",
+        schema_version: "agentos.environment.snapshot.v2.1",
         probe_version: PROBE_VERSION,
         host,
         captured_at,
         profiles,
+        selected_profiles,
+        selected_distros,
+        checked_component_ids,
+        skipped_component_ids,
+        probe_errors,
         checks,
         distros,
         notes,

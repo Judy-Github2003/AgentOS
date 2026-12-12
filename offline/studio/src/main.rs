@@ -132,19 +132,36 @@ async fn control(action: String, bundle: Option<String>) -> Result<String, Strin
 async fn environment_scan(
     profile: Option<String>,
     distro: Option<String>,
+    distro_names: Option<Vec<String>>,
     include_stopped: Option<bool>,
     validate_owned: Option<bool>,
+    source_snapshot_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
+    if include_stopped == Some(true) {
+        return Err("请明确选择要启动并检查的 WSL 发行版。".into());
+    }
+    if distro.is_some() && distro_names.is_some() {
+        return Err("请使用一个发行版选择参数。".into());
+    }
+    if source_snapshot_id
+        .as_deref()
+        .is_some_and(|id| !snapshots::valid_id(id))
+    {
+        return Err("快照来源编号无效。".into());
+    }
+    let selected = distro_names.unwrap_or_else(|| distro.into_iter().collect());
     tauri::async_runtime::spawn_blocking(move || {
         let snapshot = environment::scan(
             profile.as_deref(),
-            distro.as_deref(),
-            include_stopped.unwrap_or(false),
+            &selected,
             validate_owned.unwrap_or(false),
         )?;
         let mut value = serde_json::to_value(&snapshot).map_err(|error| error.to_string())?;
-        match snapshots::store(&snapshot, &installer::history().unwrap_or_default()) {
-            Ok(id) => value["snapshotId"] = id.into(),
+        let id = snapshots::new_scan_id()?;
+        value["scanId"] = id.clone().into();
+        value["sourceSnapshotId"] = source_snapshot_id.into();
+        match snapshots::store(&id, &value, &installer::history().unwrap_or_default()) {
+            Ok(()) => value["snapshotId"] = id.into(),
             Err(error) => value["snapshotWarning"] = error.into(),
         }
         Ok(value)
@@ -201,11 +218,14 @@ async fn environment_install(
     state: tauri::State<'_, Arc<installer::Manager>>,
     plan_id: String,
     approved: bool,
+    root_proof: Option<String>,
 ) -> Result<Vec<installer::InstallReceipt>, String> {
     let manager = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || manager.install(&plan_id, approved))
-        .await
-        .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        manager.install(&plan_id, approved, root_proof.as_deref())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 const GATEWAYS = {
   "0.2.3": { profile: "mall-lab", version: "0.2.3", url: "http://127.0.0.1:18765/mcp" },
   "0.2.4": { profile: "mall-reliability-024", version: "0.2.4", url: "http://127.0.0.1:18766/mcp" },
+  "0.2.5": { profile: "mall-hardening-025", version: "0.2.5", url: "http://127.0.0.1:18767/mcp" },
 };
 export const DEFAULT_CONTRACT = {
   workflowTool: "mall.workflow.complete",
@@ -21,7 +22,7 @@ export const DEFAULT_CONTRACT = {
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{3,111}$/;
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const ORDER = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
-const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract", "setup-only", "reliability-024"]);
+const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract", "setup-only", "reliability-024", "hardening-025"]);
 const SAFE_FIELDS = new Set([
   "ok", "code", "state", "status", "actor", "result", "operation",
   "run_id", "runId", "idempotency_key", "idempotencyKey", "operation_id", "operationId",
@@ -65,6 +66,8 @@ export async function options(argv, hostFlags) {
   ensure(ID.test(args["run-id"]) && ID.test(args["idempotency-key"]), "INVALID_RUN_OR_OPERATION_ID");
   ensure(args["setup-only"] === undefined || args["setup-only"] === "true", "INVALID_SETUP_ONLY_FLAG");
   ensure(args["reliability-024"] === undefined || args["reliability-024"] === "true", "INVALID_RELIABILITY_FLAG");
+  ensure(args["hardening-025"] === undefined || args["hardening-025"] === "true", "INVALID_HARDENING_FLAG");
+  ensure(!args["reliability-024"] || !args["hardening-025"], "CONFLICTING_GATEWAY_FLAGS");
   const contract = { ...DEFAULT_CONTRACT };
   if (args.contract) {
     const supplied = JSON.parse((await readFile(args.contract, "utf8")).replace(/^\uFEFF/, ""));
@@ -84,7 +87,7 @@ export async function options(argv, hostFlags) {
   for (const key of ["workflowOrderPath", "operationOrderPath"]) {
     ensure(contract[key] === null || typeof contract[key] === "string" && contract[key].split(".").every((field) => FIELD.test(field)), "INVALID_ORDER_PATH");
   }
-  const gateway = GATEWAYS[args["reliability-024"] === "true" ? "0.2.4" : "0.2.3"];
+  const gateway = GATEWAYS[args["hardening-025"] === "true" ? "0.2.5" : args["reliability-024"] === "true" ? "0.2.4" : "0.2.3"];
   return { ...args, out: resolve(args.out), contract, gateway, setupOnly: args["setup-only"] === "true" };
 }
 

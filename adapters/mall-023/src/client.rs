@@ -167,13 +167,18 @@ mod tests {
         let stream = loop {
             match listener.accept() {
                 Ok((socket, _)) => break socket,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < expires => {
+                Err(error)
+                    if error.kind() == std::io::ErrorKind::WouldBlock
+                        && Instant::now() < expires =>
+                {
                     thread::sleep(Duration::from_millis(20));
                 }
                 Err(error) => panic!("test request not received: {error}"),
             }
         };
-        stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
         let mut reader = BufReader::new(stream);
         let mut first = String::new();
         reader.read_line(&mut first).unwrap();
@@ -195,19 +200,44 @@ mod tests {
     async fn response_loss_does_not_retry_a_committed_post() {
         let server = TcpListener::bind("127.0.0.1:0").unwrap();
         server.set_nonblocking(true).unwrap();
-        let session = Session::local(&format!("http://{}/api/", server.local_addr().unwrap())).unwrap();
+        let session =
+            Session::local(&format!("http://{}/api/", server.local_addr().unwrap())).unwrap();
         let fixture = thread::spawn(move || {
             let (committed, first) = request(&server);
             assert!(first.starts_with("POST /api/fixture/write "));
             drop(committed);
             let (mut read, next) = request(&server);
-            assert!(next.starts_with("GET /api/fixture/read "), "Unexpected retry: {next}");
+            assert!(
+                next.starts_with("GET /api/fixture/read "),
+                "Unexpected retry: {next}"
+            );
             let body = br#"{"observedWrites":1}"#;
-            write!(read, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+            write!(
+                read,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            )
+            .unwrap();
             read.write_all(body).unwrap();
         });
-        assert!(session.post_json("fixture write", "fixture/write", &[], &json!({"synthetic": true})).await.is_err());
-        assert_eq!(session.get("fixture read", "fixture/read", &[]).await.unwrap()["observedWrites"], 1);
+        assert!(
+            session
+                .post_json(
+                    "fixture write",
+                    "fixture/write",
+                    &[],
+                    &json!({"synthetic": true})
+                )
+                .await
+                .is_err()
+        );
+        assert_eq!(
+            session
+                .get("fixture read", "fixture/read", &[])
+                .await
+                .unwrap()["observedWrites"],
+            1
+        );
         fixture.join().unwrap();
     }
 }

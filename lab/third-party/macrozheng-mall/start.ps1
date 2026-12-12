@@ -4,18 +4,22 @@ param(
     [ValidateSet('Prepare','Dependencies','Admin','Start','Status')] [string] $Action = 'Start',
     [ValidatePattern('^$|^http://(?:[0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}$')] [string] $RegistryProxy = '',
     [switch] $ReliabilityLab,
+    [switch] $HardeningLab,
     [string] $ArtifactSource = ''
 )
 
 $ErrorActionPreference = 'Stop'
-$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
-$project = if ($ReliabilityLab) { 'agentos-mall-reliability-024' } else { 'agentos-mall-lab' }
+if ($HardeningLab -and $ReliabilityLab) { throw 'Choose one explicit lab generation.' }
+$distro = if ($HardeningLab) { 'AgentOS-Mall-Hardening-025' } elseif ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+$project = if ($HardeningLab) { 'agentos-mall-hardening-025' } elseif ($ReliabilityLab) { 'agentos-mall-reliability-024' } else { 'agentos-mall-lab' }
 [string[]] $guestOptions = @()
 if ($ReliabilityLab) { $guestOptions += '--reliability-024' }
+if ($HardeningLab) { $guestOptions += '--hardening-025' }
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $run = Join-Path $lab 'run'
-$source = if ($ReliabilityLab -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+$source = if (($ReliabilityLab -or $HardeningLab) -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+if ($HardeningLab -and (Split-Path -Leaf $lab) -cne 'mall-025') { throw 'Hardening lab requires the mall-025 data directory.' }
 if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
 $envFile = Join-Path $run 'mall.env'
 $registered = @(& wsl.exe --list --quiet | ForEach-Object { $_.Replace([string][char]0, '').Trim() })
@@ -41,7 +45,7 @@ function Invoke-MallCompose([string[]] $ProjectArgs) {
         '--env-file', $envLinux, '-f', "$repoLinux/compose.yaml"
     )
     $override = Join-Path $run 'images.verified.json'
-    if ($ReliabilityLab -and (Test-Path -LiteralPath $override -PathType Leaf)) {
+    if (($ReliabilityLab -or $HardeningLab) -and (Test-Path -LiteralPath $override -PathType Leaf)) {
         $compose += @('-f', (Convert-ToGuestPath $override))
     }
     Invoke-GuestDocker ($compose + $ProjectArgs)
@@ -97,7 +101,7 @@ switch ($Action) {
         Invoke-MallCompose @('config', '--images')
     }
     'Dependencies' {
-        if (!$ReliabilityLab -or !(Test-Path -LiteralPath (Join-Path $run 'images.verified.json') -PathType Leaf)) {
+        if ((!$ReliabilityLab -and !$HardeningLab) -or !(Test-Path -LiteralPath (Join-Path $run 'images.verified.json') -PathType Leaf)) {
             Invoke-MallCompose @('pull', 'mysql', 'redis', 'mongo', 'rabbitmq', 'mall-admin', 'web')
         }
         Invoke-MallCompose @('up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '180', 'mysql', 'redis', 'mongo', 'rabbitmq')

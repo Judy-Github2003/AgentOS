@@ -2,6 +2,7 @@
 param(
     [string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-023",
     [switch] $ReliabilityLab,
+    [switch] $HardeningLab,
     [string] $DebianArchive = '',
     [string] $DebianMirrorRoot = ''
 )
@@ -11,9 +12,11 @@ $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $assets = Join-Path $lab 'assets'
 $store = Join-Path $lab 'wsl'
-$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+if ($HardeningLab -and $ReliabilityLab) { throw 'Choose one explicit lab generation.' }
+$distro = if ($HardeningLab) { 'AgentOS-Mall-Hardening-025' } elseif ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+if ($HardeningLab -and (Split-Path -Leaf $lab) -cne 'mall-025') { throw 'Hardening lab requires the mall-025 data directory.' }
 if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
-if (($DebianArchive -or $DebianMirrorRoot) -and !$ReliabilityLab) { throw 'Artifact reuse is available only for the reliability experiment.' }
+if (($DebianArchive -or $DebianMirrorRoot) -and !$ReliabilityLab -and !$HardeningLab) { throw 'Artifact reuse is available only for the reliability experiment.' }
 $registered = @(& wsl.exe --list --quiet | ForEach-Object { $_.Replace([string][char]0, '').Trim() })
 if ($LASTEXITCODE -ne 0 -or $registered -contains $distro -or (Test-Path -LiteralPath (Join-Path $store 'ext4.vhdx'))) {
     throw 'Dedicated distro or VHDX already exists. Keep it and use start.ps1 for subsequent runs.'
@@ -66,7 +69,9 @@ if test -n "$mirror"; then
 else set --; fi
 apt-get "$@" -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
 apt-get "$@" --yes --no-install-recommends --download-only install ca-certificates docker.io docker-cli docker-compose
-sha256sum /var/cache/apt/archives/*.deb > /opt/agentos-mall/evidence/debian-packages.sha256
+for archive in /var/cache/apt/archives/*.deb; do
+    if test -f "$archive"; then sha256sum "$archive"; fi
+done > /opt/agentos-mall/evidence/debian-packages.sha256
 apt-get "$@" --yes --no-install-recommends install ca-certificates docker.io docker-cli docker-compose
 dpkg-query -W > /opt/agentos-mall/evidence/debian-packages.tsv
 printf '%s\n' "$identity" > /opt/agentos-mall/dedicated-distro

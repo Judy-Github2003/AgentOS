@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][string] $Adapter,
     [Parameter(Mandatory)][string] $FrozenDiscovery,
     [Parameter(Mandatory)][string] $OutputDirectory,
-    [ValidateSet('0.2.3','0.2.4')][string] $Version = '0.2.3'
+    [ValidateSet('0.2.3','0.2.4','0.2.5')][string] $Version = '0.2.3'
 )
 
 $ErrorActionPreference = 'Stop'
