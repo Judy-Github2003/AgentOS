@@ -11,7 +11,12 @@ $hyperV = $features | Where-Object Name -eq 'Microsoft-Hyper-V-All' | Select-Obj
 $computer = Query 'SELECT HypervisorPresent FROM Win32_ComputerSystem' | Select-Object -First 1
 $processor = Query 'SELECT VirtualizationFirmwareEnabled FROM Win32_Processor' | Select-Object -First 1
 
+$inventory = $null
+if ($hyperV.InstallState -eq 1 -and (Get-Command Get-VM -ErrorAction SilentlyContinue)) {
+    try { $inventory = @(Get-VM -ErrorAction Stop).Count } catch {}
+}
 [ordered]@{
+    hyperVInventory = $inventory
     firmware = $processor.VirtualizationFirmwareEnabled
     hypervisor = $computer.HypervisorPresent
     vmp = if ($vmp) { [int]$vmp.InstallState } else { $null }

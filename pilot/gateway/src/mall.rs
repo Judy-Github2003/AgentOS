@@ -1,4 +1,4 @@
-use crate::{IDENTITIES, Result, atomic, complete, service_error};
+use crate::{IDENTITIES, Profile, Result, atomic, complete, service_error};
 use rmcp::{ErrorData, ServiceExt, model::*, transport::TokioChildProcess};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -15,7 +15,6 @@ use std::{
 use tokio::{process::Command, time::timeout};
 
 const ACP_ID: &str = "macrozheng.mall";
-const ACP_VERSION: &str = "0.2.3";
 const ADAPTER: &str = "agentos-mall-adapter.exe";
 const MANIFEST_LIMIT: u64 = 128 * 1024;
 const EVIDENCE_LIMIT: u64 = 16 * 1024 * 1024;
@@ -60,9 +59,9 @@ struct Manifest {
 }
 
 impl Manifest {
-    fn validate(&self) -> Result<()> {
+    fn validate(&self, profile: Profile) -> Result<()> {
         if self.id != ACP_ID
-            || self.version != ACP_VERSION
+            || self.version != profile.mall_version()
             || self.target_commits.backend != "dcaa93b3150352e5044708d7211b5bed0af4509f"
             || self.target_commits.admin != "81fc17e5a19f452bd854b106a9d59fa1ed5c7eac"
             || self.target_commits.storefront != "b1eb3cde1d74fbf62e72195bafd9322c8149f4c8"
@@ -177,14 +176,14 @@ fn trusted_evidence(dir: &Path, sha256: &str) -> PathBuf {
         .join(format!("discovery-{}.md", sha256.to_ascii_lowercase()))
 }
 
-fn active(dir: &Path) -> Result<Option<Manifest>> {
+fn active(dir: &Path, profile: Profile) -> Result<Option<Manifest>> {
     let bytes = match bounded_file(&activation(dir), MANIFEST_LIMIT) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(error.into()),
     };
     let manifest: Manifest = serde_json::from_slice(&bytes)?;
-    manifest.validate()?;
+    manifest.validate(profile)?;
     let evidence = bounded_file(
         &trusted_evidence(dir, &manifest.evidence_sha256),
         EVIDENCE_LIMIT,
@@ -195,11 +194,11 @@ fn active(dir: &Path) -> Result<Option<Manifest>> {
     Ok(Some(manifest))
 }
 
-pub(super) fn install(dir: &Path, input: &Path) -> Result<Value> {
+pub(super) fn install(dir: &Path, profile: Profile, input: &Path) -> Result<Value> {
     let input = input.canonicalize()?;
     let bytes = bounded_file(&input, MANIFEST_LIMIT)?;
     let manifest: Manifest = serde_json::from_slice(&bytes)?;
-    manifest.validate()?;
+    manifest.validate(profile)?;
     adapter_path(&manifest.adapter_sha256)?;
 
     let parent = input
@@ -266,11 +265,12 @@ fn builtin_tools() -> Vec<Tool> {
 
 pub(super) async fn list(
     dir: &Path,
+    profile: Profile,
     actor: &str,
     write_allowed: bool,
 ) -> std::result::Result<ListToolsResult, ErrorData> {
     let mut tools = builtin_tools();
-    let Some(manifest) = active(dir).map_err(|_| service_error())? else {
+    let Some(manifest) = active(dir, profile).map_err(|_| service_error())? else {
         return Ok(ListToolsResult::with_all_items(tools));
     };
     let transport = adapter(dir, actor, write_allowed, &manifest).map_err(|_| service_error())?;
@@ -302,6 +302,7 @@ pub(super) async fn list(
 
 pub(super) async fn call(
     dir: &Path,
+    profile: Profile,
     actor: &str,
     write_allowed: bool,
     request: CallToolRequestParams,
@@ -312,13 +313,13 @@ pub(super) async fn call(
             None,
         ));
     }
-    let manifest = active(dir).map_err(|_| service_error())?;
+    let manifest = active(dir, profile).map_err(|_| service_error())?;
     match request.name.as_ref() {
         "runtime.health" => {
             let registered = manifest.is_some();
             return Ok(CallToolResult::structured(json!({
                 "ok": true,
-                "result": {"version": ACP_VERSION, "profile": "mall-lab", "acpRegistered": registered}
+                "result": {"version": profile.mall_version(), "profile": profile.name(), "acpRegistered": registered}
             })));
         }
         "acp.list" => {

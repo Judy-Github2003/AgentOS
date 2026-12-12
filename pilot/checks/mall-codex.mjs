@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { SOCKET, descriptor, ensure, options, runTrial, unwrap } from "./mall-harness-common.mjs";
+import { descriptor, ensure, options, runTrial, unwrap } from "./mall-harness-common.mjs";
 
 const usage = "node mall-codex.mjs --codex <codex.exe> --profile <generated lab config.toml> --run-id <synthetic id> --idempotency-key <operation key> --out <directory> [--contract <JSON>] [--setup-only true]";
 if (process.argv.length === 3 && process.argv[2] === "--help") {
@@ -19,7 +19,7 @@ async function start() {
     const profile = (await readFile(config.profile, "utf8")).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trim();
     const expected = [
       "[mcp_servers.agentos]",
-      'url = "' + SOCKET + '"',
+      'url = "' + config.gateway.url + '"',
       'bearer_token_env_var = "AGENTOS_CODEX_TOKEN"',
     ].join("\n");
     ensure(profile === expected, "EXPECTED_STANDALONE_MALL_CODEX_PROFILE");

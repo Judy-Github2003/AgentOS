@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "id": "macrozheng.mall",
+  "version": "0.2.4",
+  "target": {
+    "product": "macrozheng mall and its admin and storefront frontends",
+    "productVersionRange": "*",
+    "testedBuilds": [
+      {
+        "component": "backend",
+        "revision": "dcaa93b3150352e5044708d7211b5bed0af4509f"
+      },
+      {
+        "component": "admin",
+        "revision": "81fc17e5a19f452bd854b106a9d59fa1ed5c7eac"
+      },
+      {
+        "component": "storefront",
+        "revision": "b1eb3cde1d74fbf62e72195bafd9322c8149f4c8"
+      }
+    ],
+    "requiredModules": [
+      "mall-admin",
+      "mall-portal",
+      "admin frontend",
+      "H5 storefront",
+      "local simulated payment",
+      "independent SELECT-only MySQL account"
+    ],
+    "knownLimitations": [
+      "Only the three pinned commits comprise the exercised reference. No wider product version range was verified.",
+      "The browser freeze captured the upstream tracking and session time-zone differences.",
+      "The generated adapter and verifier deny all actions until implemented and qualified."
+    ],
+    "migrationNotes": [
+      "Carry the frozen commit references, stable actor identities and existing idempotency journal into compatibility review.",
+      "Regenerate and re-review after changing the tool schemas or target commits."
+    ]
+  },
+  "freeze": {
+    "manifest": "SHA256SUMS.txt",
+    "redactionReviewed": true,
+    "manifestSha256": "9596300f6b2eb92da0fdbe3c443e0fcebfa1ca598b599b57cc01f29ee5a78390",
+    "observations": [
+      {
+        "id": "workflow",
+        "kind": "browserReport",
+        "path": "BROWSER-DISCOVERY.md",
+        "observation": "Both browser surfaces showed the same synthetic order received. Raw browser shipment and timestamp differences remain visible."
+      },
+      {
+        "id": "product",
+        "kind": "accessibilityTree",
+        "path": "evidence/07-admin-product-sku-readback.ax.yaml",
+        "observation": "The exact product and variant were available at the observed price and stock."
+      },
+      {
+        "id": "cart",
+        "kind": "dom",
+        "path": "evidence/10-h5-cart-quantity-two-readback.dom.json",
+        "observation": "Two units and CNY 39.80 were visible in the cart."
+      },
+      {
+        "id": "checkout",
+        "kind": "screenshot",
+        "path": "evidence/11-h5-checkout-preview.png",
+        "observation": "The checkout preview displayed the synthetic address, two units, zero freight and currency total."
+      },
+      {
+        "id": "portal-network",
+        "kind": "networkMetadata",
+        "path": "evidence/h5-network.jsonl",
+        "observation": "Redacted path/method, HTTP status and correlation IDs were recorded for the checkout, simulated payment and receipt routes."
+      },
+      {
+        "id": "admin-network",
+        "kind": "networkMetadata",
+        "path": "evidence/admin-network.jsonl",
+        "observation": "Redacted path/method, HTTP status and correlation IDs were recorded for product creation, shipment and order detail."
+      },
+      {
+        "id": "shipment",
+        "kind": "accessibilityTree",
+        "path": "evidence/11-admin-shipment-fields.ax.yaml",
+        "observation": "The entered synthetic tracking reference differed from the order number later displayed in the browser."
+      },
+      {
+        "id": "confirmed",
+        "kind": "dom",
+        "path": "evidence/14-admin-admin-receipt-readback.dom.json",
+        "observation": "The admin detail showed the observed received state and raw timeline values."
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "product",
+      "meaning": "Published synthetic catalog item and variant",
+      "identityFields": [
+        "productSn",
+        "skuCode"
+      ]
+    },
+    {
+      "id": "cart-line",
+      "meaning": "Synthetic customer's cart item",
+      "identityFields": [
+        "memberId",
+        "productSkuId"
+      ]
+    },
+    {
+      "id": "order",
+      "meaning": "Locally simulated customer order",
+      "identityFields": [
+        "orderSn",
+        "id"
+      ]
+    },
+    {
+      "id": "workflow-run",
+      "meaning": "Authenticated caller's adapter operation row",
+      "identityFields": [
+        "actor",
+        "idempotencyKey",
+        "runId"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "mall-observed-fulfilment",
+      "description": "Frozen browser workflow from product creation through receipt",
+      "steps": [
+        "product.create",
+        "cart.update",
+        "order.create",
+        "order.simulate-payment",
+        "order.ship",
+        "order.receive"
+      ]
+    },
+    {
+      "id": "reference-mcp-and-readback",
+      "description": "0.2.3 MCP reference integration for a synthetic workflow and independent observations",
+      "steps": [
+        "mall.workflow.complete",
+        "mall.operation.get",
+        "mall.admin.order.get"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "product.create",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/api/product/create",
+        "sourceReview": "The pinned admin reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "product",
+        "admin-network"
+      ],
+      "transitions": [
+        "not-found",
+        "listed"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "cart.update",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "GET",
+        "path": "/api/cart/update/quantity",
+        "sourceReview": "The pinned storefront reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "cart",
+        "portal-network"
+      ],
+      "transitions": [
+        "quantity-one",
+        "quantity-two"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "order.create",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/api/order/generateOrder",
+        "sourceReview": "The pinned storefront reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "checkout",
+        "portal-network"
+      ],
+      "transitions": [
+        "checkout-confirmed",
+        "awaiting-payment"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "order.simulate-payment",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/api/order/paySuccess",
+        "sourceReview": "The pinned storefront reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "workflow",
+        "portal-network"
+      ],
+      "transitions": [
+        "awaiting-payment",
+        "awaiting-shipment"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "order.ship",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/api/order/update/delivery",
+        "sourceReview": "The pinned admin reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "shipment",
+        "admin-network"
+      ],
+      "transitions": [
+        "awaiting-shipment",
+        "awaiting-receipt"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "order.receive",
+      "status": "MAPPED",
+      "tool": null,
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/api/order/confirmReceiveOrder",
+        "sourceReview": "The pinned storefront reference and frozen redacted browser request metadata. This path is a lab proxy route."
+      },
+      "observations": [
+        "confirmed",
+        "portal-network"
+      ],
+      "transitions": [
+        "awaiting-receipt",
+        "received"
+      ],
+      "permissions": "Use a permitted synthetic lab actor or customer session defined by the operation.",
+      "idempotency": "Use the reference operation journal. Prove the outcome before resuming an uncertain write.",
+      "verification": "Read back the expected state independently from the MCP result.",
+      "example": null
+    },
+    {
+      "id": "mall.workflow.complete",
+      "status": "IMPLEMENTED",
+      "tool": {
+        "name": "mall.workflow.complete",
+        "description": "Run the complete synthetic Mall purchase, simulated local payment, shipment and receipt inside the dedicated lab. Retry only with the same idempotency key.",
+        "mutating": true,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency_key": {
+              "maxLength": 80,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            "run_id": {
+              "maxLength": 37,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "run_id",
+            "idempotency_key"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "MCP",
+        "path": "mall.workflow.complete",
+        "sourceReview": "AgentOS 0.2.3 verified lab adapter source at adapters/mall-023 and the recorded tools.json from its validated package."
+      },
+      "observations": [
+        "workflow",
+        "checkout",
+        "shipment",
+        "confirmed"
+      ],
+      "transitions": [
+        "not-started",
+        "received"
+      ],
+      "permissions": "Use the isolated synthetic Mall actor with explicit workflow capability.",
+      "idempotency": "Use a stable actor-bound idempotency key and check UNKNOWN before retrying.",
+      "verification": "SELECT-only receipt must match amount, SKU and quantity, stock, address, tracking and chronological state.",
+      "example": {
+        "run_id": "FIXTURE-MALL-REFERENCE-024",
+        "idempotency_key": "fixture-reference-024"
+      }
+    },
+    {
+      "id": "mall.operation.get",
+      "status": "IMPLEMENTED",
+      "tool": {
+        "name": "mall.operation.get",
+        "description": "Read the authenticated Host's Mall workflow journal without repeating business operations.",
+        "mutating": false,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency_key": {
+              "maxLength": 80,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "idempotency_key"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "MCP",
+        "path": "mall.operation.get",
+        "sourceReview": "AgentOS 0.2.3 verified lab adapter source at adapters/mall-023 and the recorded tools.json from its validated package."
+      },
+      "observations": [
+        "workflow",
+        "confirmed"
+      ],
+      "transitions": [
+        "journal-located",
+        "state-read"
+      ],
+      "permissions": "Verify scope before reads. Reference only the authenticated Host's operation.",
+      "idempotency": "Confirm the durable journal entries without executing a business write.",
+      "verification": "Compare actor ownership and returned workflow state against the independent test receipt or expected durable journal state.",
+      "example": {
+        "idempotency_key": "fixture-reference-024"
+      }
+    },
+    {
+      "id": "mall.operation.reconcile",
+      "status": "IMPLEMENTED",
+      "tool": {
+        "name": "mall.operation.reconcile",
+        "description": "Reconcile an uncertain Mall workflow using read-only upstream order evidence and record the outcome.",
+        "mutating": true,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency_key": {
+              "maxLength": 80,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "idempotency_key"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "MCP",
+        "path": "mall.operation.reconcile",
+        "sourceReview": "AgentOS 0.2.3 verified lab adapter source at adapters/mall-023 and the recorded tools.json from its validated package."
+      },
+      "observations": [
+        "workflow",
+        "confirmed"
+      ],
+      "transitions": [
+        "journal-located",
+        "state-read"
+      ],
+      "permissions": "Verify scope before reads. Reference only the authenticated Host's operation.",
+      "idempotency": "Confirm the durable journal entries without executing a business write.",
+      "verification": "Compare actor ownership and returned workflow state against the independent test receipt or expected durable journal state.",
+      "example": {
+        "idempotency_key": "fixture-reference-024"
+      }
+    },
+    {
+      "id": "mall.admin.order.get",
+      "status": "IMPLEMENTED",
+      "tool": {
+        "name": "mall.admin.order.get",
+        "description": "Read the final local Mall order fields for the authenticated Host's synthetic run.",
+        "mutating": false,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency_key": {
+              "maxLength": 80,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "idempotency_key"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "MCP",
+        "path": "mall.admin.order.get",
+        "sourceReview": "AgentOS 0.2.3 verified lab adapter source at adapters/mall-023 and the recorded tools.json from its validated package."
+      },
+      "observations": [
+        "workflow",
+        "confirmed"
+      ],
+      "transitions": [
+        "journal-located",
+        "state-read"
+      ],
+      "permissions": "Verify scope before reads. Reference only the authenticated Host's operation.",
+      "idempotency": "Confirm the durable journal entries without executing a business write.",
+      "verification": "Compare actor ownership and returned workflow state against the independent test receipt or expected durable journal state.",
+      "example": {
+        "idempotency_key": "fixture-reference-024"
+      }
+    },
+    {
+      "id": "real-payment",
+      "status": "UNSUPPORTED",
+      "tool": null,
+      "candidateInterface": null,
+      "observations": [],
+      "transitions": [],
+      "permissions": "Synthetic lab only.",
+      "idempotency": "None for this capability.",
+      "verification": "Out of reference scope.",
+      "example": null
+    }
+  ],
+  "independentVerifier": {
+    "oracle": "Read-only MySQL account scoped to the isolated Mall lab schema",
+    "trustBoundary": "Use a SELECT-only identity separate from the business write path and do not take the MCP response as proof.",
+    "checks": [
+      "Exactly one order per run; final received state",
+      "Matching SKU, quantity, unit price and total",
+      "Inventory decreases once with no locked stock",
+      "Exact delivery company, tracking identifier, and synthetic address",
+      "Monotonic order, pay, shipment and receipt timestamps"
+    ]
+  },
+  "licenses": [
+    {
+      "component": "mall",
+      "identifier": "Apache-2.0",
+      "source": "https://github.com/macrozheng/mall/blob/dcaa93b3150352e5044708d7211b5bed0af4509f/LICENSE"
+    },
+    {
+      "component": "mall-admin-web",
+      "identifier": "Apache-2.0",
+      "source": "https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/LICENSE"
+    },
+    {
+      "component": "mall-app-web",
+      "identifier": "Apache-2.0",
+      "source": "https://github.com/macrozheng/mall-app-web/blob/b1eb3cde1d74fbf62e72195bafd9322c8149f4c8/LICENSE"
+    }
+  ]
+}

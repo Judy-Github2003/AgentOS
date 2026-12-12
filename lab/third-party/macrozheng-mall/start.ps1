@@ -2,15 +2,21 @@
 param(
     [string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-023",
     [ValidateSet('Prepare','Dependencies','Admin','Start','Status')] [string] $Action = 'Start',
-    [ValidatePattern('^$|^http://(?:[0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}$')] [string] $RegistryProxy = ''
+    [ValidatePattern('^$|^http://(?:[0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}$')] [string] $RegistryProxy = '',
+    [switch] $ReliabilityLab,
+    [string] $ArtifactSource = ''
 )
 
 $ErrorActionPreference = 'Stop'
-$distro = 'AgentOS-Mall-Lab'
+$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+$project = if ($ReliabilityLab) { 'agentos-mall-reliability-024' } else { 'agentos-mall-lab' }
+[string[]] $guestOptions = @()
+if ($ReliabilityLab) { $guestOptions += '--reliability-024' }
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $run = Join-Path $lab 'run'
-$source = Join-Path $lab 'source'
+$source = if ($ReliabilityLab -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
 $envFile = Join-Path $run 'mall.env'
 $registered = @(& wsl.exe --list --quiet | ForEach-Object { $_.Replace([string][char]0, '').Trim() })
 if ($LASTEXITCODE -ne 0 -or $registered -cnotcontains $distro) { throw 'Dedicated WSL distro is required.' }
@@ -26,14 +32,19 @@ $envLinux = Convert-ToGuestPath $envFile
 $guestDocker = "$repoLinux/guest-docker.sh"
 
 function Invoke-GuestDocker([string[]] $DockerArgs) {
-    & wsl.exe -d $distro --user root --exec /bin/bash $guestDocker @DockerArgs
+    & wsl.exe -d $distro --user root --exec /bin/bash $guestDocker @guestOptions @DockerArgs
     if ($LASTEXITCODE -ne 0) { throw "Dedicated Docker command failed ($LASTEXITCODE)." }
 }
 function Invoke-MallCompose([string[]] $ProjectArgs) {
-    Invoke-GuestDocker (@(
-        'compose', '--project-name', 'agentos-mall-lab', '--project-directory', $repoLinux,
+    $compose = @(
+        'compose', '--project-name', $project, '--project-directory', $repoLinux,
         '--env-file', $envLinux, '-f', "$repoLinux/compose.yaml"
-    ) + $ProjectArgs)
+    )
+    $override = Join-Path $run 'images.verified.json'
+    if ($ReliabilityLab -and (Test-Path -LiteralPath $override -PathType Leaf)) {
+        $compose += @('-f', (Convert-ToGuestPath $override))
+    }
+    Invoke-GuestDocker ($compose + $ProjectArgs)
 }
 function Sync-Ui([string] $Built, [string] $Private) {
     if (!(Test-Path -LiteralPath (Join-Path $Built 'index.html'))) { throw "Built frontend is missing at $Built." }
@@ -86,8 +97,10 @@ switch ($Action) {
         Invoke-MallCompose @('config', '--images')
     }
     'Dependencies' {
-        Invoke-MallCompose @('pull', 'mysql', 'redis', 'mongo', 'rabbitmq', 'mall-admin', 'web')
-        Invoke-MallCompose @('up', '-d', '--wait', '--wait-timeout', '180', 'mysql', 'redis', 'mongo', 'rabbitmq')
+        if (!$ReliabilityLab -or !(Test-Path -LiteralPath (Join-Path $run 'images.verified.json') -PathType Leaf)) {
+            Invoke-MallCompose @('pull', 'mysql', 'redis', 'mongo', 'rabbitmq', 'mall-admin', 'web')
+        }
+        Invoke-MallCompose @('up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '180', 'mysql', 'redis', 'mongo', 'rabbitmq')
     }
     'Admin' {
         Sync-Backend 'mall-admin'

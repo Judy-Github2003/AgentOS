@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string] $Adapter,
     [Parameter(Mandatory)][string] $FrozenDiscovery,
-    [Parameter(Mandatory)][string] $OutputDirectory
+    [Parameter(Mandatory)][string] $OutputDirectory,
+    [ValidateSet('0.2.3','0.2.4')][string] $Version = '0.2.3'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,7 +38,7 @@ $evidenceFile = Join-Path $out 'discovery-report.md'
 Copy-Item -LiteralPath $report -Destination $evidenceFile
 $manifest = [ordered]@{
     id = 'macrozheng.mall'
-    version = '0.2.3'
+    version = $Version
     targetCommits = [ordered]@{
         backend = 'dcaa93b3150352e5044708d7211b5bed0af4509f'
         admin = '81fc17e5a19f452bd854b106a9d59fa1ed5c7eac'

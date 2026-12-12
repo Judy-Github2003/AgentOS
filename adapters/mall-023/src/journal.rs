@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use std::{
-    fs::{self, File, OpenOptions},
+    fs::{self, File, OpenOptions, TryLockError},
     io::{self, Write},
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
@@ -24,6 +24,12 @@ pub struct Record {
     pub idempotency_key: String,
     pub state: State,
     pub phase: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adapter_pid: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checkpoints: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recovered_responses: Vec<String>,
     pub evidence: Map<String, Value>,
     pub value: Option<Value>,
 }
@@ -48,7 +54,12 @@ pub struct Lease {
 impl Lease {
     pub fn checkpoint(&mut self, phase: &str) -> Result<(), String> {
         self.record.phase = phase.into();
+        self.record.checkpoints.push(phase.into());
         save(&self.path, &self.record)
+    }
+
+    pub fn recovered(&mut self, phase: &str) {
+        self.record.recovered_responses.push(phase.into());
     }
 
     pub fn unknown(mut self) -> Result<Record, String> {
@@ -82,8 +93,9 @@ pub fn begin(root: &Path, actor: &str, run: &str, key: &str) -> Result<Start, St
     validate(run, 8, 37)?;
     validate(key, 8, 80)?;
     fs::create_dir_all(root).map_err(io_error)?;
-    let lock = lock(root)?;
     let path = operation_path(root, actor, key);
+    let lock = try_operation_lock(&path)?
+        .ok_or("operation_busy: the same Mall operation is active; retry with the same key")?;
     if let Some(mut existing) = load::<Record>(&path)? {
         if existing.run_id != run {
             return Err("idempotency_conflict: the key belongs to a different run".into());
@@ -95,6 +107,10 @@ pub fn begin(root: &Path, actor: &str, run: &str, key: &str) -> Result<Start, St
         return Ok(Start::Seen(existing));
     }
     let index = root.join(format!("run-{}.json", digest(run.as_bytes())));
+    // Only the ownership reservation is serialized for a run. Independent
+    // operations retain their own lock for the duration of upstream work.
+    let owner_lock = open_lock(&index)?;
+    owner_lock.lock().map_err(io_error)?;
     if let Some(owner) = load::<RunOwner>(&index)? {
         if owner.actor != actor || owner.idempotency_key != key {
             return Err("run_conflict: the run already belongs to an existing operation".into());
@@ -117,6 +133,9 @@ pub fn begin(root: &Path, actor: &str, run: &str, key: &str) -> Result<Start, St
             idempotency_key: key.into(),
             state: State::Running,
             phase: "initialized".into(),
+            adapter_pid: Some(std::process::id()),
+            checkpoints: vec!["initialized".into()],
+            recovered_responses: Vec::new(),
             evidence: Map::new(),
             value: None,
         },
@@ -131,7 +150,7 @@ pub fn get(root: &Path, actor: &str, key: &str) -> Result<Option<Record>, String
         return Ok(None);
     };
     if record.state == State::Running
-        && let Ok(_exclusive) = lock(root)
+        && let Some(_exclusive) = try_operation_lock(&path)?
     {
         record = load(&path)?.ok_or("operation record disappeared")?;
         if record.state == State::Running {
@@ -144,8 +163,12 @@ pub fn get(root: &Path, actor: &str, key: &str) -> Result<Option<Record>, String
 
 pub fn reconcile(root: &Path, actor: &str, key: &str) -> Result<Lease, String> {
     validate(key, 8, 80)?;
-    let lock = lock(root)?;
     let path = operation_path(root, actor, key);
+    if !path.is_file() {
+        return Err("operation unknown".into());
+    }
+    let lock = try_operation_lock(&path)?
+        .ok_or("operation_busy: the same Mall operation is active; retry with the same key")?;
     let mut existing = load::<Record>(&path)?.ok_or("operation unknown")?;
     if existing.state == State::Running {
         existing.state = State::Unknown;
@@ -166,16 +189,22 @@ fn leased(lock: File, path: PathBuf, record: Record) -> Result<Lease, String> {
     })
 }
 
-fn lock(root: &Path) -> Result<File, String> {
-    let file = OpenOptions::new()
+fn open_lock(path: &Path) -> Result<File, String> {
+    OpenOptions::new()
         .create(true)
         .truncate(false)
         .write(true)
-        .open(root.join("journal.lock"))
-        .map_err(io_error)?;
-    file.try_lock()
-        .map_err(|_| "another Mall operation is active; retry with the same key")?;
-    Ok(file)
+        .open(path.with_extension("lock"))
+        .map_err(io_error)
+}
+
+fn try_operation_lock(path: &Path) -> Result<Option<File>, String> {
+    let file = open_lock(path)?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => Ok(None),
+        Err(TryLockError::Error(error)) => Err(io_error(error)),
+    }
 }
 
 fn operation_path(root: &Path, actor: &str, key: &str) -> PathBuf {
@@ -228,6 +257,7 @@ fn io_error(error: io::Error) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+    use std::sync::{Arc, Barrier};
 
     struct TestRoot(PathBuf);
     impl TestRoot {
@@ -266,6 +296,54 @@ mod tests {
         assert!(begin(&root.0, "codex", "MALL-RUN-02", "MALL-KEY-01").is_err());
         assert!(begin(&root.0, "deepseek", "MALL-RUN-01", "MALL-KEY-02").is_err());
         assert!(get(&root.0, "deepseek", "MALL-KEY-01").unwrap().is_none());
+    }
+
+    #[test]
+    fn permits_independent_leases_and_excludes_same_key() {
+        let root = TestRoot::new();
+        let Start::Run(left) = begin(&root.0, "codex", "MALL-RUN-01", "MALL-KEY-01").unwrap() else {
+            panic!("first lease missing");
+        };
+        let Start::Run(right) = begin(&root.0, "codex", "MALL-RUN-02", "MALL-KEY-02").unwrap() else {
+            panic!("independent lease missing");
+        };
+        assert!(begin(&root.0, "codex", "MALL-RUN-01", "MALL-KEY-01").is_err());
+        assert!(reconcile(&root.0, "codex", "MALL-KEY-01").is_err());
+        assert!(get(&root.0, "codex", "MALL-KEY-01").unwrap().unwrap().state == State::Running);
+        drop(left);
+        assert!(get(&root.0, "codex", "MALL-KEY-01").unwrap().unwrap().state == State::Unknown);
+        assert!(get(&root.0, "codex", "MALL-KEY-02").unwrap().unwrap().state == State::Running);
+        right.success(json!({"order_id": 123})).unwrap();
+    }
+
+    #[test]
+    fn cross_host_reservation_has_one_winner() {
+        let root = TestRoot::new();
+        let start = Arc::new(Barrier::new(2));
+        let outcomes = std::thread::scope(|scope| {
+            let attempts: Vec<_> = ["codex", "deepseek"].into_iter().map(|actor| {
+                let signal = Arc::clone(&start);
+                let path = &root.0;
+                scope.spawn(move || {
+                    signal.wait();
+                    begin(path, actor, "MALL-RUN-01", "MALL-KEY-01")
+                })
+            }).collect();
+            attempts.into_iter().map(|call| call.join().unwrap()).collect::<Vec<_>>()
+        });
+        assert_eq!(outcomes.iter().filter(|result| matches!(result, Ok(Start::Run(_)))).count(), 1);
+        assert_eq!(outcomes.iter().filter(|result| result.as_ref().is_err_and(|error| error.starts_with("run_conflict"))).count(), 1);
+    }
+
+    #[test]
+    fn corrupt_fixture_fails_closed_without_recreating_an_operation() {
+        let fixture = TestRoot::new();
+        fs::create_dir_all(&fixture.0).unwrap();
+        let path = operation_path(&fixture.0, "codex", "MALL-KEY-01");
+        fs::write(&path, b"{broken fixture").unwrap();
+        assert!(begin(&fixture.0, "codex", "MALL-RUN-01", "MALL-KEY-01").is_err());
+        assert!(get(&fixture.0, "codex", "MALL-KEY-01").is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"{broken fixture");
     }
 
     #[test]

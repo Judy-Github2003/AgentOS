@@ -1,25 +1,32 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod environment;
 mod installer;
+mod snapshots;
 
 use std::{os::windows::process::CommandExt, process::Command, sync::Arc};
 #[tauri::command]
 async fn control(action: String, bundle: Option<String>) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let gateway = match action.as_str() {
-            "gateway-start" | "providers" | "policy" | "audit" | "connections" => Some(vec![action.clone()]),
+            "gateway-start" | "providers" | "policy" | "audit" | "connections" => {
+                Some(vec![action.clone()])
+            }
             "client-http" | "client-stdio" | "client-external" => Some(vec![
                 "client".into(),
                 bundle.clone().ok_or("请求为空")?,
                 action.trim_start_matches("client-").into(),
             ]),
             "connection-save" | "connection-remove" => Some(vec![
-                "connection".into(),action.trim_start_matches("connection-").into(),
+                "connection".into(),
+                action.trim_start_matches("connection-").into(),
                 bundle.clone().ok_or("连接参数为空")?,
             ]),
             "profile-test" => {
-                let host=bundle.as_deref().filter(|s| matches!(*s,"codex"|"deepseek"|"claude")).ok_or("未知 AI 客户端")?;
-                Some(vec![action.clone(),host.into()])
+                let host = bundle
+                    .as_deref()
+                    .filter(|s| matches!(*s, "codex" | "deepseek" | "claude"))
+                    .ok_or("未知 AI 客户端")?;
+                Some(vec![action.clone(), host.into()])
             }
             "profile" | "profile-user" | "permission" => {
                 let value: serde_json::Value =
@@ -125,21 +132,68 @@ async fn control(action: String, bundle: Option<String>) -> Result<String, Strin
 async fn environment_scan(
     profile: Option<String>,
     distro: Option<String>,
-) -> Result<environment::Snapshot, String> {
-    tauri::async_runtime::spawn_blocking(move || environment::scan(profile.as_deref(), distro.as_deref()))
-        .await
-        .map_err(|error| error.to_string())?
+    include_stopped: Option<bool>,
+    validate_owned: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let snapshot = environment::scan(
+            profile.as_deref(),
+            distro.as_deref(),
+            include_stopped.unwrap_or(false),
+            validate_owned.unwrap_or(false),
+        )?;
+        let mut value = serde_json::to_value(&snapshot).map_err(|error| error.to_string())?;
+        match snapshots::store(&snapshot, &installer::history().unwrap_or_default()) {
+            Ok(id) => value["snapshotId"] = id.into(),
+            Err(error) => value["snapshotWarning"] = error.into(),
+        }
+        Ok(value)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn environment_catalog(component_id: Option<String>) -> Result<serde_json::Value, String> {
+    environment::catalog(component_id.as_deref())
+}
+
+#[tauri::command]
+fn environment_dependencies(component_ids: Vec<String>) -> Result<Vec<String>, String> {
+    environment::dependency_order(&component_ids)
+}
+
+#[tauri::command]
+fn environment_snapshot_list() -> Result<Vec<serde_json::Value>, String> {
+    snapshots::list()
+}
+
+#[tauri::command]
+fn environment_snapshot_diff(before: String, after: String) -> Result<serde_json::Value, String> {
+    snapshots::diff(&before, &after)
 }
 
 #[tauri::command]
 async fn environment_plan(
     state: tauri::State<'_, Arc<installer::Manager>>,
     component_ids: Vec<String>,
+    distro: Option<String>,
 ) -> Result<installer::InstallPlan, String> {
     let manager = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || manager.plan(component_ids))
-        .await
-        .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        let ordered = environment::dependency_order(&component_ids)?;
+        manager.plan_for(ordered, distro)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn environment_cancel(
+    state: tauri::State<'_, Arc<installer::Manager>>,
+    plan_id: String,
+) -> Result<bool, String> {
+    state.cancel(&plan_id)
 }
 
 #[tauri::command]
@@ -168,8 +222,17 @@ fn main() {
     tauri::Builder::default()
         .manage(Arc::new(installer::Manager::default()))
         .invoke_handler(tauri::generate_handler![
-            control, environment_scan, environment_plan, environment_install, environment_history,
-            environment_export
+            control,
+            environment_scan,
+            environment_plan,
+            environment_install,
+            environment_history,
+            environment_export,
+            environment_snapshot_list,
+            environment_snapshot_diff,
+            environment_cancel,
+            environment_catalog,
+            environment_dependencies
         ])
         .run(tauri::generate_context!())
         .expect("Studio launch");

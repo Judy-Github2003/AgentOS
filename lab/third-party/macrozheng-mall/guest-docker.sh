@@ -7,9 +7,16 @@ pidfile=/run/agentos-mall/docker.pid
 data=/var/lib/agentos-mall/docker
 config=/run/agentos-mall/docker-cli
 
-# The installer creates this file exclusively inside AgentOS-Mall-Lab.
+identity=AgentOS-Mall-Lab
+address_pool=172.31.232.0/21
+if [[ "${1:-}" == --reliability-024 ]]; then
+    identity=AgentOS-Mall-Reliability-024
+    address_pool=172.30.224.0/21
+    shift
+fi
+# Each suite supplies an identity matching its own WSL installation.
 [[ -f "$runtime/dedicated-distro" ]] || { echo 'Dedicated Mall distro required.' >&2; exit 1; }
-[[ $(cat "$runtime/dedicated-distro") == 'AgentOS-Mall-Lab' ]] || exit 1
+[[ $(cat "$runtime/dedicated-distro") == "$identity" ]] || exit 1
 install -d -m 0700 "$runtime/evidence" /run/agentos-mall "$data" "$config"
 unset DOCKER_CONTEXT DOCKER_HOST DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 client=(docker --host "unix://$socket" --config "$config")
@@ -29,7 +36,7 @@ if [[ "${1:-}" == "start" ]]; then
             --ip6tables=false \
             --ip-forward=false \
             --bridge=none \
-            --default-address-pool base=172.31.232.0/21,size=27 \
+            --default-address-pool "base=$address_pool,size=27" \
             --pidfile="$pidfile" \
             >>"$runtime/evidence/dockerd.log" 2>&1 </dev/null &
         for ((attempt=0; attempt<25; attempt++)); do

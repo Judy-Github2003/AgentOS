@@ -2,15 +2,18 @@
 param(
     [string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-023",
     [ValidateRange(1024,65535)] [int] $AdminPort = 18837,
-    [ValidateRange(1024,65535)] [int] $PortalPort = 18838
+    [ValidateRange(1024,65535)] [int] $PortalPort = 18838,
+    [switch] $ReliabilityLab,
+    [string] $ArtifactSource = ""
 )
 
 $ErrorActionPreference = 'Stop'
-$distro = 'AgentOS-Mall-Lab'
+$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $run = Join-Path $lab 'run'
-$source = Join-Path $lab 'source'
+$source = if ($ReliabilityLab -and $ArtifactSource) { [IO.Path]::GetFullPath($ArtifactSource) } else { Join-Path $lab 'source' }
+if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
 if ($AdminPort -eq $PortalPort) { throw 'Choose separate admin and storefront ports.' }
 
 $pins = @{

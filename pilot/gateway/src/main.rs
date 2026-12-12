@@ -56,17 +56,36 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 enum Profile {
     Pilot,
     Mall,
+    MallReliability,
 }
 
 impl Profile {
-    fn from_env(relay_mall_explicit: bool) -> Result<Self> {
-        if relay_mall_explicit {
-            return Ok(Self::Mall);
-        }
-        match env::var("AGENTOS_GATEWAY_PROFILE").as_deref() {
-            Ok("mall-lab") => Ok(Self::Mall),
-            Ok("pilot") | Err(env::VarError::NotPresent) => Ok(Self::Pilot),
+    fn from_name(value: &str) -> Result<Self> {
+        match value {
+            "mall-lab" => Ok(Self::Mall),
+            "mall-reliability-024" => Ok(Self::MallReliability),
+            "pilot" => Ok(Self::Pilot),
             _ => Err("Unknown AGENTOS_GATEWAY_PROFILE".into()),
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Pilot => "pilot",
+            Self::Mall => "mall-lab",
+            Self::MallReliability => "mall-reliability-024",
+        }
+    }
+
+    fn is_mall(self) -> bool {
+        self != Self::Pilot
+    }
+
+    fn mall_version(self) -> &'static str {
+        match self {
+            Self::Mall => "0.2.3",
+            Self::MallReliability => "0.2.4",
+            Self::Pilot => unreachable!("a pilot profile cannot activate Mall ACPs"),
         }
     }
 
@@ -75,6 +94,7 @@ impl Profile {
         Ok(match self {
             Self::Pilot => local.join("AgentOS-Studio-Pilot"),
             Self::Mall => local.join("AgentOS-Discovery-Lab").join("mall-gateway"),
+            Self::MallReliability => local.join("AgentOS-Discovery-Lab").join("mall-reliability-gateway-024"),
         })
     }
 
@@ -82,6 +102,7 @@ impl Profile {
         match self {
             Self::Pilot => "127.0.0.1:8765",
             Self::Mall => "127.0.0.1:18765",
+            Self::MallReliability => "127.0.0.1:18766",
         }
     }
 
@@ -89,6 +110,7 @@ impl Profile {
         match self {
             Self::Pilot => "localhost:8765",
             Self::Mall => "localhost:18765",
+            Self::MallReliability => "localhost:18766",
         }
     }
 
@@ -96,6 +118,7 @@ impl Profile {
         match self {
             Self::Pilot => "http://127.0.0.1:8765",
             Self::Mall => "http://127.0.0.1:18765",
+            Self::MallReliability => "http://127.0.0.1:18766",
         }
     }
 
@@ -103,6 +126,7 @@ impl Profile {
         match self {
             Self::Pilot => "http://127.0.0.1:8765/mcp",
             Self::Mall => "http://127.0.0.1:18765/mcp",
+            Self::MallReliability => "http://127.0.0.1:18766/mcp",
         }
     }
 }
@@ -237,9 +261,9 @@ impl ServerHandler for Gateway {
                 None,
             ));
         }
-        if self.1 == Profile::Mall {
+        if self.1.is_mall() {
             let started = Instant::now();
-            let result = mall::list(&self.0, who, allow_writes(&self.0, who)).await;
+            let result = mall::list(&self.0, self.1, who, allow_writes(&self.0, who)).await;
             audit(&self.0, who, "tools/list", result.is_ok(), started);
             return result;
         }
@@ -294,8 +318,8 @@ impl ServerHandler for Gateway {
         let who = actor(&ctx);
         let name = req.name.to_string();
         let started = Instant::now();
-        if self.1 == Profile::Mall {
-            let result = mall::call(&self.0, who, allow_writes(&self.0, who), req).await;
+        if self.1.is_mall() {
+            let result = mall::call(&self.0, self.1, who, allow_writes(&self.0, who), req).await;
             audit(
                 &self.0,
                 who,
@@ -436,7 +460,7 @@ async fn serve(dir: PathBuf, profile: Profile) -> Result<()> {
 }
 async fn client(request: &str, mode: &str, dir: &Path, profile: Profile) -> Result<Value> {
     let p: Value = serde_json::from_str(request)?;
-    if profile == Profile::Mall && mode != "http" {
+    if profile.is_mall() && mode != "http" {
         return Err("Mall lab clients must use the authenticated loopback Gateway".into());
     }
     if mode == "external" {
@@ -504,7 +528,7 @@ impl Relay {
     }
 
     fn upstream_error(&self, error: ServiceError) -> ErrorData {
-        if self.profile == Profile::Mall && let ServiceError::McpError(error) = error {
+        if self.profile.is_mall() && let ServiceError::McpError(error) = error {
             return error;
         }
         service_error()
@@ -550,11 +574,15 @@ impl ServerHandler for Relay {
 #[tokio::main]
 async fn main() -> Result<()> {
     let mut a: Vec<String> = env::args().skip(1).collect();
-    let explicit_mall = matches!(a.as_slice(), [cmd, _, flag] if cmd == "relay" && flag == "mall-lab");
-    if explicit_mall {
-        a.pop();
-    }
-    let profile = Profile::from_env(explicit_mall)?;
+    let profile = if matches!(a.as_slice(), [cmd, _, flag] if cmd == "relay" && matches!(flag.as_str(), "mall-lab" | "mall-reliability-024")) {
+        Profile::from_name(&a.pop().expect("explicit relay profile"))?
+    } else {
+        let name = env::var("AGENTOS_GATEWAY_PROFILE").or_else(|error| match error {
+            env::VarError::NotPresent => Ok("pilot".to_owned()),
+            _ => Err(error),
+        })?;
+        Profile::from_name(&name)?
+    };
     let dir = profile.base()?;
     fs::create_dir_all(&dir)?;
     let out = match a.as_slice() {
@@ -586,7 +614,7 @@ async fn main() -> Result<()> {
                     tokio::time::sleep(Duration::from_millis(100)).await;
                 }
             }
-            let deadline = if profile == Profile::Mall { 50 } else { 25 };
+            let deadline = if profile.is_mall() { 50 } else { 25 };
             let result = timeout(
                 Duration::from_secs(deadline),
                 client(r#"{"action":"list"}"#, "http", &dir, profile),
@@ -594,8 +622,8 @@ async fn main() -> Result<()> {
             .await??;
             json!({"state":"ready","gateway":profile.url(),"tools":result["tools"].as_array().map(Vec::len)})
         }
-        [cmd, path] if cmd == "mall-acp-install" && profile == Profile::Mall => {
-            mall::install(&dir, Path::new(path))?
+        [cmd, path] if cmd == "mall-acp-install" && profile.is_mall() => {
+            mall::install(&dir, profile, Path::new(path))?
         }
         [cmd] if cmd == "providers" => provider::inventory().await,
         [cmd] if cmd == "connections" && profile == Profile::Pilot => serde_json::to_value(connections::read(&dir)?)?,
@@ -620,7 +648,7 @@ async fn main() -> Result<()> {
             return Ok(());
         }
         [cmd, request, mode] if cmd == "client" => {
-            let deadline = if profile == Profile::Mall { 50 } else { 30 };
+            let deadline = if profile.is_mall() { 50 } else { 30 };
             timeout(Duration::from_secs(deadline), client(request, mode, &dir, profile)).await??
         }
         [cmd] if cmd == "audit" => {

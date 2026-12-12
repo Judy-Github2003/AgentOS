@@ -33,20 +33,27 @@ type Component = {
   postCheck?: string;
   installAction?: string;
   risk?: string;
+  probeVersion?: string;
+  lastCheckedAt?: string;
   installable: boolean;
   requiresAdmin: boolean;
   requiresRestart: boolean;
 };
 
-type Distro = { name: string; version?: number; state?: string; managed: boolean; inspected?: boolean };
-type ScanRequest = { profile: string | null; distro: string | null };
+type Distro = { name: string; version?: number; state?: string; managed: boolean; inspected?: boolean; details?: Record<string,string> };
+type ScanRequest = { profile: string | null; distro: string | null; includeStopped?: boolean; validateOwned?: boolean };
 type Snapshot = {
   capturedAt: string;
+  snapshotId?: string;
+  snapshotWarning?: string;
   profiles: Profile[];
   checks: Component[];
   distros: Distro[];
   notes: string[];
 };
+
+type SavedSnapshot = { id: string; capturedAt: string; componentCount: number; distroCount: number };
+type SnapshotChanges = { changes: {key: string; before: unknown; after: unknown}[] };
 
 type PlanItem = {
   componentId: string;
@@ -59,6 +66,9 @@ type PlanItem = {
   license: string;
   publisher: string;
   estimatedBytes?: number;
+  method?: string;
+  actions?: string[];
+  transactionPreview?: string;
   requiresAdmin: boolean;
   requiresRestart: boolean;
   postCheck: string;
@@ -69,6 +79,8 @@ type PlanItem = {
 
 type Plan = {
   id: string;
+  scope?: string;
+  transactionPreview?: string;
   items: PlanItem[];
   unavailable: { componentId: string; reason: string }[];
 };
@@ -84,6 +96,8 @@ type Receipt = {
   sha256: string;
   message: string;
   installPath?: string;
+  scope?: string;
+  logs?: { action?: string; exitCode?: number; stdout?: string; stderr?: string }[];
 };
 
 const profileLabels: Record<string, string> = {
@@ -91,7 +105,8 @@ const profileLabels: Record<string, string> = {
   "browser-automation": "浏览器自动化",
   "build-development": "开发与构建",
   discovery: "技术研究",
-  virtualization: "虚拟化",
+  "vm-provider": "虚拟机平台",
+  "linux-desktop": "Linux 桌面",
   "mall-lab": "Mall 实验",
 };
 
@@ -167,11 +182,13 @@ function Checks({
   checks,
   profile,
   selected,
+  installScope,
   onSelect,
 }: {
   checks: Component[];
   profile?: Profile;
   selected: string[];
+  installScope: string;
   onSelect: (id: string) => void;
 }) {
   const categories = [...new Set([...Object.keys(categoryLabels), ...checks.map((item) => item.category)])];
@@ -197,7 +214,7 @@ function Checks({
                     : supported
                       ? developmentProfiles.has(profile.id) ? "研发可选" : "此配置可选"
                       : "此配置不适用";
-                const canInstall = item.installable && !["ready", "not_applicable"].includes(item.status.toLowerCase());
+                const canInstall = item.scope === installScope && item.installable && !["ready", "not_applicable"].includes(item.status.toLowerCase());
                 return (
                   <div className="env-component" key={item.scope + " " + item.componentId}>
                     <div className="env-component-top">
@@ -227,6 +244,7 @@ function Checks({
                         {item.risk && <div><dt>风险</dt><dd>{item.risk}</dd></div>}
                         {item.installAction && <div><dt>处理方式</dt><dd>{item.installAction}</dd></div>}
                         {item.postCheck && <div><dt>复验</dt><dd>{item.postCheck}</dd></div>}
+                        {item.probeVersion && <div><dt>探测版本</dt><dd>{item.probeVersion}</dd></div>}
                         <div>
                           <dt>权限与重启</dt>
                           <dd>{item.requiresAdmin ? "需要管理员权限" : "当前用户权限"} · {item.requiresRestart ? "需重启" : "无需重启"}</dd>
@@ -266,9 +284,10 @@ function ReviewPlan({
     >
       <header>
         <h2 id="env-plan-title">确认安装计划</h2>
-        <p>核对来源、版本和权限。确认后下载已列出的组件，并在安装前校验 SHA-256。</p>
+        <p>核对来源、版本和权限。确认后在所选范围下载组件，校验发行版签名或固定 SHA-256，再执行安装。</p>
       </header>
       <div className="env-plan-body">
+        {plan.transactionPreview && <details className="env-details"><summary>查看完整包事务</summary><pre>{plan.transactionPreview}</pre></details>}
         {plan.items.map((item) => (
           <section className="env-plan-item" key={item.componentId}>
             <div className="env-component-top">
@@ -282,7 +301,9 @@ function ReviewPlan({
               <div><dt>许可证</dt><dd>{item.license}</dd></div>
               <div><dt>下载地址</dt><dd>{item.source}</dd></div>
               {item.checksumSource && <div><dt>哈希来源</dt><dd>{item.checksumSource}</dd></div>}
-              <div><dt>SHA-256</dt><dd><code>{item.sha256}</code></dd></div>
+              <div><dt>校验</dt><dd>{item.sha256 ? <code>{item.sha256}</code> : "由发行版签名仓库校验"}</dd></div>
+              {!!item.actions?.length && <div><dt>操作</dt><dd>{item.actions.join(" · ")}</dd></div>}
+              {item.transactionPreview && <div><dt>预览</dt><dd><pre>{item.transactionPreview}</pre></dd></div>}
               {!!item.dependencies?.length && <div><dt>依赖</dt><dd>{item.dependencies.map(lookup).join("、")}</dd></div>}
               <div><dt>权限与重启</dt><dd>{item.requiresAdmin ? "需管理员权限" : "当前用户权限"} · {item.requiresRestart ? "需重启" : "无需重启"}</dd></div>
               <div><dt>风险</dt><dd>{item.risk}</dd></div>
@@ -315,6 +336,12 @@ function ReviewPlan({
 export function EnvironmentPage() {
   const [profileId, setProfileId] = useState("core-runtime");
   const [distroName, setDistroName] = useState("");
+  const [installScope, setInstallScope] = useState("windows");
+  const [saved, setSaved] = useState<SavedSnapshot[]>([]);
+  const [older, setOlder] = useState("");
+  const [newer, setNewer] = useState("");
+  const [changes, setChanges] = useState<SnapshotChanges>();
+  const [snapshotError, setSnapshotError] = useState("");
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [lastRequest, setLastRequest] = useState<ScanRequest>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -331,6 +358,7 @@ export function EnvironmentPage() {
     invoke<Receipt[]>("environment_history")
       .then(setReceipts)
       .catch((cause) => setHistoryError(String(cause)));
+    void refreshSnapshots();
   }, []);
 
   const allChecks = snapshot?.checks ?? [];
@@ -344,7 +372,33 @@ export function EnvironmentPage() {
   const requiredIds = profile?.requiredIds ?? [];
   const confirmed = requiredIds.filter((id) => allChecks.some((item) => item.componentId === id && item.status.toLowerCase() === "ready"));
   const profileNeedsAction = requiredIds.filter((id) =>
-    !confirmed.includes(id) && allChecks.some((item) => item.componentId === id));
+    allChecks.some((item) => item.componentId === id && item.scope === installScope &&
+      !["ready", "not_applicable"].includes(item.status.toLowerCase())));
+  const installTargets = guestTargets.filter((item) =>
+    allChecks.some((check) => check.scope === "wsl:" + item.name && check.installable));
+  const showOwnedValidation = ["AgentOS-Mall-Reliability-024", "AgentOS-Toolchain-Debian024"].includes(distroName);
+
+  async function refreshSnapshots() {
+    try {
+      const list = await invoke<SavedSnapshot[]>("environment_snapshot_list");
+      setSaved(list);
+      setNewer(list[0]?.id ?? "");
+      setOlder(list[1]?.id ?? "");
+      setChanges(undefined);
+      setSnapshotError("");
+    } catch (cause) {
+      setSnapshotError(String(cause));
+    }
+  }
+
+  async function compareSnapshots() {
+    try {
+      setSnapshotError("");
+      setChanges(await invoke<SnapshotChanges>("environment_snapshot_diff", { before: older, after: newer }));
+    } catch (cause) {
+      setSnapshotError(String(cause));
+    }
+  }
   const outdatedSelection = !!snapshot && !!lastRequest?.profile && lastRequest.profile !== profileId;
 
   function selectComponent(id: string) {
@@ -354,9 +408,11 @@ export function EnvironmentPage() {
   async function getSnapshot(request: ScanRequest) {
     const next = await invoke<Snapshot>("environment_scan", request);
     setSnapshot(next);
+    if (next.snapshotWarning) setSnapshotError(next.snapshotWarning);
+    else await refreshSnapshots();
     setLastRequest(request);
     setSelected((current) => current.filter((id) => next.checks.some((item) =>
-      item.componentId === id && item.installable && item.status.toLowerCase() !== "ready",
+      item.componentId === id && item.scope === installScope && item.installable && item.status.toLowerCase() !== "ready",
     )));
   }
 
@@ -380,7 +436,8 @@ export function EnvironmentPage() {
     setError("");
     setNotice("");
     try {
-      setPlan(await invoke<Plan>("environment_plan", { componentIds }));
+      const distro = installScope.startsWith("wsl:") ? installScope.slice(4) : null;
+      setPlan(await invoke<Plan>("environment_plan", { componentIds, distro }));
     } catch (cause) {
       setError("未能生成安装计划。");
       setNotice(String(cause));
@@ -402,7 +459,7 @@ export function EnvironmentPage() {
       setNotice(failed ? "部分组件未完成安装，请查看安装历史。" : "安装及组件复验已完成。");
       if (lastRequest) {
         try {
-          await getSnapshot({ ...lastRequest, distro: null });
+          await getSnapshot({ ...lastRequest, distro: installScope.startsWith("wsl:") ? installScope.slice(4) : lastRequest.distro });
         } catch (cause) {
           setError("安装结果已保存，但环境复查失败。");
           setNotice(String(cause));
@@ -484,6 +541,14 @@ export function EnvironmentPage() {
           <button className="action" disabled={!!busy} onClick={() => void scan({ profile: profileId, distro: distroName || null })}>
             <ScanLine size={16} aria-hidden="true" /> 检查选定配置
           </button>
+          <button className="action" disabled={!!busy} onClick={() => void scan({ profile: null, distro: null, includeStopped: true })}>
+            启动并检查全部 WSL
+          </button>
+          {showOwnedValidation && (
+            <button className="action" disabled={!!busy} onClick={() => void scan({ profile: "discovery", distro: distroName, validateOwned: true })}>
+              验证独立环境的样例程序
+            </button>
+          )}
           {lastRequest && (
             <button className="action" disabled={!!busy} onClick={() => void scan(lastRequest)}>
               <RefreshCw size={15} aria-hidden="true" /> 重新验证
@@ -516,6 +581,8 @@ export function EnvironmentPage() {
                       {distroState(item.state)}
                       {item.managed && " · AgentOS 管理"}
                       {item.inspected === false && " · 仅枚举"}
+                      {item.details?.["wsl-distro"] && " · " + item.details["wsl-distro"]}
+                      {item.details?.kernel && " · " + item.details.kernel}
                     </span>
                   </li>
                 ))}
@@ -523,6 +590,16 @@ export function EnvironmentPage() {
             </details>
           )}
           <div className="env-actions" aria-label="处理检查结果">
+            <label className="env-scope">
+              安装位置
+              <select value={installScope} onChange={(event) => {
+                setInstallScope(event.target.value);
+                setSelected([]);
+              }} disabled={!!busy}>
+                <option value="windows">Windows 当前用户</option>
+                {installTargets.map((entry) => <option key={entry.name} value={"wsl:" + entry.name}>{entry.name}</option>)}
+              </select>
+            </label>
             <button className="action" disabled={!!busy || !selected.length} onClick={() => void makePlan(selected)}>
               <ClipboardList size={16} aria-hidden="true" /> 补齐所选组件{selected.length ? " (" + selected.length + ")" : ""}
             </button>
@@ -537,7 +614,7 @@ export function EnvironmentPage() {
             </button>
           </div>
           {checks.length
-            ? <Checks checks={checks} profile={profile} selected={selected} onSelect={selectComponent} />
+            ? <Checks checks={checks} profile={profile} selected={selected} installScope={installScope} onSelect={selectComponent} />
             : <p className="env-operation">当前范围没有{needsAttention ? "待处理的" : ""}检查结果。</p>}
           <details className="panel env-panel env-distros">
             <summary>诊断日志</summary>
@@ -547,6 +624,34 @@ export function EnvironmentPage() {
           </details>
         </>
       )}
+
+      <details className="panel env-panel env-history">
+        <summary>环境快照 {saved.length > 0 && <small>{saved.length} 份</small>}</summary>
+        <p>每次检查后自动保存。选择两个快照可查看同一环境范围内的版本和状态变化。</p>
+        {snapshotError && <p role="alert">{snapshotError}</p>}
+        {saved.length >= 2 && (
+          <div className="env-buttons">
+            <label className="env-scope">较早快照
+              <select value={older} onChange={(event) => setOlder(event.target.value)}>
+                {saved.map((entry) => <option value={entry.id} key={entry.id}>{dateLabel(entry.capturedAt)} · {entry.componentCount} 项</option>)}
+              </select>
+            </label>
+            <label className="env-scope">较新快照
+              <select value={newer} onChange={(event) => setNewer(event.target.value)}>
+                {saved.map((entry) => <option value={entry.id} key={entry.id}>{dateLabel(entry.capturedAt)} · {entry.componentCount} 项</option>)}
+              </select>
+            </label>
+            <button className="action" disabled={!older || !newer || older === newer} onClick={() => void compareSnapshots()}>对比快照</button>
+          </div>
+        )}
+        {changes && <p role="status">发现 {changes.changes.length} 项变化。</p>}
+        {changes?.changes.map((change) => (
+          <details className="env-receipt" key={change.key}>
+            <summary>{change.key}</summary>
+            <pre>{JSON.stringify({ "较早":change.before, "较新":change.after }, null, 2)}</pre>
+          </details>
+        ))}
+      </details>
 
       <details className="panel env-panel env-history">
         <summary>安装历史 {receipts.length > 0 && <small>{receipts.length} 条</small>}</summary>
@@ -565,6 +670,8 @@ export function EnvironmentPage() {
               <div><dt>结束</dt><dd>{dateLabel(receipt.finishedAt)}</dd></div>
               <div><dt>下载地址</dt><dd>{receipt.source}</dd></div>
               <div><dt>SHA-256</dt><dd><code>{receipt.sha256}</code></dd></div>
+              {receipt.scope && <div><dt>安装范围</dt><dd>{scopeLabel(receipt.scope)}</dd></div>}
+              {!!receipt.logs?.length && <div><dt>安装与复验日志</dt><dd><pre>{JSON.stringify(receipt.logs, null, 2)}</pre></dd></div>}
               {receipt.installPath && <div><dt>安装路径</dt><dd>{receipt.installPath}</dd></div>}
             </dl>
           </details>
@@ -573,7 +680,7 @@ export function EnvironmentPage() {
 
       {plan && <ReviewPlan
         plan={plan}
-        onClose={() => setPlan(undefined)}
+        onClose={() => { setPlan(undefined); void invoke("environment_cancel", { planId: plan.id }).catch(() => undefined); }}
         onInstall={() => void install(plan)}
         lookup={(id) => allChecks.find((item) => item.componentId === id)?.name ?? id}
       />}

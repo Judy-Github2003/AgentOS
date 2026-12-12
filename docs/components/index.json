@@ -1,0 +1,402 @@
+{
+  "version": "0.2.4",
+  "schemaVersion": 1,
+  "playbooks": [
+    {
+      "id": "rust",
+      "title": "Rust / Cargo / rustup",
+      "group": "build",
+      "tags": [
+        "rust",
+        "cargo",
+        "rustup",
+        "rust-targets"
+      ],
+      "path": "rust.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://rust-lang.org/tools/install/",
+        "https://doc.rust-lang.org/cargo/commands/cargo-build.html"
+      ]
+    },
+    {
+      "id": "tokio",
+      "title": "Tokio / 异步任务监督",
+      "group": "build",
+      "tags": [
+        "rust",
+        "cargo",
+        "tokio"
+      ],
+      "path": "tokio.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://tokio.rs/tokio/topics/shutdown"
+      ]
+    },
+    {
+      "id": "c-cpp-abi",
+      "title": "C / C++ / ABI",
+      "group": "build",
+      "tags": [
+        "cc",
+        "c-cpp",
+        "clang",
+        "git"
+      ],
+      "path": "c-cpp-abi.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention",
+        "https://clang.llvm.org/docs/CommandGuide/clang.html"
+      ]
+    },
+    {
+      "id": "clang-llvm-cmake",
+      "title": "Clang / LLVM / CMake",
+      "group": "build",
+      "tags": [
+        "clang",
+        "llvm",
+        "cmake",
+        "pkg-config"
+      ],
+      "path": "clang-llvm-cmake.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://clang.llvm.org/docs/CommandGuide/clang.html",
+        "https://cmake.org/cmake/help/latest/guide/tutorial/index.html"
+      ]
+    },
+    {
+      "id": "elf-glibc",
+      "title": "ELF / glibc / readelf / objdump",
+      "group": "discovery",
+      "tags": [
+        "glibc",
+        "readelf",
+        "objdump",
+        "binutils"
+      ],
+      "path": "elf-glibc.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://sourceware.org/binutils/docs/binutils/readelf.html",
+        "https://www.man7.org/linux/man-pages/man8/ld.so.8.html"
+      ]
+    },
+    {
+      "id": "ebpf",
+      "title": "eBPF / libbpf / CO-RE",
+      "group": "discovery",
+      "tags": [
+        "bpftool",
+        "bpftrace",
+        "libbpf",
+        "btf",
+        "tracefs",
+        "bpf-kernel",
+        "bpf-syscall",
+        "bpf-permissions"
+      ],
+      "path": "ebpf.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://docs.kernel.org/bpf/",
+        "https://docs.kernel.org/bpf/btf.html"
+      ]
+    },
+    {
+      "id": "uprobe",
+      "title": "Uprobe / Uretprobe",
+      "group": "discovery",
+      "tags": [
+        "uprobe",
+        "tracefs",
+        "readelf",
+        "objdump",
+        "cc"
+      ],
+      "path": "uprobe.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://www.kernel.org/doc/html/latest/trace/uprobetracer.html",
+        "https://sourceware.org/binutils/docs/binutils/readelf.html"
+      ]
+    },
+    {
+      "id": "ld-preload",
+      "title": "LD_PRELOAD / 动态链接装载",
+      "group": "discovery",
+      "tags": [
+        "loader",
+        "ld-preload",
+        "glibc",
+        "elf",
+        "cc"
+      ],
+      "path": "ld-preload.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://www.man7.org/linux/man-pages/man8/ld.so.8.html",
+        "https://sourceware.org/binutils/docs/binutils/readelf.html"
+      ]
+    },
+    {
+      "id": "frida",
+      "title": "Frida / Frida Gum",
+      "group": "discovery",
+      "tags": [
+        "frida",
+        "frida-gum",
+        "frida-owned-test",
+        "python"
+      ],
+      "path": "frida.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://frida.re/docs/home/",
+        "https://github.com/frida/frida-gum"
+      ]
+    },
+    {
+      "id": "cheat-engine-cescan",
+      "title": "Cheat Engine / Linux 社区实现 / cescan",
+      "group": "discovery",
+      "tags": [
+        "cheat-engine",
+        "ce-community",
+        "cescan",
+        "memory"
+      ],
+      "path": "cheat-engine-cescan.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://www.cheatengine.org/faq.php"
+      ]
+    },
+    {
+      "id": "playwright-chromium",
+      "title": "Playwright / Chromium / CDP",
+      "group": "browser",
+      "tags": [
+        "playwright",
+        "chromium",
+        "cdp",
+        "browser-pack",
+        "mall-browser-pack",
+        "chromium-libs"
+      ],
+      "path": "playwright-chromium.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://playwright.dev/docs/browsers",
+        "https://chromedevtools.github.io/devtools-protocol/"
+      ]
+    },
+    {
+      "id": "at-spi-dbus",
+      "title": "AT-SPI / D-Bus",
+      "group": "desktop",
+      "tags": [
+        "at-spi",
+        "dbus",
+        "accessibility",
+        "atspi"
+      ],
+      "path": "at-spi-dbus.md",
+      "evidenceStatus": "not-tested",
+      "upstream": [
+        "https://gnome.pages.gitlab.gnome.org/at-spi2-core/devel-docs/architecture.html"
+      ]
+    },
+    {
+      "id": "wayland-pipewire-libei",
+      "title": "Wayland / PipeWire / libei",
+      "group": "desktop",
+      "tags": [
+        "wayland",
+        "pipewire",
+        "libei",
+        "portal",
+        "xdg"
+      ],
+      "path": "wayland-pipewire-libei.md",
+      "evidenceStatus": "not-tested",
+      "upstream": [
+        "https://wayland.freedesktop.org/docs/html/",
+        "https://docs.pipewire.org/",
+        "https://libinput.pages.freedesktop.org/libei/libraries/"
+      ]
+    },
+    {
+      "id": "debian-apt",
+      "title": "Debian APT",
+      "group": "environment",
+      "tags": [
+        "apt",
+        "apt-get",
+        "dpkg",
+        "debian",
+        "trixie",
+        "jdk",
+        "maven",
+        "python",
+        "git"
+      ],
+      "path": "debian-apt.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://manpages.debian.org/trixie/apt/apt-get.8.en.html"
+      ]
+    },
+    {
+      "id": "fedora-dnf",
+      "title": "Fedora DNF / DNF5",
+      "group": "environment",
+      "tags": [
+        "dnf",
+        "dnf5",
+        "fedora",
+        "rpm",
+        "nevra"
+      ],
+      "path": "fedora-dnf.md",
+      "evidenceStatus": "source-reviewed",
+      "upstream": [
+        "https://dnf5.readthedocs.io/en/latest/commands/install.8.html"
+      ]
+    },
+    {
+      "id": "wsl2",
+      "title": "WSL2 / 多发行版",
+      "group": "environment",
+      "tags": [
+        "wsl",
+        "wsl2",
+        "vmp",
+        "debian",
+        "fedora",
+        "ubuntu"
+      ],
+      "path": "wsl2.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://learn.microsoft.com/en-us/windows/wsl/basic-commands"
+      ]
+    },
+    {
+      "id": "vmware",
+      "title": "VMware Workstation",
+      "group": "vm",
+      "tags": [
+        "vmware",
+        "vmrun",
+        "vm-provider"
+      ],
+      "path": "vmware.md",
+      "evidenceStatus": "not-tested",
+      "upstream": [
+        "https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion"
+      ]
+    },
+    {
+      "id": "virtualbox",
+      "title": "Oracle VirtualBox",
+      "group": "vm",
+      "tags": [
+        "virtualbox",
+        "vboxmanage",
+        "vm-provider"
+      ],
+      "path": "virtualbox.md",
+      "evidenceStatus": "not-tested",
+      "upstream": [
+        "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/vboxmanage.html"
+      ]
+    },
+    {
+      "id": "hyper-v",
+      "title": "Microsoft Hyper-V",
+      "group": "vm",
+      "tags": [
+        "hyper-v",
+        "hyperv",
+        "hypervisor",
+        "vmp",
+        "get-vm"
+      ],
+      "path": "hyper-v.md",
+      "evidenceStatus": "not-tested",
+      "upstream": [
+        "https://learn.microsoft.com/en-us/powershell/module/hyper-v/get-vm"
+      ]
+    },
+    {
+      "id": "docker-compose",
+      "title": "Docker / Compose",
+      "group": "environment",
+      "tags": [
+        "docker-cli",
+        "mall-docker",
+        "mall-compose",
+        "compose",
+        "container"
+      ],
+      "path": "docker-compose.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://docs.docker.com/reference/cli/docker/",
+        "https://docs.docker.com/compose/how-tos/project-name/"
+      ]
+    },
+    {
+      "id": "mcp-gateway",
+      "title": "MCP Client / Server / Gateway",
+      "group": "mcp",
+      "tags": [
+        "mcp",
+        "gateway",
+        "codex",
+        "deepseek",
+        "streamable-http",
+        "stdio"
+      ],
+      "path": "mcp-gateway.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+      ]
+    },
+    {
+      "id": "acp-sbom-signing",
+      "title": "ACP / SBOM / 签名",
+      "group": "mcp",
+      "tags": [
+        "acp",
+        "generator",
+        "sbom",
+        "ed25519",
+        "signature",
+        "publish"
+      ],
+      "path": "acp-sbom-signing.md",
+      "evidenceStatus": "locally-tested",
+      "upstream": [
+        "https://spdx.org/rdf/ontology/spdx-2-3/",
+        "https://www.rfc-editor.org/rfc/rfc8032"
+      ]
+    }
+  ],
+  "installerManifest": "../../offline/studio/environment/installers.json",
+  "componentCatalog": "../../offline/studio/environment/catalog.json",
+  "componentRoutes": {
+    "java": "debian-apt",
+    "node": "playwright-chromium",
+    "npm": "playwright-chromium",
+    "pnpm": "playwright-chromium",
+    "git": "debian-apt",
+    "python": "debian-apt",
+    "maven": "debian-apt"
+  }
+}

@@ -43,9 +43,9 @@
   background: #ececec;
 }
 .env-profile[aria-pressed="true"] {
-  border-color: #191919;
-  background: #191919;
-  color: #fff;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .env-profile-description,
 .env-progress {
@@ -120,7 +120,7 @@
   width: 16px;
   height: 16px;
   margin: 0 2px 0 0;
-  accent-color: #191919;
+  accent-color: var(--accent);
 }
 .env-component-meta {
   font-size: 12px;
@@ -155,7 +155,17 @@
   color: #191919;
 }
 .env-status.attention {
-  border-color: #383838;
+  border-color: var(--warning-line);
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.env-fields pre,
+.env-plan-body pre,
+.env-receipt pre {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .env-distros ul {
   margin: 9px 0 0;

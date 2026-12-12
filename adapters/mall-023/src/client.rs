@@ -42,6 +42,7 @@ impl Session {
     pub fn local(base: &str) -> Result<Self, String> {
         let http = Client::builder()
             .no_proxy()
+            .retry(reqwest::retry::never())
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(3))
             .timeout(Duration::from_secs(7))
@@ -148,4 +149,65 @@ async fn response(
         body.extend_from_slice(&chunk);
     }
     serde_json::from_slice(&body).map_err(|_| format!("{action}: invalid JSON response"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::{
+        io::{BufRead, BufReader, Read, Write},
+        net::{TcpListener, TcpStream},
+        thread,
+        time::Instant,
+    };
+
+    fn request(listener: &TcpListener) -> (TcpStream, String) {
+        let expires = Instant::now() + Duration::from_secs(10);
+        let stream = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < expires => {
+                    thread::sleep(Duration::from_millis(20));
+                }
+                Err(error) => panic!("test request not received: {error}"),
+            }
+        };
+        stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        let mut reader = BufReader::new(stream);
+        let mut first = String::new();
+        reader.read_line(&mut first).unwrap();
+        let mut length = 0;
+        loop {
+            let mut line = String::new();
+            if reader.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                break;
+            }
+            if let Some(length_header) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                length = length_header.trim().parse().unwrap();
+            }
+        }
+        reader.read_exact(&mut vec![0; length]).unwrap();
+        (reader.into_inner(), first)
+    }
+
+    #[tokio::test]
+    async fn response_loss_does_not_retry_a_committed_post() {
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        server.set_nonblocking(true).unwrap();
+        let session = Session::local(&format!("http://{}/api/", server.local_addr().unwrap())).unwrap();
+        let fixture = thread::spawn(move || {
+            let (committed, first) = request(&server);
+            assert!(first.starts_with("POST /api/fixture/write "));
+            drop(committed);
+            let (mut read, next) = request(&server);
+            assert!(next.starts_with("GET /api/fixture/read "), "Unexpected retry: {next}");
+            let body = br#"{"observedWrites":1}"#;
+            write!(read, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+            read.write_all(body).unwrap();
+        });
+        assert!(session.post_json("fixture write", "fixture/write", &[], &json!({"synthetic": true})).await.is_err());
+        assert_eq!(session.get("fixture read", "fixture/read", &[]).await.unwrap()["observedWrites"], 1);
+        fixture.join().unwrap();
+    }
 }

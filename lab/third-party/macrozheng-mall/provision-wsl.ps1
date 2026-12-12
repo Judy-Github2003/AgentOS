@@ -1,12 +1,19 @@
 [CmdletBinding()]
-param([string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-023")
+param(
+    [string] $LabDirectory = "$env:LOCALAPPDATA\AgentOS-Discovery-Lab\mall-023",
+    [switch] $ReliabilityLab,
+    [string] $DebianArchive = '',
+    [string] $DebianMirrorRoot = ''
+)
 
 $ErrorActionPreference = 'Stop'
 $env:WSL_UTF8 = '1'
 $lab = [IO.Path]::GetFullPath($LabDirectory)
 $assets = Join-Path $lab 'assets'
 $store = Join-Path $lab 'wsl'
-$distro = 'AgentOS-Mall-Lab'
+$distro = if ($ReliabilityLab) { 'AgentOS-Mall-Reliability-024' } else { 'AgentOS-Mall-Lab' }
+if ($ReliabilityLab -and (Split-Path -Leaf $lab) -cne 'mall-024') { throw 'Reliability lab requires the mall-024 data directory.' }
+if (($DebianArchive -or $DebianMirrorRoot) -and !$ReliabilityLab) { throw 'Artifact reuse is available only for the reliability experiment.' }
 $registered = @(& wsl.exe --list --quiet | ForEach-Object { $_.Replace([string][char]0, '').Trim() })
 if ($LASTEXITCODE -ne 0 -or $registered -contains $distro -or (Test-Path -LiteralPath (Join-Path $store 'ext4.vhdx'))) {
     throw 'Dedicated distro or VHDX already exists. Keep it and use start.ps1 for subsequent runs.'
@@ -18,6 +25,9 @@ $archiveHash = '54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698
 $gzip = Join-Path $assets 'debian-13.8-slim-amd64.tar.gz'
 $archive = Join-Path $assets 'debian-13.8-slim-amd64.tar'
 $url = "https://registry-1.docker.io/v2/library/debian/blobs/$blob"
+if ($DebianArchive) {
+    $archive = (Resolve-Path -LiteralPath $DebianArchive).Path
+} else {
 if (!(Test-Path -LiteralPath $gzip)) {
     $token = (Invoke-RestMethod -Uri 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/debian:pull' -TimeoutSec 25).token
     Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $token"} -OutFile "$gzip.part" -TimeoutSec 180
@@ -37,22 +47,37 @@ if (!(Test-Path -LiteralPath $archive)) {
     if ((Get-FileHash -LiteralPath "$archive.part").Hash -ine $archiveHash) { throw 'Expanded Debian tar checksum failed.' }
     Move-Item -LiteralPath "$archive.part" -Destination $archive
 }
+}
 if ((Get-FileHash -LiteralPath $archive).Hash -ine $archiveHash) { throw 'Cached Debian tar checksum failed.' }
 
 & wsl.exe --import $distro $store $archive --version 2
 if ($LASTEXITCODE -ne 0) { throw 'Dedicated WSL import failed.' }
 $guest = @'
 set -eu
-export DEBIAN_FRONTEND=noninteractive
+export LANG=C LC_ALL=C DEBIAN_FRONTEND=noninteractive
+identity=$1
+mirror=${2:-}
 mkdir -p /opt/agentos-mall/evidence
 printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
 chmod 755 /usr/sbin/policy-rc.d
-apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
-apt-get --yes --no-install-recommends --download-only install ca-certificates docker.io docker-cli docker-compose
+if test -n "$mirror"; then
+    printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] file:%s/debian trixie main\ndeb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] file:%s/debian-security trixie-security main\n' "$mirror" "$mirror" >/opt/agentos-mall/evidence/lab-archive.list
+    set -- -o Dir::Etc::sourcelist=/opt/agentos-mall/evidence/lab-archive.list -o Dir::Etc::sourceparts=-
+else set --; fi
+apt-get "$@" -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+apt-get "$@" --yes --no-install-recommends --download-only install ca-certificates docker.io docker-cli docker-compose
 sha256sum /var/cache/apt/archives/*.deb > /opt/agentos-mall/evidence/debian-packages.sha256
-apt-get --yes --no-install-recommends install ca-certificates docker.io docker-cli docker-compose
+apt-get "$@" --yes --no-install-recommends install ca-certificates docker.io docker-cli docker-compose
 dpkg-query -W > /opt/agentos-mall/evidence/debian-packages.tsv
-printf 'AgentOS-Mall-Lab\n' > /opt/agentos-mall/dedicated-distro
+printf '%s\n' "$identity" > /opt/agentos-mall/dedicated-distro
+# end
 '@
-& wsl.exe -d $distro --user root --exec /bin/bash -ceu $guest
+$arguments = @($distro)
+if ($DebianMirrorRoot) {
+    $mirror = (Resolve-Path -LiteralPath $DebianMirrorRoot).Path
+    $guestMirror = (& wsl.exe -d $distro --exec wslpath -u $mirror | Select-Object -Last 1).Trim()
+    if ($LASTEXITCODE -or $guestMirror -notmatch '^/mnt/[a-z]/[A-Za-z0-9._/-]+$') { throw 'Unexpected mirror path in guest.' }
+    $arguments += $guestMirror
+}
+$guest | & wsl.exe -d $distro --user root --exec /bin/sh -s -- @arguments
 if ($LASTEXITCODE -ne 0) { throw 'Private guest package installation failed. Keep the existing dedicated VHDX for recovery.' }

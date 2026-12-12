@@ -1,6 +1,8 @@
 #!/bin/sh
 # Fixed read-only probe. No caller input is interpolated into this script.
 export LANG=C LC_ALL=C
+mode=${2:-inventory}
+browser_node_version=${3:-}
 
 row() {
     printf '%s\t%s\t' "$1" "$2"
@@ -39,16 +41,23 @@ presence() {
 os_name=$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | head -n 1 | tr -d '"')
 if test -n "$os_name"; then row wsl-distro ready "$os_name ($(uname -m))"
 else row wsl-distro check_failed "os-release unavailable"; fi
+os_id=$(sed -n 's/^ID=//p' /etc/os-release | head -n 1 | tr -d '"')
+os_version=$(sed -n 's/^VERSION_ID=//p' /etc/os-release | head -n 1 | tr -d '"')
+row os-id ready "$os_id"
+row os-version ready "$os_version"
+row architecture ready "$(uname -m)"
 row kernel ready "$(uname -r)"
 row uid ready "$(id -u)"
 run glibc ldd --version
 if has apt-get; then run package-manager apt-get --version
 elif has dnf; then run package-manager dnf --version
-else row package-manager optional "apt and dnf not detected"; fi
+elif has zypper; then run package-manager zypper --version
+elif has apk; then run package-manager apk --version
+else row package-manager optional "no supported package manager detected"; fi
 row guest-disk ready "$(df -Pk / | tail -n 1 | awk '{printf "%.1f GiB", $4 / 1048576}')"
 if test "$(cat /proc/1/comm 2>/dev/null)" = systemd; then run systemd systemctl --version
 else row systemd optional "systemd is not PID 1"; fi
-if has busctl && has timeout && timeout -k 1s 2s busctl --user --no-pager --list >/dev/null 2>&1; then
+if has busctl && has timeout && timeout -k 1s 2s busctl --user --no-pager list >/dev/null 2>&1; then
     row dbus ready "user D-Bus responds"
 else row dbus optional "user D-Bus inaccessible in current session"; fi
 
@@ -77,9 +86,25 @@ run pnpm pnpm --version
 run java javac -version
 run maven mvn -B -version
 run git git --version
+if test "$mode" = build || test "$mode" = owned-validation; then
+    if has rustc && has timeout && scratch=$(mktemp -d); then
+        printf 'fn main() { println!("agentos-rust-link-ok"); }
+' > "$scratch/main.rs"
+        if timeout -k 1s 8s rustc "$scratch/main.rs" -o "$scratch/example" 2>"$scratch/error" &&
+           test "$(timeout -k 1s 2s "$scratch/example")" = agentos-rust-link-ok; then
+            row rust-compile ready "agentos-rust-link-ok"
+        else
+            row rust-compile check_failed "$(head -n 3 "$scratch/error")"
+        fi
+        rm -f -- "$scratch/main.rs" "$scratch/example" "$scratch/error"
+        rmdir "$scratch"
+    else row rust-compile missing "rustc, timeout or temporary directory unavailable"; fi
+else row rust-compile experimental "select Build profile for compile and link check"; fi
 run docker-cli docker --version
 run compose docker compose version --short
-if test "$1" = mall; then
+if test "$1" = mall || test "$1" = mall-reliability; then
+    expected_mall=AgentOS-Mall-Lab
+    if test "$1" = mall-reliability; then expected_mall=AgentOS-Mall-Reliability-024; fi
     mall_docker() {
         timeout -k 1s 8s env -u DOCKER_CONTEXT -u DOCKER_HOST -u DOCKER_TLS \
             -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH -u DOCKER_API_VERSION \
@@ -87,10 +112,10 @@ if test "$1" = mall; then
             --config /run/agentos-mall/docker-cli "$@"
     }
     marker=$(cat /opt/agentos-mall/dedicated-distro 2>/dev/null)
-    if test "$marker" = AgentOS-Mall-Lab; then
+    if test "$marker" = "$expected_mall"; then
         row mall-identity ready "$marker"
     fi
-    if test "$marker" != AgentOS-Mall-Lab; then
+    if test "$marker" != "$expected_mall"; then
         row mall-docker incompatible "专用发行版标记未通过核对"
         row mall-compose manual_action "先核对 Mall 专用发行版"
     elif ! test -x /usr/bin/docker || ! has timeout; then
@@ -113,7 +138,7 @@ if test "$1" = mall; then
             esac
         fi
     fi
-    exit 0
+    if test "$mode" != owned-validation; then exit 0; fi
 fi
 
 run bpftool bpftool version
@@ -134,6 +159,17 @@ if test -r /proc/sys/kernel/unprivileged_bpf_disabled; then
         *) row bpf-kernel experimental "unprivileged_bpf_disabled=$restriction; no BPF program loaded" ;;
     esac
 else row bpf-kernel check_failed "kernel capability flag unavailable"; fi
+if test -r /proc/config.gz && has zcat; then
+    bpf_option=$(zcat /proc/config.gz | grep -m 1 -E '^(CONFIG_BPF_SYSCALL=|# CONFIG_BPF_SYSCALL is not set)')
+    case "$bpf_option" in
+        CONFIG_BPF_SYSCALL=y) row bpf-syscall ready "kernel configuration: CONFIG_BPF_SYSCALL=y" ;;
+        '# CONFIG_BPF_SYSCALL is not set') row bpf-syscall incompatible "kernel configuration disables BPF syscall" ;;
+        *) row bpf-syscall check_failed "kernel configuration did not specify BPF syscall" ;;
+    esac
+else row bpf-syscall check_failed "kernel configuration not exported; no program loaded"; fi
+caps=$(awk '/^CapEff:/{print $2}' /proc/self/status)
+lockdown=$(cat /sys/kernel/security/lockdown 2>/dev/null)
+row bpf-permissions optional "UID=$(id -u); CapEff=${caps:-unavailable}; lockdown=${lockdown:-unavailable}"
 run readelf readelf --version
 run objdump objdump --version
 run gdb gdb --version
@@ -145,9 +181,69 @@ run frida frida --version
 if has pkg-config && pkg-config --exists frida-gum-1.0 2>/dev/null; then
     run frida-gum pkg-config --modversion frida-gum-1.0
 else row frida-gum optional "Frida Gum metadata not found"; fi
-if has cescan || has cheatengine; then
-    row cescan experimental "binary present; not executed"
+if has cescan; then
+    row cescan experimental "cescan executable present; publisher and version require review"
 else row cescan optional "cescan not found on PATH"; fi
+if has cheatengine || has cheatengine-x86_64; then
+    row ce-community manual_action "possible Linux distribution detected; match exact source and license"
+else row ce-community optional "no candidate Linux build found"; fi
+
+if test "$mode" = owned-validation && has cc && has timeout && scratch=$(mktemp -d); then
+    cat >"$scratch/host.c" <<'C'
+#include <stdio.h>
+__attribute__((noinline)) void agentos_owned_fixture(void) {
+    puts("agentos-owned-target");
+}
+int main(void) { agentos_owned_fixture(); return 0; }
+C
+    cat >"$scratch/library.c" <<'C'
+#include <unistd.h>
+__attribute__((constructor)) static void loaded(void) {
+    const char marker[] = "agentos-owned-library\n";
+    (void)write(STDOUT_FILENO, marker, sizeof(marker) - 1);
+}
+C
+    if timeout -k 1s 5s cc -O0 -g "$scratch/host.c" -o "$scratch/host" &&
+       timeout -k 1s 5s cc -shared -fPIC "$scratch/library.c" -o "$scratch/library.so"; then
+        ordinary=$(timeout -k 1s 2s "$scratch/host")
+        loaded=$(timeout -k 1s 2s env LD_PRELOAD="$scratch/library.so" "$scratch/host")
+        if test "$ordinary" = agentos-owned-target &&
+           test "$loaded" = "$(printf 'agentos-owned-library
+agentos-owned-target')"; then
+            row loader ready "fresh dynamic ELF loaded the lab library; baseline and marker matched"
+        else row loader check_failed "dynamic loader output did not match fixture"; fi
+        if has bpftrace && test -w /sys/kernel/tracing/uprobe_events; then
+            # Both the path and the function name are created by this fixture.
+            trace=$(timeout -k 1s 7s bpftrace -q -c "$scratch/host"                 -e "uprobe:$scratch/host:agentos_owned_fixture /pid == cpid/ { printf("agentos-owned-uprobe-ok\n"); }" 2>&1)
+            if printf '%s
+' "$trace" | grep -qx 'agentos-owned-uprobe-ok'; then
+                build_id=$(readelf -n "$scratch/host" 2>/dev/null | awk '/Build ID:/{print $3; exit}')
+                row uprobe ready "owned fixture called its exported function; Build ID ${build_id:-unavailable}"
+            else row uprobe permission_required "owned test did not receive a trace event"; fi
+        else row uprobe permission_required "bpftrace or a writable Uprobe interface is unavailable"; fi
+    else row loader check_failed "fixture compiler failed"; fi
+    rm -f -- "$scratch/host.c" "$scratch/library.c" "$scratch/host" "$scratch/library.so"
+    rmdir "$scratch"
+fi
+if test "$mode" = owned-validation; then
+    if has python3 && has timeout && python3 -c 'import frida' 2>/dev/null; then
+        python_check=$(timeout -k 1s 6s python3 - <<'PYTHON'
+import subprocess
+import frida
+with subprocess.Popen(['/bin/sleep', '3']) as fixture:
+    try:
+        session = frida.attach(fixture.pid)
+        session.detach()
+        print('agentos-owned-frida-ok')
+    finally:
+        fixture.terminate()
+PYTHON
+        )
+        if test "$python_check" = agentos-owned-frida-ok; then
+            row frida-owned-test ready "started, attached and detached only the owned sleep fixture"
+        else row frida-owned-test permission_required "owned fixture attach did not succeed"; fi
+    else row frida-owned-test missing "isolated Python Frida package unavailable"; fi
+else row frida-owned-test experimental "owned process validation is available in the separate lab"; fi
 if has pkg-config && pkg-config --exists atspi-2 2>/dev/null; then run at-spi pkg-config --modversion atspi-2
 else row at-spi optional "AT-SPI development metadata not found"; fi
 run pipewire pipewire --version
@@ -192,7 +288,12 @@ if test -r /etc/agentos-install && test -x /opt/agentos/current && test -w /var/
 else row local-files permission_required "current default user lacks managed Runtime permissions"; fi
 
 browser=/opt/agentos-browser
-node=$browser/node-v24.20.0-linux-x64/bin/node
+case "$(uname -m)" in
+    x86_64) node_arch=x64 ;;
+    aarch64) node_arch=arm64 ;;
+    *) node_arch=unsupported ;;
+esac
+node=$browser/node-v$browser_node_version-linux-$node_arch/bin/node
 chrome=
 for candidate in "$browser"/chromium/chromium_headless_shell-*/chrome-linux64/headless_shell \
                  "$browser"/chromium/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell; do

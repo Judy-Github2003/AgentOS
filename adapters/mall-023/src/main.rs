@@ -138,13 +138,15 @@ impl Adapter {
     }
 
     async fn reconcile(&self, key: &str) -> Result<Value, String> {
-        let lease = journal::reconcile(&self.journal, &self.actor, key)?;
+        let mut lease = journal::reconcile(&self.journal, &self.actor, key)?;
         if lease.record.state == State::Succeeded {
             return Ok(result(lease.record, true));
         }
-        let value = workflow::read_order(&self.config, &lease.record).await;
+        let value = workflow::observe(&self.config, &mut lease.record).await;
         match value {
-            Ok(Some(order)) if workflow::confirmed(&lease.record, &order) => {
+            Ok(Some(mut order)) if workflow::confirmed(&lease.record, &order) => {
+                lease.checkpoint("reconciliation_observed")?;
+                order["reconciled"] = json!(true);
                 Ok(result(lease.success(order)?, false))
             }
             outcome => {

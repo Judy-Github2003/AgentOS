@@ -22,3 +22,14 @@
 使用 `pwsh -File start.ps1 -Action Status` 检查专用 Compose 项目。独立数据库读回应采用容器中的只读配置文件 `/run/mall-audit.cnf`，使用 `mysql --defaults-extra-file=/run/mall-audit.cnf --batch --raw` 通过标准输入执行 SELECT。该文件由 `prepare.ps1` 写入实验目录由 Compose 只读挂载。
 
 三份上游源码的许可证均为 Apache-2.0。对应 Git 包、SHA-256 和镜像摘要记录见 Compose 文件与部署证据。 [Mall](https://github.com/macrozheng/mall/tree/dcaa93b3150352e5044708d7211b5bed0af4509f) · [Admin Web](https://github.com/macrozheng/mall-admin-web/tree/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac) · [App Web](https://github.com/macrozheng/mall-app-web/tree/b1eb3cde1d74fbf62e72195bafd9322c8149f4c8)
+
+## 0.2.4 可靠性实验
+
+重复订单和故障测试在 `AgentOS-Mall-Reliability-024` 上执行，使用 `agentos-mall-reliability-024` Compose 项目和 `%LOCALAPPDATA%\AgentOS-Discovery-Lab\mall-024`。管理端为 `127.0.0.1:18847`，H5 为 `127.0.0.1:18848`。0.2.3 的源码 checkout 和构建产物可作为只读输入。
+
+1. 新实例运行 `provision-wsl.ps1 -ReliabilityLab -LabDirectory <mall-024>`。已有校验通过的 Debian 根文件系统和签名仓库缓存时，可分别传入 `-DebianArchive`、`-DebianMirrorRoot`。
+2. 运行 `prepare.ps1 -ReliabilityLab -LabDirectory <mall-024> -ArtifactSource <独立源码父目录> -AdminPort 18847 -PortalPort 18848`。该步骤核对三个 Git 提交，并为新库生成专用凭据和只读核验账户。
+3. 常规从固定摘要拉取镜像时，运行 `start.ps1 -ReliabilityLab -LabDirectory <mall-024> -ArtifactSource <源码父目录> -Action Dependencies`。若需从 Windows 获取镜像，可以对 Compose 中的每个固定摘要执行 `crane manifest --platform linux/amd64` 和 `crane pull --platform linux/amd64`，将 Docker tar 与 `{source,config,sha256}` 收据保存在新实验目录的 `registry` 中。随后运行 `import-reliability-images.ps1`，对照固定摘要、tar SHA-256 及 Docker config ID，再生成实验专用 Compose 覆盖文件。
+4. 运行同一 `start.ps1` 的 `-Action Start`，等待两个页面响应 200、两个后端返回 UP。由本机实验管理员创建新的合成账号。0.2.4 使用单独的 Gateway 端口 18766，运行方法见 [多轮和故障测试](../../../pilot/checks/mall-campaign.md)。
+
+镜像导入收据中的 `config` 是原始固定摘要对应平台清单里的 image config 摘要。Docker 从 tar 加载后按该 ID 核验，实验 Compose 按 ID 启动。Windows 获取镜像的方法见 [Crane 文档](https://github.com/google/go-containerregistry/blob/main/cmd/crane/doc/crane_pull.md)。

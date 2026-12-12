@@ -23,6 +23,7 @@ const options = {
   "review-status": { type: "string", default: "1" },
   "pay-type": { type: "string" },
   phase: { type: "string", default: "final" },
+  "reliability-024": { type: "boolean" },
   out: { type: "string" },
   help: { type: "boolean", short: "h" },
 };
@@ -84,8 +85,9 @@ for (const name of ["product-sn", "category", "address-detail", "cart-receipt"])
 assert.ok([sku, args["product-sn"], customer, tracking].some((value) =>
   value?.toUpperCase().includes(run.toUpperCase())), "One exact synthetic identifier must carry this run ID");
 
-const distro = "AgentOS-Mall-Lab";
-const project = "agentos-mall-lab";
+const reliability = args["reliability-024"] === true;
+const distro = reliability ? "AgentOS-Mall-Reliability-024" : "AgentOS-Mall-Lab";
+const project = reliability ? "agentos-mall-reliability-024" : "agentos-mall-lab";
 const socket = "unix:///run/agentos-mall/docker.sock";
 const dbName = "mall";
 const principal = "mall_audit@%";
@@ -96,7 +98,7 @@ const dockerArgs = [
 ];
 function docker(command, input) {
   const result = spawnSync(wsl, [...dockerArgs, ...command], {
-    input, encoding: "utf8", windowsHide: true, timeout: 30000, maxBuffer: 1024 * 1024,
+    input, encoding: "utf8", windowsHide: true, timeout: reliability ? 55000 : 30000, maxBuffer: 1024 * 1024,
   });
   if (result.error || result.status !== 0) {
     throw new Error("Isolated Docker/MySQL command failed (" + (result.error?.code ?? result.status) + ")");
@@ -110,7 +112,7 @@ const found = docker([
 assert.equal(found.length, 1, "Expected exactly one running MySQL service in the isolated Compose project");
 const [container, containerName] = found[0].trim().split("\t");
 assert.match(container, /^[a-f0-9]{64}$/u);
-assert.match(containerName, /^agentos-mall-lab-mysql-\d+$/u);
+assert.match(containerName, new RegExp("^" + project + "-mysql-\\d+$", "u"));
 function mysql(statement) {
   return docker([
     "exec", "-i", container, "mysql", "--defaults-extra-file=/run/mall-audit.cnf",
@@ -188,6 +190,12 @@ if (phase === "cart") {
     "FROM oms_order_operate_history h JOIN oms_order o ON o.id=h.order_id " +
     "JOIN ums_member m ON m.id=o.member_id WHERE " + orderKey + " AND " + memberKey + " ORDER BY h.create_time,h.id",
   );
+  if (reliability) {
+    selects.push(
+      "SELECT JSON_OBJECT('kind','duplicate_probe','order_count',COUNT(*)) FROM " +
+      orderSource + " WHERE " + memberKey,
+    );
+  }
 }
 
 const started = Date.now();
@@ -197,6 +205,7 @@ const capturedAt = new Date().toISOString();
 const groups = Object.groupBy(snapshot, (row) => row.kind);
 const checks = [];
 const notes = [];
+let timestampPolicy;
 function check(field, passed) {
   checks.push({ field, passed: Boolean(passed) });
 }
@@ -239,8 +248,24 @@ if (phase === "cart") {
   check("order_totals", isAmount(order.total, unit * quantity) && isAmount(order.pay_amount, pay));
   check("shipment_details", order.company === carrier && order.tracking === tracking);
   check("order_address_matches_saved", order.address_count > 0 && (!args["address-detail"] || (order.expected_detail_match === true || order.expected_detail_match === 1)));
-  check("lifecycle_chronological", orderedDates.every((date, i) => typeof date === "string" &&
-    (i === 0 || date >= orderedDates[i - 1])));
+  const rawChronology = orderedDates.every((date, i) => typeof date === "string" &&
+    (i === 0 || date >= orderedDates[i - 1]));
+  if (reliability) {
+    const toSeconds = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u.test(value)
+      ? Date.parse(value.replace(" ", "T") + "+08:00") / 1000 : NaN;
+    const [created, paid, dispatch, received] = orderedDates.map(toSeconds);
+    const shipmentEvents = history.filter(row => row.status === 2);
+    const event = shipmentEvents.length === 1 ? toSeconds(shipmentEvents[0].at) : NaN;
+    const delta = dispatch - event;
+    timestampPolicy = {
+      precisionSeconds: 1, rawLifecycleNondecreasing: rawChronology,
+      verifiedShipmentEvent: shipmentEvents[0]?.at ?? null, dispatchMinusEventSeconds: Number.isFinite(delta) ? delta : null,
+    };
+    check("lifecycle_chronological", [created, paid, event, dispatch, received].every(Number.isFinite) &&
+      created <= paid && paid <= event && event <= received && Math.abs(delta) <= 1);
+  } else {
+    check("lifecycle_chronological", rawChronology);
+  }
   check("order_line_references", Boolean(order.id && product.id && product.sku_id && product.category_id) &&
     line.order_id === order.id && line.order_sn === orderSn &&
     line.product_id === product.id && line.sku_id === product.sku_id &&
@@ -253,6 +278,13 @@ if (phase === "cart") {
     [0, 1, 2, 3].includes(row.status) && row.at >= order.created_at && row.at <= order.received_at &&
     (i === 0 || row.status >= history[i - 1].status)));
   check("checkout_cleared_active_cart", !cart.some((row) => row.deletion_status === 0));
+  if (reliability) {
+    check("one_order_for_synthetic_customer", groups.duplicate_probe?.[0]?.order_count === 1);
+    check("exactly_one_shipment_event", history.filter((row) => row.status === 2).length === 1);
+    check("dedicated_database_time_zone", identity.time_zone === "+08:00");
+    notes.push("The unique shipment event anchors the observed lifecycle. The dispatch SQL timestamp can be one tick from the shipment event. Raw timestamps and their delta remain in the receipt.");
+    notes.push("Equal seconds establish nondecreasing time only. Adapter receipts separately record phase ordering.");
+  }
   if (cart.length) {
     check("historical_cart_line", cart.some((row) => row.deletion_status === 1 &&
       row.quantity === quantity && isAmount(row.price, unit)));
@@ -288,6 +320,7 @@ const result = {
   rows: groups,
   checks,
   notes,
+  ...(timestampPolicy ? { timestamp_policy: timestampPolicy } : {}),
 };
 writeFileSync(out, JSON.stringify(result, null, 2) + "\n", { flag: "wx" });
 console.log(JSON.stringify({ ok: result.ok, run_id: run, order_sn: orderSn,

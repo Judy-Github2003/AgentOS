@@ -1,10 +1,11 @@
 [package]
 name = "agentos-mall-adapter"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2024"
 publish = false
 
 [dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }
 hex = "0.4"
 rmcp = { version = "=3.13.0", default-features = false, features = ["server", "transport-io"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "form", "query"] }

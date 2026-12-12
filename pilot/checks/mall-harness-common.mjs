@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-export const SOCKET = "http://127.0.0.1:18765/mcp";
+const GATEWAYS = {
+  "0.2.3": { profile: "mall-lab", version: "0.2.3", url: "http://127.0.0.1:18765/mcp" },
+  "0.2.4": { profile: "mall-reliability-024", version: "0.2.4", url: "http://127.0.0.1:18766/mcp" },
+};
 export const DEFAULT_CONTRACT = {
   workflowTool: "mall.workflow.complete",
   operationTool: "mall.operation.get",
@@ -18,7 +21,7 @@ export const DEFAULT_CONTRACT = {
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{3,111}$/;
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const ORDER = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
-const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract", "setup-only"]);
+const ARGUMENTS = new Set(["out", "run-id", "idempotency-key", "contract", "setup-only", "reliability-024"]);
 const SAFE_FIELDS = new Set([
   "ok", "code", "state", "status", "actor", "result", "operation",
   "run_id", "runId", "idempotency_key", "idempotencyKey", "operation_id", "operationId",
@@ -61,6 +64,7 @@ export async function options(argv, hostFlags) {
   }
   ensure(ID.test(args["run-id"]) && ID.test(args["idempotency-key"]), "INVALID_RUN_OR_OPERATION_ID");
   ensure(args["setup-only"] === undefined || args["setup-only"] === "true", "INVALID_SETUP_ONLY_FLAG");
+  ensure(args["reliability-024"] === undefined || args["reliability-024"] === "true", "INVALID_RELIABILITY_FLAG");
   const contract = { ...DEFAULT_CONTRACT };
   if (args.contract) {
     const supplied = JSON.parse((await readFile(args.contract, "utf8")).replace(/^\uFEFF/, ""));
@@ -80,7 +84,8 @@ export async function options(argv, hostFlags) {
   for (const key of ["workflowOrderPath", "operationOrderPath"]) {
     ensure(contract[key] === null || typeof contract[key] === "string" && contract[key].split(".").every((field) => FIELD.test(field)), "INVALID_ORDER_PATH");
   }
-  return { ...args, out: resolve(args.out), contract, setupOnly: args["setup-only"] === "true" };
+  const gateway = GATEWAYS[args["reliability-024"] === "true" ? "0.2.4" : "0.2.3"];
+  return { ...args, out: resolve(args.out), contract, gateway, setupOnly: args["setup-only"] === "true" };
 }
 
 export function requiredTools(contract, setupOnly) {
@@ -165,17 +170,17 @@ function orderReference(reply, path) {
   return null;
 }
 
-function contractEvidence(health, acps) {
-  ensure(health?.ok && health.result?.profile === "mall-lab" && health.result?.acpRegistered === true, "MALL_GATEWAY_NOT_READY");
-  ensure(health.result?.version === "0.2.3", "UNEXPECTED_GATEWAY_VERSION");
+function contractEvidence(health, acps, gateway) {
+  ensure(health?.ok && health.result?.profile === gateway.profile && health.result?.acpRegistered === true, "MALL_GATEWAY_NOT_READY");
+  ensure(health.result?.version === gateway.version, "UNEXPECTED_GATEWAY_VERSION");
   const acp = acps?.ok && Array.isArray(acps.result) && acps.result.find((item) => item.id === "macrozheng.mall");
-  ensure(acp?.version === "0.2.3", "MALL_ACP_NOT_ACTIVE");
+  ensure(acp?.version === gateway.version, "MALL_ACP_NOT_ACTIVE");
   const digest = /^[0-9a-f]{64}$/i;
   ensure(digest.test(acp.adapterSha256) && digest.test(acp.evidenceSha256), "UNVERIFIED_MALL_ACP");
   const commits = ["backend", "admin", "storefront"].map((name) => [name, acp.targetCommits?.[name]]);
   ensure(commits.every(([, hash]) => typeof hash === "string" && /^[0-9a-f]{40}$/i.test(hash)), "INVALID_ACP_SOURCE_PINS");
   return {
-    gateway: { profile: health.result.profile, version: health.result.version, url: SOCKET },
+    gateway,
     acp: {
       id: acp.id, version: acp.version, targetCommits: Object.fromEntries(commits),
       evidenceSha256: acp.evidenceSha256, adapterSha256: acp.adapterSha256,
@@ -231,13 +236,13 @@ export async function runTrial({ actor, harness, config, connect, mode = "live" 
     const health = await call("HEALTH", "runtime.health", {});
     const acps = await call("ACP", "acp.list", {});
     if (config.setupOnly) {
-      ensure(health.ok && health.result?.version === "0.2.3" && health.result?.profile === "mall-lab", "MALL_GATEWAY_NOT_READY");
+      ensure(health.ok && health.result?.version === config.gateway.version && health.result?.profile === config.gateway.profile, "MALL_GATEWAY_NOT_READY");
       ensure(acps.ok && Array.isArray(acps.result), "MALL_ACP_LIST_FAILED");
-      receipt.gateway = { profile: health.result.profile, version: health.result.version, url: SOCKET };
+      receipt.gateway = config.gateway;
       receipt.acpCount = acps.result.length;
       receipt.acpRegistered = health.result.acpRegistered === true;
     } else {
-      Object.assign(receipt, contractEvidence(health, acps));
+      Object.assign(receipt, contractEvidence(health, acps, config.gateway));
       const workflowArgs = { [contract.runIdArgument]: runId, [contract.workflowKeyArgument]: key };
       const lookupArgs = { [contract.operationKeyArgument]: key };
       stage = "WORKFLOW";

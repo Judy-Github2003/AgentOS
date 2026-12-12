@@ -1,7 +1,7 @@
 //! Local storefront workflow for one synthetic customer and one checked order.
 use crate::{
     client::{Config, Session},
-    journal::Lease,
+    journal::{Lease, Record},
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -47,22 +47,23 @@ impl Checkout {
             return Err("shipment must be present on the synthetic customer's order".into());
         }
         lease.checkpoint("confirming_receipt")?;
-        data(
-            self.session
-                .post_form(
-                    "confirm receipt",
-                    "order/confirmReceiveOrder",
-                    &[("orderId", self.order_id.to_string())],
-                )
-                .await?,
-            "confirm receipt",
-        )?;
+        let confirmation = self.session
+            .post_form(
+                "confirm receipt",
+                "order/confirmReceiveOrder",
+                &[("orderId", self.order_id.to_string())],
+            )
+            .await
+            .and_then(|reply| data(reply, "confirm receipt"));
         let received = self.detail("read order after receipt").await?;
         if number(&received["status"]) != Some(3)
             || number(&received["confirmStatus"]) != Some(1)
             || received["receiveTime"].is_null()
         {
             return Err("receipt confirmation did not read back as completed".into());
+        }
+        if confirmation.is_err() {
+            lease.recovered("receipt");
         }
         lease
             .record
@@ -121,22 +122,9 @@ pub async fn buy(
         .checked_mul(QUANTITY)
         .ok_or("synthetic amount overflow")?;
 
-    // Derive separate local-only account material from the private fixture key and this run.
-    let run = lease.record.run_id.clone();
-    let identity = Sha256::digest(format!(
-        "agentos-mall-member\0{}\0{}\0{}",
-        lease.record.actor, run, lease.record.idempotency_key
-    ));
-    let password = hex::encode(Sha256::digest(format!(
-        "agentos-mall-password\0{}\0{}",
-        cfg.admin_password,
-        hex::encode(identity)
-    )));
-    let identity_text = hex::encode(identity);
-    let username = format!("agmall_{}", &identity_text[..13]);
-    let phone_suffix =
-        u32::from_be_bytes([identity[0], identity[1], identity[2], identity[3]]) % 100_000_000;
-    let phone = format!("199{phone_suffix:08}");
+    let run = &lease.record.run_id;
+    let (username, password, phone) = member_credentials(cfg, &lease.record);
+    let address_detail = format!("AgentOS 合成收货点 {run}");
     lease
         .record
         .evidence
@@ -159,7 +147,7 @@ pub async fn buy(
         .ok_or("the local registration service did not return a six-digit test code")?;
     let login = [
         ("username", username.clone()),
-        ("password", password[..20].to_owned()),
+        ("password", password),
     ];
     data(
         session
@@ -176,32 +164,7 @@ pub async fn buy(
             .await?,
         "register synthetic customer",
     )?;
-    let credentials = data(
-        session
-            .post_form("sign in synthetic customer", "sso/login", &login)
-            .await?,
-        "sign in synthetic customer",
-    )?;
-    let token = credentials["token"]
-        .as_str()
-        .filter(|token| !token.is_empty())
-        .ok_or("local customer sign-in did not return an authorization token")?;
-    let token_head = credentials["tokenHead"]
-        .as_str()
-        .ok_or("local customer token prefix is missing")?;
-    session.authenticate(format!("{token_head}{token}"));
-    let member = data(
-        session
-            .get("read signed-in customer", "sso/info", &[])
-            .await?,
-        "read signed-in customer",
-    )?;
-    let member_id = positive(&member["id"]).ok_or("local customer identifier is missing")?;
-    if member["username"].as_str() != Some(username.as_str()) {
-        return Err("the authenticated customer was not the synthetic account".into());
-    }
-
-    let address_detail = format!("AgentOS 合成收货点 {run}");
+    let member_id = login_member(&mut session, &login).await?;
     lease
         .record
         .evidence
@@ -245,23 +208,21 @@ pub async fn buy(
         .evidence
         .insert("address_id".into(), json!(address_id));
     lease.checkpoint("adding_cart_item")?;
-    data(
-        session
-            .post_json(
-                "add synthetic SKU to cart",
-                "cart/add",
-                &[],
-                &json!({
-                    "productId": product_id, "productSkuId": sku_id, "productSkuCode": sku,
-                    "productCategoryId": category_id, "productName": product_name,
-                    "productSn": product["productSn"], "productBrand": product["brandName"],
-                    "productPic": product["pic"], "productSubTitle": product["subTitle"],
-                    "productAttr": stock["spData"], "price": product["price"], "quantity": 1,
-                }),
-            )
-            .await?,
-        "add synthetic SKU to cart",
-    )?;
+    let cart_write = session
+        .post_json(
+            "add synthetic SKU to cart",
+            "cart/add",
+            &[],
+            &json!({
+                "productId": product_id, "productSkuId": sku_id, "productSkuCode": sku,
+                "productCategoryId": category_id, "productName": product_name,
+                "productSn": product["productSn"], "productBrand": product["brandName"],
+                "productPic": product["pic"], "productSubTitle": product["subTitle"],
+                "productAttr": stock["spData"], "price": product["price"], "quantity": 1,
+            }),
+        )
+        .await
+        .and_then(|reply| data(reply, "add synthetic SKU to cart"));
     let cart = data(
         session.get("read cart item", "cart/list", &[]).await?,
         "read cart item",
@@ -273,6 +234,9 @@ pub async fn buy(
         || amount(&item["price"]) != Some(unit_price)
     {
         return Err("new cart item did not match the selected SKU, quantity or price".into());
+    }
+    if cart_write.is_err() {
+        lease.recovered("cart_add");
     }
     let cart_id = positive(&item["id"]).ok_or("cart item identifier is missing")?;
     lease
@@ -329,34 +293,26 @@ pub async fn buy(
         .insert("pay_amount_cents".into(), json!(expected_total));
     lease.checkpoint("creating_order")?;
 
-    let response = data(
-        session
-            .post_json(
-                "place synthetic order",
-                "order/generateOrder",
-                &[],
-                &json!({
-                    "memberReceiveAddressId": address_id, "cartIds": [cart_id], "payType": 0,
-                }),
-            )
-            .await?,
-        "place synthetic order",
-    )?;
-    let order_id = positive(&response["order"]["id"]).ok_or("checkout returned no order ID")?;
-    let order_sn = response["order"]["orderSn"]
-        .as_str()
-        .filter(|sn| !sn.is_empty())
-        .ok_or("checkout returned no order number")?
-        .to_owned();
-    lease
-        .record
-        .evidence
-        .insert("order_id".into(), json!(order_id));
-    lease
-        .record
-        .evidence
-        .insert("order_sn".into(), json!(order_sn));
-    lease.checkpoint("order_created")?;
+    let placed = session
+        .post_json(
+            "place synthetic order",
+            "order/generateOrder",
+            &[],
+            &json!({
+                "memberReceiveAddressId": address_id, "cartIds": [cart_id], "payType": 0,
+            }),
+        )
+        .await
+        .and_then(|reply| data(reply, "place synthetic order"))
+        .and_then(|reply| order_identity(&reply["order"]));
+    let (order_id, order_sn) = match placed {
+        Ok(pair) => pair,
+        Err(_) => {
+            let pair = unique_owner_order(&session).await?;
+            lease.recovered("order_create");
+            pair
+        }
+    };
 
     let checkout = Checkout {
         order_id,
@@ -381,31 +337,35 @@ pub async fn buy(
     {
         return Err("the unpaid order did not match the checked cart".into());
     }
+    lease.record.evidence.insert("order_id".into(), json!(order_id));
+    lease.record.evidence.insert("order_sn".into(), json!(checkout.order_sn));
+    lease.checkpoint("order_created")?;
     lease
         .record
         .evidence
         .insert("payment_mode".into(), json!("local_simulation"));
     lease.checkpoint("simulating_payment")?;
-    data(
-        checkout
-            .session
-            .post_form(
-                "simulate payment in the local lab",
-                "order/paySuccess",
-                &[
-                    ("orderId", order_id.to_string()),
-                    ("payType", LOCAL_SIMULATION_PAY_TYPE.to_string()),
-                ],
-            )
-            .await?,
-        "simulate payment in the local lab",
-    )?;
+    let payment = checkout
+        .session
+        .post_form(
+            "simulate payment in the local lab",
+            "order/paySuccess",
+            &[
+                ("orderId", order_id.to_string()),
+                ("payType", LOCAL_SIMULATION_PAY_TYPE.to_string()),
+            ],
+        )
+        .await
+        .and_then(|reply| data(reply, "simulate payment in the local lab"));
     let paid = checkout.detail("read paid order").await?;
     if number(&paid["status"]) != Some(1)
         || number(&paid["payType"]) != Some(LOCAL_SIMULATION_PAY_TYPE)
         || paid["paymentTime"].is_null()
     {
         return Err("local simulated payment did not read back as awaiting shipment".into());
+    }
+    if payment.is_err() {
+        lease.recovered("simulated_payment");
     }
     lease
         .record
@@ -421,6 +381,101 @@ pub async fn buy(
         .insert("payment_time".into(), paid["paymentTime"].clone());
     lease.checkpoint("payment_simulated")?;
     Ok(checkout)
+}
+
+// Credentials are deterministic per owned synthetic run. Only the identity,
+// never the login material, is written to the operation journal.
+fn member_credentials(cfg: &Config, record: &Record) -> (String, String, String) {
+    let identity = Sha256::digest(format!(
+        "agentos-mall-member\0{}\0{}\0{}",
+        record.actor, record.run_id, record.idempotency_key
+    ));
+    let identity_text = hex::encode(identity);
+    let password = hex::encode(Sha256::digest(format!(
+        "agentos-mall-password\0{}\0{identity_text}",
+        cfg.admin_password
+    )));
+    let suffix = u32::from_be_bytes([identity[0], identity[1], identity[2], identity[3]]) % 100_000_000;
+    (
+        format!("agmall_{}", &identity_text[..13]),
+        password[..20].to_owned(),
+        format!("199{suffix:08}"),
+    )
+}
+
+async fn login_member(session: &mut Session, login: &[(&str, String); 2]) -> Result<i64, String> {
+    let credentials = data(
+        session.post_form("sign in synthetic customer", "sso/login", login).await?,
+        "sign in synthetic customer",
+    )?;
+    let token = credentials["token"].as_str().filter(|token| !token.is_empty())
+        .ok_or("local customer sign-in did not return an authorization token")?;
+    let prefix = credentials["tokenHead"].as_str().ok_or("local customer token prefix is missing")?;
+    session.authenticate(format!("{prefix}{token}"));
+    let member = data(session.get("read signed-in customer", "sso/info", &[]).await?, "read signed-in customer")?;
+    if member["username"].as_str() != Some(login[0].1.as_str()) {
+        return Err("the authenticated customer was not the synthetic account".into());
+    }
+    positive(&member["id"]).ok_or("local customer identifier is missing".into())
+}
+
+async fn unique_owner_order(session: &Session) -> Result<(i64, String), String> {
+    let action = "list synthetic customer's orders for readback";
+    let list = data(session.get(action, "order/list", &[
+        ("status", "-1".into()), ("pageNum", "1".into()), ("pageSize", "2".into()),
+    ]).await?, action)?;
+    if number(&list["total"]) != Some(1) {
+        return Err("the synthetic customer must own exactly one order to recover an order reply".into());
+    }
+    order_identity(only_row(&list["list"], action)?)
+}
+
+fn order_identity(order: &Value) -> Result<(i64, String), String> {
+    let id = positive(&order["id"]).ok_or("checkout returned no order ID")?;
+    let serial = order["orderSn"].as_str().filter(|sn| !sn.is_empty())
+        .ok_or("checkout returned no order number")?;
+    Ok((id, serial.into()))
+}
+
+pub async fn observe_order(cfg: &Config, record: &Record) -> Result<Option<Value>, String> {
+    let evidence = &record.evidence;
+    let Some(amount) = evidence.get("pay_amount_cents").and_then(positive) else {
+        return Ok(None);
+    };
+    let Some(expected_member) = evidence.get("member_id").and_then(positive) else {
+        return Ok(None);
+    };
+    let address_detail = evidence.get("address_detail").and_then(Value::as_str)
+        .ok_or("journal does not contain the synthetic address")?.to_owned();
+    let (username, password, _) = member_credentials(cfg, record);
+    if evidence.get("customer_username").and_then(Value::as_str) != Some(username.as_str()) {
+        return Err("journal and deterministic synthetic user do not match".into());
+    }
+    let mut session = Session::local(&cfg.store_base)?;
+    let member_id = login_member(&mut session, &[("username", username.clone()), ("password", password)]).await?;
+    if member_id != expected_member {
+        return Err("reconciliation customer is different from the original checkout customer".into());
+    }
+    let checkpointed_id = evidence.get("order_id").and_then(positive);
+    let (order_id, order_sn) = match checkpointed_id {
+        Some(id) => (id, evidence.get("order_sn").and_then(Value::as_str)
+            .ok_or("journal order number missing")?.to_owned()),
+        None => unique_owner_order(&session).await?,
+    };
+    let checkout = Checkout {
+        order_id, order_sn, username, address_detail, session, member_id, pay_amount_cents: amount,
+    };
+    let order = checkout.detail("reconcile exact synthetic storefront order").await?;
+    let line = only_row(&order["orderItemList"], "reconciled order item")?;
+    if positive(&line["productId"]) != evidence.get("product_id").and_then(positive)
+        || positive(&line["productSkuId"]) != evidence.get("sku_id").and_then(positive)
+        || line["productSkuCode"].as_str() != evidence.get("sku").and_then(Value::as_str)
+        || positive(&line["productQuantity"]) != Some(QUANTITY)
+        || self::amount(&line["realAmount"]) != evidence.get("unit_price_cents").and_then(positive)
+    {
+        return Err("reconciliation storefront line did not match the recorded SKU, amount, or quantity".into());
+    }
+    Ok(Some(order))
 }
 
 fn data(reply: Value, operation: &str) -> Result<Value, String> {

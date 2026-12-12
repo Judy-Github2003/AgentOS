@@ -24,7 +24,7 @@ async function start() {
       : [];
     ensure(profiles.length === 1, "EXPECTED_MALL_CORDIS_PROFILE");
     const entry = profiles[0].config;
-    const args = ["relay", "deepseek", "mall-lab"];
+    const args = ["relay", "deepseek", config.gateway.profile];
     ensure(entry?.serverName === "agentos" && entry.transport === "stdio"
       && typeof entry.command === "string" && isAbsolute(entry.command)
       && basename(entry.command).toLowerCase() === "agentos-pilotd.exe"

@@ -4,6 +4,7 @@ use crate::{
     journal::{Lease, Record},
     storefront,
 };
+use chrono::DateTime;
 use serde_json::{Value, json};
 use std::time::Instant;
 
@@ -20,16 +21,27 @@ pub async fn run(config: &Config, lease: &mut Lease) -> Result<Value, String> {
         ("delivery_sn".into(), json!(tracking)),
     ]);
     lease.checkpoint("creating_product")?;
-    let product_id = admin.create(&name, &sku).await?;
+    let (product_id, recovered) = admin.create(&name, &sku).await?;
+    if recovered {
+        lease.recovered("product_create");
+    }
     lease
         .record
         .evidence
         .insert("product_id".into(), json!(product_id));
     lease.checkpoint("approving_product")?;
-    admin.approve(product_id).await?;
+    if let Err(error) = admin.approve(product_id).await {
+        if !admin.reviewed(product_id, &sku).await? {
+            return Err(error);
+        }
+        lease.recovered("product_approval");
+    }
     lease.checkpoint("publishing_product")?;
-    admin.publish(product_id).await?;
+    let publication = admin.publish(product_id).await;
     let product = admin.product(product_id, &sku, INITIAL_STOCK).await?;
+    if publication.is_err() {
+        lease.recovered("product_publication");
+    }
     lease.record.evidence.extend([
         ("sku_id".into(), json!(product.sku_id)),
         ("category_id".into(), json!(product.category_id)),
@@ -62,7 +74,7 @@ pub async fn run(config: &Config, lease: &mut Lease) -> Result<Value, String> {
         return Err("paid order was not ready for shipment".into());
     }
     lease.checkpoint("shipping")?;
-    admin.ship(checkout.order_id, &tracking).await?;
+    let shipment = admin.ship(checkout.order_id, &tracking).await;
     let shipped = summarize(&lease.record, &admin.order(checkout.order_id).await?)?;
     if shipped["status"] != 2
         || shipped["delivery_sn"] != tracking
@@ -70,6 +82,9 @@ pub async fn run(config: &Config, lease: &mut Lease) -> Result<Value, String> {
         || shipped["delivery_time"].is_null()
     {
         return Err("shipment status or explicit delivery fields did not read back".into());
+    }
+    if shipment.is_err() {
+        lease.recovered("shipment");
     }
     lease.checkpoint("shipment_readback")?;
     let received = checkout.confirm_receive(lease).await?;
@@ -95,19 +110,40 @@ pub async fn run(config: &Config, lease: &mut Lease) -> Result<Value, String> {
         );
     }
     receipt["elapsed_ms"] = json!(started.elapsed().as_millis() as u64);
+    receipt["recovered_responses"] = json!(lease.record.recovered_responses);
     Ok(receipt)
 }
 
 pub async fn read_order(config: &Config, record: &Record) -> Result<Option<Value>, String> {
-    let Some(order_id) = record.evidence.get("order_id").and_then(number) else {
+    observe(config, &mut record.clone()).await
+}
+
+pub async fn observe(config: &Config, record: &mut Record) -> Result<Option<Value>, String> {
+    let portal = storefront::observe_order(config, record).await?;
+    let admin = Admin::login(config).await?;
+    let Some(portal) = portal else {
+        if !record.evidence.contains_key("product_id")
+            && let (Ok(name), Ok(sku)) = (evidence_string(record, "product_name"), evidence_string(record, "sku"))
+            && let Ok((product_id, category_id)) = admin.find_product(name, sku).await
+        {
+            record.evidence.insert("product_id".into(), json!(product_id));
+            record.evidence.insert("category_id".into(), json!(category_id));
+        }
         return Ok(None);
     };
-    let admin = Admin::login(config).await?;
+    let order_id = number(&portal["id"]).filter(|id| *id > 0).ok_or("invalid reconciled order ID")?;
+    record.evidence.insert("order_id".into(), json!(order_id));
+    record.evidence.insert("order_sn".into(), portal["orderSn"].clone());
     let detail = admin.order(order_id).await?;
     let mut receipt = summarize(record, &detail)?;
+    if receipt["status"] != portal["status"] || receipt["confirm_status"] != portal["confirmStatus"] {
+        return Err("business status differs between independent Mall views".into());
+    }
+    record.evidence.insert("observed_order_status".into(), receipt["status"].clone());
     if receipt["status"] == 3 {
         receipt["stock_after"] = stock_after(&admin, record).await?;
     }
+    receipt["recovered_responses"] = json!(record.recovered_responses);
     Ok(Some(receipt))
 }
 
@@ -153,7 +189,8 @@ fn summarize(record: &Record, detail: &Value) -> Result<Value, String> {
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or(&[]);
-    let shipment_history = history.iter().find(|event| event["orderStatus"] == 2);
+    let mut shipping_events = history.iter().filter(|event| event["orderStatus"] == 2);
+    let shipment_history = shipping_events.next().filter(|_| shipping_events.next().is_none());
     Ok(json!({
         "run_id":record.run_id,
         "product_id":product_id, "product_name":evidence_string(record, "product_name")?,
@@ -198,16 +235,6 @@ fn evidence_string<'a>(record: &'a Record, key: &str) -> Result<&'a str, String>
 }
 
 pub fn confirmed(record: &Record, receipt: &Value) -> bool {
-    let chronology = [
-        "create_time",
-        "payment_time",
-        "delivery_time",
-        "receive_time",
-    ]
-    .map(|key| field(receipt, key));
-    let [Ok(created), Ok(paid), Ok(shipped), Ok(received)] = chronology else {
-        return false;
-    };
     receipt["status"] == 3
         && receipt["confirm_status"] == 1
         && receipt["pay_type"] == 1
@@ -216,8 +243,41 @@ pub fn confirmed(record: &Record, receipt: &Value) -> bool {
         && receipt["delivery_company"] == CARRIER
         && record.evidence.get("delivery_sn") == Some(&receipt["delivery_sn"])
         && receipt["stock_after"] == INITIAL_STOCK - QUANTITY
-        && !receipt["shipment_event_time"].is_null()
-        && created <= paid
-        && paid <= shipped
-        && shipped <= received
+        && observed_chronology(receipt)
+}
+
+fn observed_chronology(receipt: &Value) -> bool {
+    let stamps = ["create_time", "payment_time", "shipment_event_time", "delivery_time", "receive_time"]
+        .map(|key| field(receipt, key).ok().and_then(|value| DateTime::parse_from_rfc3339(value).ok())
+            .map(|value| value.timestamp()));
+    let [Some(created), Some(paid), Some(event), Some(dated), Some(received)] = stamps else {
+        return false;
+    };
+    // Mall's application writes the shipment history on the application clock,
+    // while its SQL dispatch update uses NOW() with one-second field precision.
+    // Keep the persisted event in the ordered sequence and cross-check the
+    // separately sourced dispatch date within one tick of that event.
+    created <= paid && paid <= event && event <= received && dated.abs_diff(event) <= 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_tied_order_clocks_and_one_dispatch_tick() {
+        let mut receipt = json!({
+            "create_time": "2026-12-12T05:16:13.000+00:00",
+            "payment_time": "2026-12-12T13:16:13+08:00",
+            "shipment_event_time": "2026-12-12T05:16:13.000+00:00",
+            "delivery_time": "2026-12-12T05:16:12.000+00:00",
+            "receive_time": "2026-12-12T13:16:13+08:00",
+        });
+        assert!(observed_chronology(&receipt));
+        receipt["delivery_time"] = json!("2026-12-12T05:16:11.000+00:00");
+        assert!(!observed_chronology(&receipt));
+        receipt["delivery_time"] = json!("2026-12-12T05:16:12.000+00:00");
+        receipt["shipment_event_time"] = json!("2026-12-12T05:16:12.000+00:00");
+        assert!(!observed_chronology(&receipt));
+    }
 }

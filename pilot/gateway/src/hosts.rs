@@ -13,8 +13,8 @@ fn configured(dir: &Path, profile: Profile, host: &str) -> Result<(PathBuf, Stri
     let folder = dir.join("profiles").join(host);
     fs::create_dir_all(&folder)?;
     let mut args = vec!["relay", host];
-    if profile == Profile::Mall {
-        args.push("mall-lab");
+    if profile.is_mall() {
+        args.push(profile.name());
     }
     let entry = match host {
         "codex" => (
@@ -28,7 +28,7 @@ fn configured(dir: &Path, profile: Profile, host: &str) -> Result<(PathBuf, Stri
             "cordis.patch.yml",
             serde_json::to_string_pretty(
                 &json!([{"op":"insert","id":"mcp-agentos","name":"@deepseek-ai/dsh-mcp-client","config":{
-                    "serverName":"agentos","transport":"stdio","command":relay,"args":args,"toolCallTimeoutMs":if profile == Profile::Mall { 50000 } else { 45000 },"failOnStartupError":true
+                    "serverName":"agentos","transport":"stdio","command":relay,"args":args,"toolCallTimeoutMs":if profile.is_mall() { 50000 } else { 45000 },"failOnStartupError":true
                 }}]),
             )? + "\n",
         ),
@@ -141,7 +141,7 @@ pub fn manage(dir: &Path, profile: Profile, host: &str, action: &str) -> Result<
     Ok(
         json!({"host":host,"path":path,"changed":old!=update,"diff":diff,"preview":desired,
         "backup":backup.is_file(),"action":action,
-        "scope":if profile == Profile::Mall { "isolated Mall lab profile" } else { "isolated pilot profile" }}),
+        "scope":if profile.is_mall() { "isolated Mall lab profile" } else { "isolated pilot profile" }}),
     )
 }
 

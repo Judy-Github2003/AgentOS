@@ -1,0 +1,31 @@
+{
+  "reviewer": "",
+  "reviewedAt": "",
+  "draftSha256": "",
+  "decisions": {
+    "business-semantics": {
+      "decision": "rejected",
+      "rationale": ""
+    },
+    "permissions": {
+      "decision": "rejected",
+      "rationale": ""
+    },
+    "idempotency": {
+      "decision": "rejected",
+      "rationale": ""
+    },
+    "data-scope": {
+      "decision": "rejected",
+      "rationale": ""
+    },
+    "destructive-actions": {
+      "decision": "rejected",
+      "rationale": ""
+    },
+    "independent-verification": {
+      "decision": "rejected",
+      "rationale": ""
+    }
+  }
+}

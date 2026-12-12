@@ -82,6 +82,11 @@
           ]
         }
       },
+      "dependencies": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
+      },
       "publisher": {
         "type": "string",
         "minLength": 1

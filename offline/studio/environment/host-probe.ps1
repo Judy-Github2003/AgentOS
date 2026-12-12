@@ -73,6 +73,8 @@ function ExecutableVersion([string] $path) {
     webview2 = $webview
     hyperVCmdlets = [bool](Get-Module -Name Hyper-V -ListAvailable)
     vmware = ExecutableVersion $vmwarePath
+    vmwarePath = if ($vmwarePath -and (Test-Path -LiteralPath $vmwarePath -PathType Leaf)) { $vmwarePath }
     virtualbox = ExecutableVersion $boxPath
+    virtualboxPath = if ($boxPath -and (Test-Path -LiteralPath $boxPath -PathType Leaf)) { $boxPath }
     cheatEngine = ExecutableVersion $cheatEngine
 } | ConvertTo-Json -Compress

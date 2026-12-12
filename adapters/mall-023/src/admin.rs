@@ -55,7 +55,7 @@ impl Admin {
         positive_count(action, &response)
     }
 
-    pub async fn create(&self, name: &str, sku: &str) -> Result<i64, String> {
+    pub async fn create(&self, name: &str, sku: &str) -> Result<(i64, bool), String> {
         let categories = self
             .get(
                 "list category options",
@@ -99,13 +99,23 @@ impl Admin {
             "productLadderList":[], "productFullReductionList":[], "memberPriceList":[],
             "productAttributeValueList":[], "subjectProductRelationList":[], "prefrenceAreaProductRelationList":[]
         });
-        let response = data(
-            "create product",
-            self.session
-                .post_json("create product", "product/create", &[], &item)
-                .await?,
-        )?;
-        positive_count("create product", &response)?;
+        let action = "create product";
+        let written = self
+            .session
+            .post_json(action, "product/create", &[], &item)
+            .await
+            .and_then(|reply| data(action, reply))
+            .and_then(|count| positive_count(action, &count));
+        let row = self.find_product(name, sku).await;
+        match (written, row) {
+            (Ok(()), Ok((id, cat))) if cat == category_id => Ok((id, false)),
+            (Err(_), Ok((id, cat))) if cat == category_id => Ok((id, true)),
+            (Err(error), _) | (_, Err(error)) => Err(error),
+            _ => Err("new product did not match the assigned category".into()),
+        }
+    }
+
+    pub async fn find_product(&self, name: &str, sku: &str) -> Result<(i64, i64), String> {
         let choices = self
             .get(
                 "locate new product",
@@ -125,10 +135,10 @@ impl Admin {
             "productSn",
             sku,
         )?;
-        if row["name"] != name || number(&row["productCategoryId"]) != Some(category_id) {
+        if row["name"] != name {
             return Err("new product does not match its exact synthetic identity".into());
         }
-        required_id(row, "id")
+        Ok((required_id(row, "id")?, required_id(row, "productCategoryId")?))
     }
 
     pub async fn approve(&self, product_id: i64) -> Result<(), String> {
@@ -142,6 +152,15 @@ impl Admin {
             ],
         )
         .await
+    }
+
+    pub async fn reviewed(&self, product_id: i64, sku: &str) -> Result<bool, String> {
+        let detail = self
+            .get("read audited product", &format!("product/updateInfo/{product_id}"), &[])
+            .await?;
+        Ok(number(&detail["id"]) == Some(product_id)
+            && detail["productSn"] == sku
+            && number(&detail["verifyStatus"]) == Some(1))
     }
 
     pub async fn publish(&self, product_id: i64) -> Result<(), String> {

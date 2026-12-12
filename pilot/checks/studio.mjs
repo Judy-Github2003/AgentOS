@@ -17,6 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const [exe, outputDir] = process.argv.slice(2);
 const environmentOnly = process.argv.includes("--environment-only");
+const environmentV2 = process.argv.includes("--environment-v2");
 const checkEnvironment = environmentOnly || process.argv.includes("--environment");
 assert.ok(exe && outputDir);
 await mkdir(outputDir, { recursive: true });
@@ -132,14 +133,25 @@ try {
   await until(() => contains(".profile-body", "config.toml"));
   if (!environmentOnly) await until(() => contains(".sidebar-footer", "服务已就绪"));
   assert.ok(!(await contains(".sidebar-nav", "采购任务")));
-  const colors =
-    await evaluate(`[...document.querySelectorAll("main *, .sidebar *")].flatMap(e => {
-    const s=getComputedStyle(e);return [s.color,s.backgroundColor,s.borderColor];
-  }).filter(s=>/^rgba?\\(/.test(s)).map(s=>s.match(/\\d+/g).map(Number))`);
-  assert.ok(
-    colors.every(([r, g, b]) => r === g && g === b),
-    "non-monochrome theme",
-  );
+  const palette = await evaluate(`(() => {
+    const current = document.querySelector(".sidebar-nav [aria-current='page']");
+    const primary = document.querySelector(".profile-body .primary");
+    const warning = document.createElement("div");
+    warning.className = "notice warn";
+    document.body.append(warning);
+    const values = {
+      navigation: getComputedStyle(current).color,
+      navigationBackground: getComputedStyle(current).backgroundColor,
+      primary: getComputedStyle(primary).backgroundColor,
+      warning: getComputedStyle(warning).backgroundColor,
+    };
+    warning.remove();
+    return values;
+  })()`);
+  assert.equal(palette.navigation, "rgb(40, 83, 152)");
+  assert.equal(palette.navigationBackground, "rgb(237, 243, 252)");
+  assert.equal(palette.primary, "rgb(29, 29, 29)");
+  assert.equal(palette.warning, "rgb(255, 247, 233)");
   await screenshot("mcp-console.png");
 
   if (!environmentOnly) {
@@ -231,6 +243,76 @@ try {
     });
     assert.equal(allowance.result.value.items.length, 0);
     assert.equal(allowance.result.value.unavailable[0].componentId, "arbitrary.exe");
+    if (environmentV2) {
+      assert.equal(before.schemaVersion, "agentos.environment.snapshot.v2");
+      assert.ok(before.host && before.probeVersion === "agentos-environment-2.0.0");
+      assert.ok(before.checks.every((row) => row.lastCheckedAt && row.probeVersion));
+      assert.ok(before.profiles.some((entry) => entry.id === "linux-desktop"));
+      assert.ok(before.profiles.some((entry) => entry.id === "vm-provider"));
+      assert.ok(before.distros.some((entry) => entry.name === "AgentOS-Mall-Reliability-024" && entry.inspected));
+      const first = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_snapshot_list')",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      assert.ok(first.result.value.some((entry) => entry.id === before.snapshotId));
+      await until(() => click("开发与构建"));
+      await until(() => click("检查选定配置"));
+      await until(() => evaluate("document.querySelector('.env-page')?.getAttribute('aria-busy')==='false'"), 150000);
+      await until(() => contains(".env-progress", "项必需组件"));
+      await until(() => click("导出诊断报告"));
+      const secondPath = await until(async () => {
+        const path = await evaluate("document.querySelector('.env-export-path')?.textContent");
+        return path && path !== firstPath ? path : false;
+      });
+      const second = JSON.parse(await readFile(secondPath, "utf8"));
+      assert.ok(second.snapshotId && second.snapshotId !== before.snapshotId);
+      const linker = second.checks.find((row) => row.componentId === "rust-compile" && row.scope === "windows");
+      assert.equal(linker?.status, "ready", JSON.stringify(linker));
+      const comparison = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_snapshot_diff', " +
+          JSON.stringify({ before: before.snapshotId, after: second.snapshotId }) + ")",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      assert.ok(comparison.result.value.changes.some((row) => row.key === "windows/rust-compile"));
+      await writeFile(join(outputDir, "environment-build.json"), JSON.stringify(second, null, 2) + "\n");
+      await writeFile(join(outputDir, "environment-snapshot-diff.json"), JSON.stringify(comparison.result.value, null, 2) + "\n");
+      const plan = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_plan', {componentIds:['maven'], distro:null})",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      assert.equal(typeof plan.result.value.id, "string");
+      await writeFile(join(outputDir,"environment-dependency-plan.json"),JSON.stringify(plan.result.value,null,2) + "\n");
+      await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_cancel', {planId:" + JSON.stringify(plan.result.value.id) + "})",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+    }
+    if (process.argv.includes("--install-cmake")) {
+      await until(() => evaluate(
+        "(()=>{const box=document.querySelector('input[aria-label=\"选择补齐 CMake\"]'); if(!box)return false; box.click(); return box.checked})()",
+      ));
+      await until(() => click("补齐所选组件", true));
+      await until(() => contains("[role=dialog],dialog","CMake"));
+      assert.ok(await contains("[role=dialog],dialog", "SHA-256"));
+      await screenshot("environment-cmake-plan.png");
+      await until(() => click("确认并安装", true));
+      await until(() => evaluate("document.querySelector('.env-page')?.getAttribute('aria-busy')==='false'"), 600000);
+      const result = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('environment_history')",
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      const receipt = result.result.value.find((row) => row.componentId === "cmake" && row.scope === "windows");
+      assert.equal(receipt?.status, "READY", JSON.stringify(receipt));
+      assert.match(receipt.sha256,/^[a-f0-9]{64}$/u);
+      assert.ok(receipt.logs.some((row) => row.exitCode === 0 && /cmake version/i.test(row.stdout)));
+      await writeFile(join(outputDir,"environment-cmake-install.json"),JSON.stringify(receipt,null,2) + "\n");
+      await screenshot("environment-cmake-ready.png");
+    }
     if (process.argv.includes("--install-maven")) {
       await until(() => evaluate(
         "(()=>{const special=[...document.querySelectorAll('.env-component input')].find((item)=>/Maven/i.test(item.getAttribute('aria-label'))); if(!special)return false; special.click(); return true})()",
@@ -287,7 +369,7 @@ try {
     app: await evaluate("document.title"),
     exeSha256: createHash("sha256").update(await readFile(exe)).digest("hex"),
     surface: target.url,
-    monochrome: true,
+    palette,
     liveGatewayHealth: environmentOnly ? null : true,
     codexPreviewWriteRollback: environmentOnly ? null : true,
     preservedUnrelatedConfig: environmentOnly ? null : true,
@@ -296,7 +378,8 @@ try {
     purchasePagesAbsent: true,
     compactWidth: 800,
     environmentScanAndExport: checkEnvironment,
-    environmentApprovedInstall: process.argv.includes("--install-maven") ? true : null,
+    environmentV2SnapshotDiff: environmentV2 ? true : null,
+    environmentApprovedInstall: process.argv.some((arg) => ["--install-maven","--install-cmake"].includes(arg)) ? true : null,
     mallProfilePrivateComponentsReady: process.argv.includes("--mall-lab") ? true : null,
   };
   await writeFile(
