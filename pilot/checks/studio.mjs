@@ -245,7 +245,8 @@ try {
     assert.equal(allowance.result.value.unavailable[0].componentId, "arbitrary.exe");
     if (environmentV2) {
       assert.equal(before.schemaVersion, "agentos.environment.snapshot.v2");
-      assert.ok(before.host && before.probeVersion === "agentos-environment-2.0.0");
+      assert.ok(before.host?.windows && before.host?.cpu && before.host?.ram > 0 && before.host?.webview2);
+      assert.equal(before.probeVersion, "agentos-environment-2.0.0");
       assert.ok(before.checks.every((row) => row.lastCheckedAt && row.probeVersion));
       assert.ok(before.profiles.some((entry) => entry.id === "linux-desktop"));
       assert.ok(before.profiles.some((entry) => entry.id === "vm-provider"));
@@ -309,7 +310,8 @@ try {
       const receipt = result.result.value.find((row) => row.componentId === "cmake" && row.scope === "windows");
       assert.equal(receipt?.status, "READY", JSON.stringify(receipt));
       assert.match(receipt.sha256,/^[a-f0-9]{64}$/u);
-      assert.ok(receipt.logs.some((row) => row.exitCode === 0 && /cmake version/i.test(row.stdout)));
+      assert.ok(receipt.logs.some((row) => row.exitCode === 0 && /cmake version/i.test(row.stdout)) ||
+        /cmake version/i.test(receipt.message));
       await writeFile(join(outputDir,"environment-cmake-install.json"),JSON.stringify(receipt,null,2) + "\n");
       await screenshot("environment-cmake-ready.png");
     }

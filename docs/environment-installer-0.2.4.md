@@ -35,3 +35,5 @@ Windows 工具链包含不会修改环境的单元测试，覆盖安装依赖顺
     cargo test --release --locked --manifest-path offline/studio/Cargo.toml installer::live_acceptance::toolchain_install_live -- --exact --ignored --nocapture
 
 已定义的验收范围为 windows、windows-extra、debian、debian-build、fedora 和 linux-rustup。其他目标名称一律不参与实装测试。
+
+Windows Frida 验证可运行 [自有进程测试](../pilot/checks/frida-owned-smoke.py)。测试脚本自行启动和关闭一个 Python 进程，只附加到该进程并核对固定消息。

@@ -59,6 +59,10 @@ function ExecutableVersion([string] $path) {
     if ($version) { return $version }
     return 'detected'
 }
+$vmwareVersion = ExecutableVersion $vmwarePath
+$virtualboxVersion = ExecutableVersion $boxPath
+if (!$vmwareVersion) { $vmwarePath = $null }
+if (!$virtualboxVersion) { $boxPath = $null }
 [ordered]@{
     capturedAt = (Get-Date).ToString('o')
     windows = $windows
@@ -72,9 +76,9 @@ function ExecutableVersion([string] $path) {
     credentials = if ((Get-Command cmdkey.exe) -and $vault) { $vault.StartType.ToString() } else { $null }
     webview2 = $webview
     hyperVCmdlets = [bool](Get-Module -Name Hyper-V -ListAvailable)
-    vmware = ExecutableVersion $vmwarePath
-    vmwarePath = if ($vmwarePath -and (Test-Path -LiteralPath $vmwarePath -PathType Leaf)) { $vmwarePath }
-    virtualbox = ExecutableVersion $boxPath
-    virtualboxPath = if ($boxPath -and (Test-Path -LiteralPath $boxPath -PathType Leaf)) { $boxPath }
+    vmware = $vmwareVersion
+    vmwarePath = $vmwarePath
+    virtualbox = $virtualboxVersion
+    virtualboxPath = $boxPath
     cheatEngine = ExecutableVersion $cheatEngine
 } | ConvertTo-Json -Compress
