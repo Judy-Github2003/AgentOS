@@ -17,6 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const [exe, outputDir] = process.argv.slice(2);
 const diagnosticsOnly = process.argv.includes("--diagnostics-only");
+const checkCe = diagnosticsOnly && process.argv.includes("--ce-lab");
 const environmentOnly = diagnosticsOnly || process.argv.includes("--environment-only");
 const environmentV2 = process.argv.includes("--environment-v2");
 const environmentV21 = process.argv.includes("--environment-v2.1");
@@ -110,7 +111,7 @@ try {
       (t) =>
         t.type === "page" && /^https?:\/\/tauri\.localhost(?:\/|$)/.test(t.url),
     );
-  });
+  }, 60000);
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await once(socket, "open");
   socket.onmessage = (event) => {
@@ -220,7 +221,7 @@ try {
     }, 140000);
     const report = JSON.parse(await readFile(path, "utf8"));
     assert.equal(report.target, "all");
-    assert.equal(report.studioVersion, "0.2.6");
+    assert.equal(report.studioVersion, "0.2.7");
     assert.equal(report.results.length, 9);
     await writeFile(join(outputDir, "diagnostics-report.json"), JSON.stringify(report, null, 2));
     await screenshot("diagnostics.png");
@@ -248,6 +249,66 @@ try {
     assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
     await screenshot("diagnostics-compact.png");
     await cdp("Emulation.clearDeviceMetricsOverride");
+    if (checkCe) {
+      await until(() => click("CE 实验"));
+      await until(() => heading("CE 实验"));
+      await until(() => evaluate("document.querySelector('.ce-lab')?.getAttribute('aria-busy')==='false'"));
+      const readCePath = () => evaluate("document.querySelector('.ce-folder')?.dataset.report");
+      const previous = await readCePath();
+      await evaluate("document.querySelector('.ce-help summary').click()");
+      await until(() => click("准备 Linux 依赖"));
+      await until(() => contains(".ce-feedback", "37 个 Debian 依赖包"), 190000);
+      await evaluate("document.querySelector('.ce-help summary').click()");
+      await until(() => click("运行实验"));
+      const savedCe = await until(async () => {
+        const candidate = await readCePath();
+        return candidate && candidate !== previous ? candidate : false;
+      }, 75000);
+      const ce = JSON.parse(await readFile(savedCe, "utf8"));
+      await writeFile(join(outputDir, "ce-report.json"), JSON.stringify(ce, null, 2));
+      await screenshot("ce-lab.png");
+      assert.equal(ce.studioVersion, report.studioVersion);
+      assert.equal(ce.target, "ce");
+      assert.deepEqual(ce.counts, [8, 3, 1, 1]);
+      assert.deepEqual(ce.results.map(r => r.id), ["cheat-engine", "ce-community", "cescan"]);
+      assert.ok(["missing", "detected"].includes(ce.results[0].status));
+      assert.equal(ce.results[1].status, "ready", JSON.stringify(ce.results[1]));
+      assert.equal(ce.results[2].status, "ready", JSON.stringify(ce.results[2]));
+      const latest = await cdp("Runtime.evaluate", {
+        expression: "window.__TAURI_INTERNALS__.invoke('ce_lab_latest')",
+        awaitPromise: true, returnByValue: true,
+      });
+      const receipt = latest.result.value;
+      assert.deepEqual(receipt.report, ce);
+      assert.deepEqual(receipt.values, [42, 37, 51, 29]);
+      const samples = join(outputDir, "samples");
+      await mkdir(samples, { recursive: true });
+      let slots = Array.from({length: 64}, (_, i) => i);
+      for (let i = 0; i < 4; i++) {
+        const name = "0" + (i+1) + ".bin";
+        const buf = await readFile(join(receipt.folder, name));
+        assert.equal(buf.length, 256);
+        slots = slots.filter(s => buf.readUInt32LE(s*4) === receipt.values[i]);
+        assert.deepEqual(slots, receipt.candidates[i]);
+        assert.equal(slots.length, ce.counts[i]);
+        await evaluate("document.querySelectorAll('.ce-steps button')[" + i + "].click()");
+        await until(() => contains(".ce-lesson span", slots.map(s => s+1).join("、")));
+        assert.equal(await evaluate("document.querySelectorAll('.ce-map .kept').length"), slots.length);
+        await writeFile(join(samples, name), buf);
+      }
+      assert.deepEqual(slots, [0]);
+      await writeFile(join(samples, "AgentOS.CT"), await readFile(join(receipt.folder, "AgentOS.CT")));
+      await cdp("Emulation.setDeviceMetricsOverride", { width: 800, height: 580, deviceScaleFactor: 1, mobile: false });
+      assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+      await screenshot("ce-compact.png");
+      await cdp("Emulation.clearDeviceMetricsOverride");
+      await until(() => click("返回底层诊断"));
+      await until(() => heading("底层诊断"));
+      assert.equal(await filePath(), path);
+      await until(() => click("CE 实验"));
+      await until(async () => (await readCePath()) === savedCe);
+      await until(() => click("返回底层诊断"));
+    }
     assert.deepEqual(pageErrors, []);
   }
   if (checkEnvironment) {
@@ -508,6 +569,7 @@ try {
     compactWidth: 800,
     environmentScanAndExport: checkEnvironment,
     diagnosticsValidated: diagnosticsOnly || null,
+    ceLabValidated: checkCe || null,
     environmentV2SnapshotDiff: environmentV2 ? true : null,
     environmentV21MultiDistro: environmentV21 ? true : null,
     environmentApprovedInstall: process.argv.some((arg) => ["--install-maven","--install-cmake"].includes(arg)) ? true : null,

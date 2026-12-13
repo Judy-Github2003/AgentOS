@@ -26,6 +26,71 @@ const WINDOWS_IDS: &[&str] = &[
     "cescan",
 ];
 const RESEARCH_IDS: &[&str] = &["ebpf", "uprobe", "ld-preload", "frida-gum"];
+const CE_IDS: &[&str] = &["cheat-engine", "ce-community", "cescan"];
+const CE_COUNTS: [u8; 4] = [8, 3, 1, 1];
+
+#[derive(Clone, Copy, PartialEq)]
+enum ReportKind {
+    Standard,
+    CeLab,
+}
+
+impl ReportKind {
+    fn directory(self) -> &'static str {
+        match self {
+            Self::Standard => "reports",
+            Self::CeLab => "ce-reports",
+        }
+    }
+
+    fn expected_count(self, target: &str, counts: Option<[u8; 4]>) -> Result<usize> {
+        match (self, target, counts) {
+            (Self::Standard, "windows", None) => Ok(WINDOWS_IDS.len()),
+            (Self::Standard, "research", None) => Ok(RESEARCH_IDS.len()),
+            (Self::Standard, "all", None) => Ok(WINDOWS_IDS.len() + RESEARCH_IDS.len()),
+            (Self::CeLab, "ce", Some(CE_COUNTS)) => Ok(CE_IDS.len()),
+            _ => Err("Unexpected diagnostics target or counts".into()),
+        }
+    }
+
+    fn accepts(self, target: &str, id: &str, status: &str) -> bool {
+        if self == Self::CeLab {
+            return match id {
+                "cheat-engine" => matches!(
+                    status,
+                    "detected" | "missing" | "probe_unavailable" | "check_failed"
+                ),
+                "ce-community" | "cescan" => matches!(
+                    status,
+                    "ready" | "check_failed" | "probe_unavailable" | "permission_required"
+                ),
+                _ => false,
+            };
+        }
+        if CE_IDS.contains(&id) {
+            return target != "research" && status == "license_review_required";
+        }
+        let expected = (target != "research" && WINDOWS_IDS.contains(&id))
+            || (target != "windows" && RESEARCH_IDS.contains(&id));
+        expected
+            && matches!(
+                status,
+                "ready"
+                    | "detected"
+                    | "missing"
+                    | "probe_unavailable"
+                    | "check_failed"
+                    | "permission_required"
+            )
+    }
+}
+
+// Standard reports omit counts. An explicit null is not a valid counter array.
+fn parse_counts<'de, D: serde::Deserializer<'de>>(
+    value: D,
+) -> std::result::Result<Option<[u8; 4]>, D::Error> {
+    <[u8; 4]>::deserialize(value).map(Some)
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -36,6 +101,8 @@ struct Report {
     studio_version: String,
     target: String,
     results: Vec<Check>,
+    #[serde(default, deserialize_with = "parse_counts")]
+    counts: Option<[u8; 4]>,
     #[serde(rename = "durationMs")]
     _duration_ms: u64,
 }
@@ -57,7 +124,7 @@ pub(super) fn tool() -> Tool {
     let schema = json!({"type":"object","properties":{},"additionalProperties":false});
     Tool::new(
         NAME,
-        "Read the most recent saved Studio diagnostics statuses. Does not start any checks.",
+        "Read saved Studio diagnostics. Optional ceLab contains separate local lab statuses and counters, independent of license review. Read-only.",
         schema.as_object().expect("fixed object schema").clone(),
     )
     .with_annotations(
@@ -81,12 +148,11 @@ fn run_key(name: &str) -> Option<(u64, u32)> {
     Some((stamp.parse().ok()?, pid.parse().ok()?))
 }
 
-fn project(bytes: &[u8], name: &str) -> Result<Value> {
+fn project(bytes: &[u8], name: &str, kind: ReportKind) -> Result<Value> {
     let report: Report = serde_json::from_slice(bytes)?;
     if report.schema_version != 1
         || report.studio_version != env!("CARGO_PKG_VERSION")
         || name.strip_suffix(".json") != Some(report.run_id.as_str())
-        || !matches!(report.target.as_str(), "all" | "windows" | "research")
         || !(report.captured_at.ends_with('Z') || report.captured_at.ends_with("+00:00"))
     {
         return Err("Invalid diagnostics header".into());
@@ -95,11 +161,7 @@ fn project(bytes: &[u8], name: &str) -> Result<Value> {
     if !run_key(name).is_some_and(|(stamp, _)| i128::from(stamp) == captured.as_nanosecond()) {
         return Err("Unexpected diagnostics timestamp".into());
     }
-    let expected_count = match report.target.as_str() {
-        "windows" => WINDOWS_IDS.len(),
-        "research" => RESEARCH_IDS.len(),
-        _ => WINDOWS_IDS.len() + RESEARCH_IDS.len(),
-    };
+    let expected_count = kind.expected_count(&report.target, report.counts)?;
     if report.results.len() != expected_count {
         return Err("Incomplete diagnostics report".into());
     }
@@ -107,24 +169,8 @@ fn project(bytes: &[u8], name: &str) -> Result<Value> {
     let mut results = Vec::new();
     for check in &report.results {
         let id = check.id.as_str();
-        let expected = (report.target != "research" && WINDOWS_IDS.contains(&id))
-            || (report.target != "windows" && RESEARCH_IDS.contains(&id));
-        let status_valid = if matches!(id, "cheat-engine" | "ce-community" | "cescan") {
-            check.status == "license_review_required"
-        } else {
-            matches!(
-                check.status.as_str(),
-                "ready"
-                    | "detected"
-                    | "missing"
-                    | "probe_unavailable"
-                    | "check_failed"
-                    | "permission_required"
-            )
-        };
-        if !expected
+        if !kind.accepts(&report.target, id, &check.status)
             || !ids.insert(id)
-            || !status_valid
             || check.summary.trim().is_empty()
             || check.summary.len() > 512
             || check.details.len() > 2048
@@ -138,6 +184,11 @@ fn project(bytes: &[u8], name: &str) -> Result<Value> {
         }
         results.push(json!({"id":id,"status":check.status}));
     }
+    if kind == ReportKind::CeLab {
+        return Ok(
+            json!({"capturedAt":captured.to_string(),"results":results,"counts":report.counts}),
+        );
+    }
     Ok(json!({
         "capturedAt": captured.to_string(),
         "studioVersion":report.studio_version,
@@ -146,12 +197,12 @@ fn project(bytes: &[u8], name: &str) -> Result<Value> {
     }))
 }
 
-fn latest(pilot_dir: &Path) -> Result<Option<Value>> {
+fn latest_for(pilot_dir: &Path, kind: ReportKind) -> Result<Option<Value>> {
     let mut dir = pilot_dir
         .parent()
         .ok_or("Missing local app data")?
         .to_path_buf();
-    for component in ["AgentOS-Discovery-Lab", "diagnostics-026", "reports"] {
+    for component in ["AgentOS-Discovery-Lab", "diagnostics-027", kind.directory()] {
         dir.push(component);
         match fs::symlink_metadata(&dir) {
             Ok(meta)
@@ -191,7 +242,26 @@ fn latest(pilot_dir: &Path) -> Result<Option<Value>> {
     if data.len() as u64 > MAX_BYTES {
         return Err("Oversized diagnostics file".into());
     }
-    project(&data, &name).map(Some)
+    project(&data, &name, kind).map(Some)
+}
+
+fn latest(pilot_dir: &Path) -> Result<Option<Value>> {
+    let ordinary = latest_for(pilot_dir, ReportKind::Standard)?;
+    let lab = latest_for(pilot_dir, ReportKind::CeLab);
+    // A user can visit the lab first. Never imply an ordinary self-test ran.
+    let Some(mut summary) = ordinary else {
+        return Ok(lab?.map(|lab| {
+            json!({
+                "target":"ce", "results":[], "studioVersion":env!("CARGO_PKG_VERSION"),
+                "capturedAt":lab["capturedAt"], "ceLab":lab
+            })
+        }));
+    };
+    // The optional lab result has its own provenance and cannot alter the license rows.
+    if let Ok(Some(lab)) = lab {
+        summary["ceLab"] = lab;
+    }
+    Ok(Some(summary))
 }
 
 pub(super) fn call(

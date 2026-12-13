@@ -9,25 +9,45 @@ use rmcp::{
 use std::{sync::Arc, time::Duration};
 
 fn report(stamp: u64) -> Value {
-    let checks: Vec<Value> = RESEARCH_IDS.iter().map(|id| json!({
-        "id":id, "status":"ready", "summary":"Local-only description", "details":"private.example"
-    })).collect();
+    let checks: Vec<Value> = WINDOWS_IDS.iter().chain(RESEARCH_IDS).map(|id| {
+        let status = if CE_IDS.contains(id) { "license_review_required" } else { "ready" };
+        json!({"id":id, "status":status, "summary":"Local-only description", "details":"private.example"})
+    }).collect();
     json!({
         "schemaVersion":1,
         "runId":format!("diag-{stamp}-73"),
         "capturedAt":jiff::Timestamp::from_nanosecond(stamp.into()).unwrap().to_string(),
         "studioVersion":env!("CARGO_PKG_VERSION"),
-        "target":"research",
+        "target":"all",
         "durationMs":200,
         "results":checks
     })
+}
+
+fn ce_report(stamp: u64) -> Value {
+    let mut value = report(stamp);
+    value["target"] = json!("ce");
+    value["counts"] = json!([8, 3, 1, 1]);
+    value["results"] = json!([
+        {"id":"cheat-engine", "status":"missing", "summary":"Local-only", "details":"private.example"},
+        {"id":"ce-community", "status":"ready", "summary":"Local-only", "details":"private.example"},
+        {"id":"cescan", "status":"ready", "summary":"Local-only", "details":"private.example"}
+    ]);
+    value
 }
 
 #[test]
 fn rejects_untrusted_fields_or_invalid_header() {
     let valid = report(1797110630123456789);
     let name = "diag-1797110630123456789-73.json";
-    assert!(project(&serde_json::to_vec(&valid).unwrap(), name).is_ok());
+    assert!(
+        project(
+            &serde_json::to_vec(&valid).unwrap(),
+            name,
+            ReportKind::Standard
+        )
+        .is_ok()
+    );
     for (field, value) in [
         ("/runId", json!("diag-1797110630123456789-99")),
         ("/schemaVersion", json!(2)),
@@ -37,17 +57,98 @@ fn rejects_untrusted_fields_or_invalid_header() {
         ("/results/0/status", json!("arbitrary")),
         ("/results/0/id", json!("uprobe")),
         ("/results/0/details", json!(false)),
-        ("/target", json!("all")),
+        ("/results/2/status", json!("ready")),
+        ("/target", json!("research")),
     ] {
         let mut invalid = valid.clone();
         *invalid.pointer_mut(field).unwrap() = value;
         assert!(
-            project(&serde_json::to_vec(&invalid).unwrap(), name).is_err(),
+            project(
+                &serde_json::to_vec(&invalid).unwrap(),
+                name,
+                ReportKind::Standard
+            )
+            .is_err(),
             "{field}"
         );
     }
     assert!(run_key("diag-1797110630123456789-73.json.part").is_none());
     assert!(run_key("diag-1797110630123456789-73.txt").is_none());
+}
+
+#[test]
+fn rejects_swapped_report_types_and_malformed_lab_rows() {
+    let stamp = 1797110630123456793;
+    let name = "diag-1797110630123456793-73.json";
+    let standard = report(stamp);
+    let valid = ce_report(stamp);
+    let project_lab =
+        |value: &Value| project(&serde_json::to_vec(value).unwrap(), name, ReportKind::CeLab);
+    assert!(project_lab(&valid).is_ok());
+    assert!(project_lab(&standard).is_err());
+    assert!(
+        project(
+            &serde_json::to_vec(&valid).unwrap(),
+            name,
+            ReportKind::Standard
+        )
+        .is_err()
+    );
+    for (field, value) in [
+        ("/counts", json!([8, 3, 1, 2])),
+        ("/counts", json!([8, 3, 1])),
+        ("/counts", Value::Null),
+        ("/results/0/status", json!("ready")),
+        ("/results/1/status", json!("detected")),
+        ("/results/2/status", json!("license_review_required")),
+        ("/results/2/id", json!("ce-community")),
+        ("/results/2/id", json!("frida")),
+        ("/results/0/details", json!("untrusted\ncontrol")),
+        ("/target", json!("windows")),
+    ] {
+        let mut invalid = valid.clone();
+        *invalid.pointer_mut(field).unwrap() = value;
+        assert!(project_lab(&invalid).is_err(), "{field}");
+    }
+    let mut extra = valid.clone();
+    extra["extra"] = json!("untrusted");
+    assert!(project_lab(&extra).is_err());
+    let mut without_counts = valid;
+    without_counts.as_object_mut().unwrap().remove("counts");
+    assert!(project_lab(&without_counts).is_err());
+}
+
+fn projected_rows(input: &Value) -> Vec<Value> {
+    input["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| json!({"id":row["id"],"status":row["status"]}))
+        .collect()
+}
+
+#[test]
+fn reads_lab_before_any_ordinary_self_test() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("agentos-ce-first-{}", getrandom::u64().unwrap()));
+    let labs = root.join("AgentOS-Discovery-Lab/diagnostics-027/ce-reports");
+    fs::create_dir_all(&labs)?;
+    let report = ce_report(1797110630123456789);
+    let file = labs.join(format!("{}.json", report["runId"].as_str().unwrap()));
+    fs::write(&file, serde_json::to_vec(&report)?)?;
+    let pilot = root.join("AgentOS-Studio-Pilot");
+    let summary = latest(&pilot)?.unwrap();
+    assert_eq!(summary["target"], "ce");
+    assert_eq!(summary["results"], json!([]));
+    assert_eq!(summary["ceLab"]["counts"], report["counts"]);
+    assert_eq!(summary["capturedAt"], summary["ceLab"]["capturedAt"]);
+    fs::write(&file, b"{")?;
+    assert!(latest(&pilot).is_err());
+    fs::remove_file(file)?;
+    fs::remove_dir(&labs)?;
+    fs::remove_dir(labs.parent().unwrap())?;
+    fs::remove_dir(root.join("AgentOS-Discovery-Lab"))?;
+    fs::remove_dir(root)?;
+    Ok(())
 }
 
 #[tokio::test]
@@ -57,7 +158,8 @@ async fn authenticated_http_reads_only_the_latest_report_with_core_down() -> Res
         getrandom::u64().unwrap()
     ));
     let pilot = root.join("AgentOS-Studio-Pilot");
-    let reports = root.join("AgentOS-Discovery-Lab/diagnostics-026/reports");
+    let reports = root.join("AgentOS-Discovery-Lab/diagnostics-027/reports");
+    let labs = root.join("AgentOS-Discovery-Lab/diagnostics-027/ce-reports");
     fs::create_dir_all(&pilot)?;
     for actor in crate::IDENTITIES {
         secrets::create(&pilot, actor)?;
@@ -71,14 +173,9 @@ async fn authenticated_http_reads_only_the_latest_report_with_core_down() -> Res
     let source: Value = serde_json::from_slice(&bytes)?;
     let file = format!("{}.json", source["runId"].as_str().unwrap());
     let (stamp, _) = run_key(&file).ok_or("Invalid Studio fixture identifier")?;
-    let rows: Vec<_> = source["results"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| json!({"id":row["id"],"status":row["status"]}))
-        .collect();
+    let rows = projected_rows(&source);
     let time: jiff::Timestamp = source["capturedAt"].as_str().unwrap().parse()?;
-    let expected = json!({"ok":true, "result":{
+    let normal = json!({"ok":true, "result":{
         "capturedAt":time.to_string(), "studioVersion":source["studioVersion"],
         "target":source["target"], "results":rows
     }});
@@ -90,6 +187,28 @@ async fn authenticated_http_reads_only_the_latest_report_with_core_down() -> Res
     fs::write(reports.join(earlier), serde_json::to_vec(&previous)?)?;
     let newer = reports.join(format!("diag-{}-73.json", stamp + 1));
     fs::write(newer.with_extension("part"), b"partial")?;
+    assert_eq!(latest(&pilot)?.unwrap(), normal["result"]);
+    let lab_bytes = match std::env::var_os("AGENTOS_TEST_CE_REPORT") {
+        Some(path) => fs::read(path)?,
+        None => serde_json::to_vec(&ce_report(stamp + 5))?,
+    };
+    let lab_source: Value = serde_json::from_slice(&lab_bytes)?;
+    let lab_file = format!("{}.json", lab_source["runId"].as_str().unwrap());
+    let (lab_stamp, _) = run_key(&lab_file).ok_or("Invalid CE fixture identifier")?;
+    let mut expected = normal.clone();
+    let lab_time: jiff::Timestamp = lab_source["capturedAt"].as_str().unwrap().parse()?;
+    expected["result"]["ceLab"] = json!({"capturedAt":lab_time.to_string(),"results":projected_rows(&lab_source),"counts":lab_source["counts"]});
+    println!(
+        "ce_report_sha256: {}",
+        hex::encode(Sha256::digest(&lab_bytes))
+    );
+    fs::create_dir_all(&labs)?;
+    fs::write(labs.join(lab_file), &lab_bytes)?;
+    let newer_lab = labs.join(format!("diag-{}-73.json", lab_stamp + 1));
+    fs::write(newer_lab.with_extension("part"), b"partial")?;
+    let older_lab = ce_report(lab_stamp - 1);
+    let earlier_lab = format!("{}.json", older_lab["runId"].as_str().unwrap());
+    fs::write(labs.join(earlier_lab), serde_json::to_vec(&older_lab)?)?;
     let gateway = Gateway {
         dir: Arc::new(pilot.clone()),
         profile: Profile::Pilot,
@@ -171,6 +290,13 @@ async fn authenticated_http_reads_only_the_latest_report_with_core_down() -> Res
         }
         client.cancel().await?;
     }
+    fs::write(newer_lab, b"{")?;
+    let cfg = StreamableHttpClientTransportConfig::with_uri(url)
+        .auth_header(secrets::load(&pilot, "codex")?);
+    let reader = ().serve(StreamableHttpClientTransport::with_client(http, cfg)).await?;
+    let after_damage = reader.call_tool(CallToolRequestParams::new(NAME)).await?;
+    assert_eq!(after_damage.structured_content.unwrap(), normal);
+    reader.cancel().await?;
     server.abort();
     fs::write(newer, b"{")?;
     assert!(

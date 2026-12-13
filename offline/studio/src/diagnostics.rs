@@ -15,6 +15,9 @@ use std::{
 #[path = "../environment/research-self-test.rs"]
 mod research_self_test;
 
+#[path = "ce_lab.rs"]
+pub(crate) mod ce_lab;
+
 const RESEARCH: &str = "AgentOS-Research-025";
 const WINDOWS: &[&str] = &[
     "windows-uia",
@@ -109,6 +112,7 @@ fn windows() -> Result<Vec<Check>, String> {
         results: Vec<Check>,
     }
     let mut cmd = powershell();
+    cmd.env_remove("AGENTOS_CE_MODE");
     cmd.env("AGENTOS_STUDIO_PID", std::process::id().to_string());
     // Read the complete UTF-8 script before starting a child process on Windows PowerShell 5.
     cmd.args(["-Command", "[Console]::InputEncoding=[Text.UTF8Encoding]::new($false); & ([scriptblock]::Create([Console]::In.ReadToEnd()))"]);
@@ -203,7 +207,11 @@ fn collect(expected: &[&str], outcome: Result<Vec<Check>, String>) -> Vec<Check>
 
 fn save(report: &Report) -> Result<PathBuf, String> {
     let dir = crate::installer::diagnostics_dir()?;
-    let path = dir.join(format!("{}.json", report.run_id));
+    save_json(&dir, &report.run_id, report)
+}
+
+fn save_json(dir: &Path, id: &str, report: &impl Serialize) -> Result<PathBuf, String> {
+    let path = dir.join(format!("{id}.json"));
     let temp = path.with_extension("part");
     let bytes = serde_json::to_vec_pretty(report).map_err(|e| e.to_string())?;
     let mut file = fs::File::create_new(&temp).map_err(|e| e.to_string())?;
@@ -216,7 +224,7 @@ fn save(report: &Report) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-fn read_report(path: &Path) -> Result<Report, String> {
+fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
     const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
     let handle = fs::OpenOptions::new()
         .read(true)
@@ -235,8 +243,12 @@ fn read_report(path: &Path) -> Result<Report, String> {
     if data.len() > 64 * 1024 {
         return Err("最近的自检文件超出大小限制。".into());
     }
-    let report: Report =
-        serde_json::from_slice(&data).map_err(|_| "最近的自检记录无法解析，请重新自检。")?;
+    Ok(data)
+}
+
+fn read_report(path: &Path) -> Result<Report, String> {
+    let report: Report = serde_json::from_slice(&read_bytes(path)?)
+        .map_err(|_| "最近的自检记录无法解析，请重新自检。")?;
     let captured = chrono::DateTime::parse_from_rfc3339(&report.captured_at)
         .map_err(|_| "自检时间格式无效。")?;
     if report.schema_version != 1
@@ -272,15 +284,18 @@ fn timestamp(path: &Path) -> Option<i64> {
     time.parse().ok()
 }
 
-#[tauri::command]
-pub(crate) fn diagnostics_latest() -> Result<Option<Receipt>, String> {
-    let dir = crate::installer::diagnostics_dir()?;
-    let latest = fs::read_dir(dir)
+fn latest_path(dir: PathBuf) -> Result<Option<PathBuf>, String> {
+    Ok(fs::read_dir(dir)
         .map_err(|e| e.to_string())?
         .filter_map(Result::ok)
         .filter_map(|file| Some((timestamp(&file.path())?, file.path())))
-        .max_by_key(|(time, _)| *time);
-    let Some((_, path)) = latest else {
+        .max_by_key(|(time, path)| (*time, path.clone()))
+        .map(|(_, path)| path))
+}
+
+#[tauri::command]
+pub(crate) fn diagnostics_latest() -> Result<Option<Receipt>, String> {
+    let Some(path) = latest_path(crate::installer::diagnostics_dir()?)? else {
         return Ok(None);
     };
     Ok(Some(Receipt {

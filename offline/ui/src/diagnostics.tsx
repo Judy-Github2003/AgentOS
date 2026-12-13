@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, CheckCircle2, ChevronRight, FileText, ListChecks, Monitor, Play, Terminal } from "lucide-react";
+import { Activity, ArrowRight, CheckCircle2, ChevronRight, FileText, ListChecks, Monitor, Play, Terminal, FlaskConical } from "lucide-react";
+import { CeLab } from "./ce-lab";
 import "./diagnostics.css";
 
 const labels = { windows: "仅 Windows", research: "仅 WSL", all: "全部自检" };
@@ -50,6 +51,7 @@ const groups = [
 ] as const;
 
 export function DiagnosticsPage({ openEnvironment }: { openEnvironment: () => void }) {
+  const [lab, setLab] = useState(false);
   const [target, setTarget] = useState<Target>("windows");
   const [busy, setBusy] = useState<"loading" | "running" | null>("loading");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -87,6 +89,7 @@ export function DiagnosticsPage({ openEnvironment }: { openEnvironment: () => vo
   const pending = results.filter((row) => row.status === "license_review_required").length;
   const attention = results.length - passed - pending;
   const running = busy === "running";
+  if (lab) return <CeLab back={() => setLab(false)} />;
   return (
     <div className="diagnostics" aria-busy={!!busy}>
       <header className="page-head">
@@ -94,10 +97,15 @@ export function DiagnosticsPage({ openEnvironment }: { openEnvironment: () => vo
           <h1>底层诊断</h1>
           <p>用 AgentOS 自有样例验证本机能力，点击每项结果可查看详情。</p>
         </div>
+        <div className="ce-actions">
+        <button className="action" onClick={() => setLab(true)} disabled={!!busy}>
+          <FlaskConical size={16} />CE 实验
+        </button>
         <button className="primary" onClick={() => void run()} disabled={!!busy}>
           {running ? <Activity size={16} /> : <Play size={15} />}
           {running ? "正在自检" : "运行自检"}
         </button>
+        </div>
       </header>
       <section className="panel diag-scope">
         <div className="diag-line">

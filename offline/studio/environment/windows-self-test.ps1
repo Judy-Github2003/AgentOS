@@ -56,7 +56,7 @@ function Test-ManagedFrida {
         # Reuse the isolated Python wheel managed by the Windows installer.
         $lab = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AgentOS-Discovery-Lab'
         $python = $null
-        foreach ($version in '0.2.6','0.2.5','0.2.4') {
+        foreach ($version in '0.2.7','0.2.6','0.2.5','0.2.4') {
             $folder = Join-Path $lab "environment-$version\tools\frida-17.5.1"
             $candidate = Join-Path $folder 'Scripts\python.exe'
             if (Test-Path -LiteralPath $candidate -PathType Leaf) {
@@ -100,9 +100,20 @@ function Test-ManagedFrida {
     }
 }
 
+function Get-CeFileDigest([string]$FilePath) {
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($FilePath)
+        try {
+            return [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '')
+        } finally { $stream.Dispose() }
+    } finally { $hasher.Dispose() }
+}
+
 function Get-WindowsCeInventory {
     $id = 'cheat-engine'
-    $status = 'license_review_required'
+    $inventory = $env:AGENTOS_CE_MODE -ceq 'inventory'
+    $status = if ($inventory) { 'missing' } else { 'license_review_required' }
     try {
         $binary = (Get-Command 'cheatengine-x86_64.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
         if (!$binary) {
@@ -112,13 +123,24 @@ function Get-WindowsCeInventory {
                 Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
         }
         if (!$binary) {
+            # A known download is evidence of acquisition only. Never launch the wrapper.
+            $setup = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AgentOS-Discovery-Lab\ce-027\vendor\CheatEngine77-setup.exe'
+            if ($inventory -and (Test-Path -LiteralPath $setup -PathType Leaf)) {
+                $item = Get-Item -LiteralPath $setup
+                if (!($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $item.Length -eq 6881488 -and
+                    (Get-CeFileDigest $setup) -eq '223ADA41C761842EE019170A16F3446CA0A50117063DE1FE45F68469F29DBDA2') {
+                    return New-CheckResult $id $status '仅找到 7.7 下载器，未发现主程序' '签名方为 Plooto Inc，未确认与 CE 的关系。Studio 不运行下载器。生成的标签表可用于后续独立验证。'
+                }
+            }
             return New-CheckResult $id $status '常用目录未发现 Cheat Engine' '已检查 PATH 和 Program Files 中的 x64 文件。商用分发许可待审核。'
         }
         $file = [Diagnostics.FileVersionInfo]::GetVersionInfo($binary)
         $version = "$($file.FileMajorPart).$($file.FileMinorPart).$($file.FileBuildPart).$($file.FilePrivatePart)"
         $signature = (Get-AuthenticodeSignature -LiteralPath $binary).Status
+        if ($inventory) { $status = 'detected' }
         return New-CheckResult $id $status '发现 Windows CE 候选文件' "文件版本 $version，签名状态 $signature。仅核对文件元数据，来源和商用分发许可待审核。"
     } catch {
+        if ($inventory) { $status = 'probe_unavailable' }
         return New-CheckResult $id $status 'Windows CE 文件清单不完整' '部分元数据无法读取，来源和商用分发许可待审核。'
     }
 }
@@ -134,14 +156,7 @@ function Get-CommunityPackageEvidence {
         if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint -or $file.Length -ne 5893084) {
             return '本机存档与审核样本不符'
         }
-        $hasher = [Security.Cryptography.SHA256]::Create()
-        $stream = [IO.File]::OpenRead($archive)
-        try {
-            $digest = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '')
-        } finally {
-            $stream.Dispose()
-            $hasher.Dispose()
-        }
+        $digest = Get-CeFileDigest $archive
         if ($digest -ine $expected) {
             return '发行包 SHA-256 不匹配'
         }
@@ -151,6 +166,10 @@ function Get-CommunityPackageEvidence {
     }
 }
 
+if ($env:AGENTOS_CE_MODE -ceq 'inventory') {
+    Get-WindowsCeInventory | ConvertTo-Json -Compress
+    return
+}
 $communityEvidence = Get-CommunityPackageEvidence
 $checks = @(
     Test-StudioWindow

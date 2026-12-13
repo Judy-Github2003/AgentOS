@@ -1,4 +1,34 @@
 .diagnostics .page-head { align-items: center; }
+.ce-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
+.ce-actions button, .ce-lab .action, .ce-lab .primary { white-space: nowrap; flex-shrink: 0; }
+.ce-back { font-size: 13px; margin-bottom: 12px; color: var(--muted); }
+.ce-demo { padding: 18px 20px; }
+.ce-demo .diag-line span, .ce-lesson span, .ce-help, .ce-demo p, .ce-feedback {
+  font-size: 13px; color: var(--muted);
+}
+.ce-lesson p { color: #242424; margin-bottom: 5px; }
+.ce-lesson { display: flex; align-items: center; gap: 18px; }
+.ce-map { display: grid; grid-template-columns: repeat(16,7px); gap: 3px; }
+.ce-map i { height: 7px; border-radius: 2px; background: #e1e5ea; }
+.ce-map .kept { background: var(--accent); }
+.ce-map .removed { background: white; box-shadow: inset 0 0 0 1px #a3aec0; }
+.ce-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+.ce-steps button { border-radius: 10px; padding: 13px; border: 1px solid var(--line); background: #fafafa; text-align: left; }
+.ce-steps button:disabled { opacity: 1; }
+.ce-steps button:hover:not(:disabled) { border-color: var(--accent); }
+.ce-steps button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ce-steps button span, .ce-steps button small { font-size: 12px; }
+.ce-steps button strong { font-size: 18px; display: block; margin: 5px 0; }
+.ce-lab .diag-file { gap: 16px; flex-wrap: wrap; }
+.ce-lab .diag-file > div { flex: 1 1 300px; min-width: 0; }
+.ce-help { border-top: 1px solid var(--line); padding-top: 12px; }
+.ce-help summary { cursor: pointer; font-weight: 600; }
+.ce-help p, .ce-feedback:not(:empty) { margin-block: 10px; }
+@media (max-width: 880px) {
+  .ce-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ce-map { grid-template-columns: repeat(8,7px); }
+  .diagnostics .page-head { flex-wrap: wrap; }
+}
 .diagnostics h2 { font-size: 16px; }
 .diag-scope { padding: 15px 20px; }
 .diag-line, .diag-options, .diag-list h2, .diag-badge, .diag-status, .diag-file {

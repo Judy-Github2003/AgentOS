@@ -293,7 +293,7 @@ fn existing_tool(root: &Path, package: &Package) -> Option<PathBuf> {
     if trusted_directory(&path) {
         return Some(path);
     }
-    for folder in ["environment-0.2.5", "environment-0.2.4"] {
+    for folder in ["environment-0.2.6", "environment-0.2.5", "environment-0.2.4"] {
         let prior = tool_dir(&root.with_file_name(folder), package);
         if trusted_directory(&prior) {
             return Some(prior);
