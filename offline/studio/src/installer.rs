@@ -367,7 +367,15 @@ pub fn managed_root() -> Result<PathBuf, String> {
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .ok_or("缺少当前用户的本地应用数据目录")?;
-    Ok(root.join("AgentOS-Discovery-Lab").join("environment-0.2.5"))
+    Ok(root
+        .join("AgentOS-Discovery-Lab")
+        .join(concat!("environment-", env!("CARGO_PKG_VERSION"))))
+}
+
+pub(crate) fn diagnostics_dir() -> Result<PathBuf, String> {
+    let lab = managed_root()?.parent().ok_or("找不到诊断目录")?.to_owned();
+    let root = windows::managed_subdir(&lab, "diagnostics-026")?;
+    windows::managed_subdir(&root, "reports")
 }
 
 pub fn linux_installable(id: &str, family: &str) -> bool {

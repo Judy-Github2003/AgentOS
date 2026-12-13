@@ -243,6 +243,8 @@ fn main() {
         .manage(Arc::new(installer::Manager::default()))
         .invoke_handler(tauri::generate_handler![
             control,
+            environment::diagnostics::diagnostics_run,
+            environment::diagnostics::diagnostics_latest,
             environment_scan,
             environment_plan,
             environment_install,

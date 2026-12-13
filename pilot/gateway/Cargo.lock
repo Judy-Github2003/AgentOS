@@ -17,12 +17,13 @@ dependencies = [
 
 [[package]]
 name = "agentos-pilot-gateway"
-version = "0.2.0"
+version = "0.2.6"
 dependencies = [
  "agentos-acp-generator",
  "axum",
  "getrandom 0.4.4",
  "hex",
+ "jiff",
  "reqwest",
  "rmcp",
  "serde",

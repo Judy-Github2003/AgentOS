@@ -2,7 +2,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    env, fs,
+    fs,
     io::Write,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -13,9 +13,7 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 const LIMIT: u64 = 4 * 1024 * 1024;
 
 fn root() -> Result<PathBuf, String> {
-    env::var_os("LOCALAPPDATA")
-        .map(|path| PathBuf::from(path).join("AgentOS-Discovery-Lab/environment-0.2.5/snapshots"))
-        .ok_or_else(|| "未找到当前用户的应用数据目录。".into())
+    Ok(crate::installer::managed_root()?.join("snapshots"))
 }
 
 pub(crate) fn valid_id(id: &str) -> bool {

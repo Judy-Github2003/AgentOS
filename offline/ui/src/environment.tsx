@@ -350,7 +350,7 @@ function ReviewPlan({
   );
 }
 
-export function EnvironmentPage() {
+export function EnvironmentPage({ openDiagnostics }: { openDiagnostics: () => void }) {
   const [profileId, setProfileId] = useState("core-runtime");
   const [distroNames, setDistroNames] = useState<string[]>([]);
   const [installScope, setInstallScope] = useState("windows");
@@ -560,6 +560,11 @@ export function EnvironmentPage() {
           </fieldset>
         )}
         <div className="env-buttons">
+          {profileId === "discovery" && (
+            <button className="action" disabled={!!busy} onClick={openDiagnostics}>
+              打开底层诊断
+            </button>
+          )}
           <button className="action" disabled={!!busy} onClick={() => void scan({ profile: profileId, distroNames })}>
             <ScanLine size={16} aria-hidden="true" /> {startsStopped ? "启动所选并检查" : "检查选定配置"}
           </button>

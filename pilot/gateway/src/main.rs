@@ -1,5 +1,6 @@
 mod acp_registry;
 mod connections;
+mod diagnostics;
 mod hosts;
 mod mall;
 mod provider;
@@ -177,18 +178,18 @@ async fn protect(
     if req
         .headers()
         .get("origin")
-        .is_some_and(|v| v != gateway.1.origin())
+        .is_some_and(|v| v != gateway.profile.origin())
     {
         return Err(StatusCode::FORBIDDEN);
     }
     if req
         .headers()
         .get("host")
-        .is_some_and(|v| v != gateway.1.socket() && v != gateway.1.local_host())
+        .is_some_and(|v| v != gateway.profile.socket() && v != gateway.profile.local_host())
     {
         return Err(StatusCode::FORBIDDEN);
     }
-    let host = principal(&gateway.0, req.headers()).ok_or(StatusCode::UNAUTHORIZED)?;
+    let host = principal(&gateway.dir, req.headers()).ok_or(StatusCode::UNAUTHORIZED)?;
     req.extensions_mut().insert(Identity(host));
     Ok(next.run(req).await)
 }
@@ -230,7 +231,11 @@ fn transport(id: &str, write: bool) -> std::io::Result<TokioChildProcess> {
     TokioChildProcess::new(cmd)
 }
 #[derive(Clone)]
-struct Gateway(Arc<PathBuf>, Profile);
+struct Gateway {
+    dir: Arc<PathBuf>,
+    profile: Profile,
+    core: fn(&str, bool) -> std::io::Result<TokioChildProcess>,
+}
 fn audit(dir: &Path, actor: &str, tool: &str, ok: bool, since: Instant) {
     let at = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -271,22 +276,25 @@ impl ServerHandler for Gateway {
                 None,
             ));
         }
-        if self.1.is_mall() {
+        if self.profile.is_mall() {
             let started = Instant::now();
-            let result = mall::list(&self.0, self.1, who, allow_writes(&self.0, who)).await;
-            audit(&self.0, who, "tools/list", result.is_ok(), started);
+            let result = mall::list(&self.dir, self.profile, who, allow_writes(&self.dir, who)).await;
+            audit(&self.dir, who, "tools/list", result.is_ok(), started);
             return result;
         }
-        timeout(Duration::from_secs(20), async {
+        let first_page = p.as_ref().is_none_or(|params| params.cursor.is_none());
+        let local_diagnostics = first_page && diagnostics::allowed(who);
+        let started = Instant::now();
+        let result = timeout(Duration::from_secs(20), async {
             let c =
-                ().serve(transport(who, false).map_err(|_| service_error())?)
+                ().serve((self.core)(who, false).map_err(|_| service_error())?)
                     .await
                     .map_err(|_| service_error())?;
             let mut list = c.list_tools(p).await.map_err(|_| service_error())?;
             list.result_type.get_or_insert(ResultType::COMPLETE);
-            list.tools.retain(|t| policy(&self.0, who, &t.name));
+            list.tools.retain(|t| policy(&self.dir, who, &t.name));
             {
-                let rows = connections::read(&self.0).unwrap_or_default();
+                let rows = connections::read(&self.dir).unwrap_or_default();
                 for row in rows
                     .into_iter()
                     .filter(|row| !row.exports.is_empty())
@@ -314,11 +322,18 @@ impl ServerHandler for Gateway {
                 }
             }
             let _ = c.cancel().await;
-            audit(&self.0, who, "tools/list", true, Instant::now());
             Ok(list)
         })
         .await
-        .unwrap_or_else(|_| Err(service_error()))
+        .unwrap_or_else(|_| Err(service_error()));
+        audit(&self.dir, who, "tools/list", result.is_ok(), started);
+        if !local_diagnostics {
+            return result;
+        }
+        // Keep local diagnostics available when the WSL runtime is down.
+        let mut list = result.unwrap_or_else(|_| ListToolsResult::with_all_items(Vec::new()));
+        list.tools.push(diagnostics::tool());
+        Ok(list)
     }
     async fn call_tool(
         &self,
@@ -328,12 +343,23 @@ impl ServerHandler for Gateway {
         let who = actor(&ctx);
         let name = req.name.to_string();
         let started = Instant::now();
-        if self.1.is_mall() {
-            let result = mall::call(&self.0, self.1, who, allow_writes(&self.0, who), req).await;
+        if self.profile.is_mall() {
+            let result = mall::call(&self.dir, self.profile, who, allow_writes(&self.dir, who), req).await;
             audit(
-                &self.0,
+                &self.dir,
                 who,
                 &name.chars().take(128).collect::<String>(),
+                result.as_ref().is_ok_and(|r| r.is_error != Some(true)),
+                started,
+            );
+            return result.map(Into::into);
+        }
+        if name == diagnostics::NAME {
+            let result = diagnostics::call(&self.dir, who, req);
+            audit(
+                &self.dir,
+                who,
+                diagnostics::NAME,
                 result.as_ref().is_ok_and(|r| r.is_error != Some(true)),
                 started,
             );
@@ -344,7 +370,7 @@ impl ServerHandler for Gateway {
                 .strip_prefix("external.")
                 .and_then(|s| s.split_once('.'))
         {
-            let row = connections::read(&self.0)
+            let row = connections::read(&self.dir)
                 .ok()
                 .and_then(|rows| {
                     rows.into_iter()
@@ -367,7 +393,7 @@ impl ServerHandler for Gateway {
             .await
             .unwrap_or_else(|_| Err(service_error()));
             audit(
-                &self.0,
+                &self.dir,
                 who,
                 &name,
                 result.as_ref().is_ok_and(|r| r.is_error != Some(true)),
@@ -375,9 +401,9 @@ impl ServerHandler for Gateway {
             );
             return result.map(Into::into);
         }
-        if who == "unknown" || !policy(&self.0, who, &name) {
+        if who == "unknown" || !policy(&self.dir, who, &name) {
             audit(
-                &self.0,
+                &self.dir,
                 who,
                 &name.chars().take(128).collect::<String>(),
                 false,
@@ -391,7 +417,7 @@ impl ServerHandler for Gateway {
         let result = timeout(Duration::from_secs(23), async {
             let c =
                 ().serve(
-                    transport(who, WRITE.contains(&name.as_str())).map_err(|_| service_error())?,
+                    (self.core)(who, WRITE.contains(&name.as_str())).map_err(|_| service_error())?,
                 )
                 .await
                 .map_err(|_| service_error())?;
@@ -414,7 +440,7 @@ impl ServerHandler for Gateway {
         .await
         .unwrap_or_else(|_| Err(service_error()));
         audit(
-            &self.0,
+            &self.dir,
             who,
             &name,
             result
@@ -426,12 +452,7 @@ impl ServerHandler for Gateway {
     }
 }
 
-async fn serve(dir: PathBuf, profile: Profile) -> Result<()> {
-    for id in IDENTITIES {
-        secrets::create(&dir, id)?;
-    }
-    let listener = tokio::net::TcpListener::bind(profile.socket()).await?;
-    let gateway = Gateway(Arc::new(dir), profile);
+fn router(gateway: Gateway) -> Router {
     let factory = gateway.clone();
     let service = StreamableHttpService::new(
         move || Ok(factory.clone()),
@@ -441,11 +462,24 @@ async fn serve(dir: PathBuf, profile: Profile) -> Result<()> {
             .with_json_response(true)
             .with_max_request_body_bytes(128 * 1024),
     );
-    let app = Router::new()
+    Router::new()
         .route_service("/mcp", service)
-        .layer(middleware::from_fn_with_state(gateway.clone(), protect));
+        .layer(middleware::from_fn_with_state(gateway, protect))
+}
+
+async fn serve(dir: PathBuf, profile: Profile) -> Result<()> {
+    for id in IDENTITIES {
+        secrets::create(&dir, id)?;
+    }
+    let listener = tokio::net::TcpListener::bind(profile.socket()).await?;
+    let gateway = Gateway {
+        dir: Arc::new(dir),
+        profile,
+        core: transport,
+    };
+    let app = router(gateway.clone());
     if profile == Profile::Pilot {
-        let enabled = gateway.0.join("worker.enabled");
+        let enabled = gateway.dir.join("worker.enabled");
         fs::write(&enabled, b"1")?;
         tokio::spawn(async move {
             loop {
@@ -581,6 +615,14 @@ impl ServerHandler for Relay {
         reply
     }
 }
+fn startup_status(profile: Profile, tools: &[Value]) -> Value {
+    let diagnostics_only = profile == Profile::Pilot
+        && tools.len() == 1
+        && tools[0]["name"] == diagnostics::NAME;
+    let state = if diagnostics_only { "diagnostics_only" } else { "ready" };
+    json!({"state":state, "gateway":profile.url(), "tools":tools.len()})
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let mut a: Vec<String> = env::args().skip(1).collect();
@@ -630,7 +672,8 @@ async fn main() -> Result<()> {
                 client(r#"{"action":"list"}"#, "http", &dir, profile),
             )
             .await??;
-            json!({"state":"ready","gateway":profile.url(),"tools":result["tools"].as_array().map(Vec::len)})
+            let tools = result["tools"].as_array().ok_or("Missing Gateway tool inventory")?;
+            startup_status(profile, tools)
         }
         [cmd, key, approval] if cmd == "mall-acp-trust" && approval == "--approve-isolated-lab" && profile == Profile::MallHardening => {
             acp_registry::trust(&dir,Path::new(key))?

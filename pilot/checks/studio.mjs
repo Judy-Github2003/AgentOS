@@ -16,10 +16,11 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [exe, outputDir] = process.argv.slice(2);
-const environmentOnly = process.argv.includes("--environment-only");
+const diagnosticsOnly = process.argv.includes("--diagnostics-only");
+const environmentOnly = diagnosticsOnly || process.argv.includes("--environment-only");
 const environmentV2 = process.argv.includes("--environment-v2");
 const environmentV21 = process.argv.includes("--environment-v2.1");
-const checkEnvironment = environmentOnly || process.argv.includes("--environment");
+const checkEnvironment = !diagnosticsOnly && (environmentOnly || process.argv.includes("--environment"));
 assert.ok(exe && outputDir);
 await mkdir(outputDir, { recursive: true });
 const reservation = createServer();
@@ -197,6 +198,58 @@ try {
   }
 
 
+  if (diagnosticsOnly) {
+    await until(() => click("底层诊断"));
+    await until(() => heading("底层诊断"));
+    await until(() => click("仅 Windows"));
+    await until(() => click("运行自检"));
+    await until(() => evaluate("document.querySelector('.diagnostics').getAttribute('aria-busy')==='false'"));
+    const filePath = () => evaluate("document.querySelector('.diag-path')?.textContent");
+    const windowsPath = await until(filePath);
+    const windowsReport = JSON.parse(await readFile(windowsPath, "utf8"));
+    assert.equal(windowsReport.target, "windows");
+    assert.equal(windowsReport.results.length, 5);
+    await writeFile(join(outputDir, "windows-report.json"), JSON.stringify(windowsReport, null, 2));
+    await until(() => click("全部自检"));
+    assert.ok(await contains(".diag-scope", "AgentOS-Research-025"));
+    assert.ok(!(await filePath()), "A changed scope must not show the previous report as current");
+    await until(() => click("运行自检"));
+    const path = await until(async () => {
+      const name = await filePath();
+      return name && name !== windowsPath ? name : false;
+    }, 140000);
+    const report = JSON.parse(await readFile(path, "utf8"));
+    assert.equal(report.target, "all");
+    assert.equal(report.studioVersion, "0.2.6");
+    assert.equal(report.results.length, 9);
+    await writeFile(join(outputDir, "diagnostics-report.json"), JSON.stringify(report, null, 2));
+    await screenshot("diagnostics.png");
+    for (const row of report.results) {
+      const expected = ["cheat-engine", "ce-community", "cescan"].includes(row.id)
+        ? "license_review_required" : "ready";
+      assert.equal(row.status, expected, JSON.stringify(row));
+      if (row.id === "ce-community" || row.id === "cescan") {
+        assert.match(row.summary, /1\.3\.1 发行包哈希一致/);
+      }
+      const selector = '.diag-list [data-component="' + row.id + '"]';
+      assert.equal(await evaluate("document.querySelector(" + JSON.stringify(selector) + ").dataset.status"), expected);
+    }
+    const stored = await cdp("Runtime.evaluate", {
+      expression: "window.__TAURI_INTERNALS__.invoke('diagnostics_latest')",
+      awaitPromise: true, returnByValue: true,
+    });
+    assert.deepEqual(stored.result.value.report, report);
+    await until(() => click("检查安装环境"));
+    await until(() => heading("环境与组件"));
+    await until(() => click("技术研究"));
+    await until(() => click("打开底层诊断"));
+    assert.equal(await filePath(), path);
+    await cdp("Emulation.setDeviceMetricsOverride", { width: 800, height: 580, deviceScaleFactor: 1, mobile: false });
+    assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+    await screenshot("diagnostics-compact.png");
+    await cdp("Emulation.clearDeviceMetricsOverride");
+    assert.deepEqual(pageErrors, []);
+  }
   if (checkEnvironment) {
     await until(() => click("环境与组件"));
     await until(() => heading("环境与组件"));
@@ -454,6 +507,7 @@ try {
     purchasePagesAbsent: true,
     compactWidth: 800,
     environmentScanAndExport: checkEnvironment,
+    diagnosticsValidated: diagnosticsOnly || null,
     environmentV2SnapshotDiff: environmentV2 ? true : null,
     environmentV21MultiDistro: environmentV21 ? true : null,
     environmentApprovedInstall: process.argv.some((arg) => ["--install-maven","--install-cmake"].includes(arg)) ? true : null,

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
+  Activity,
   ArrowRight,
   Cable,
   Check,
@@ -26,6 +27,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { version } from "../package.json";
 import { EnvironmentPage } from "./environment";
+import { DiagnosticsPage } from "./diagnostics";
 
 const clients = [
   {
@@ -60,6 +62,7 @@ const pages = [
   { id: "clients", label: "AI 客户端", icon: Settings2 },
   { id: "service", label: "AgentOS MCP", icon: Plug },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
+  { id: "diagnostics", label: "底层诊断", icon: Activity },
   { id: "guide", label: "使用说明", icon: CircleHelp },
 ] as const;
 const endpoint = "http://127.0.0.1:8765/mcp";
@@ -224,6 +227,7 @@ function Confirm({
 function App() {
   const [page, setPage] = useState<Page>("clients");
   const [environmentOpened, setEnvironmentOpened] = useState(false);
+  const [diagnosticsOpened, setDiagnosticsOpened] = useState(false);
   const [host, setHost] = useState<Host>("codex");
   const [scopes, setScopes] = useState<Record<Host, Scope>>({
     codex: "user",
@@ -327,6 +331,7 @@ function App() {
 
   function go(target: Page) {
     if (target === "environment") setEnvironmentOpened(true);
+    if (target === "diagnostics") setDiagnosticsOpened(true);
     setPage(target);
     setMessage(null);
     reset();
@@ -770,7 +775,12 @@ function App() {
           )}
           {environmentOpened && (
             <div hidden={page !== "environment"}>
-              <EnvironmentPage />
+              <EnvironmentPage openDiagnostics={() => go("diagnostics")} />
+            </div>
+          )}
+          {diagnosticsOpened && (
+            <div hidden={page !== "diagnostics"}>
+              <DiagnosticsPage openEnvironment={() => go("environment")} />
             </div>
           )}
           {page === "guide" && (

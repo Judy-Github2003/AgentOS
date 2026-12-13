@@ -1,6 +1,6 @@
 [package]
 name = "agentos-pilot-gateway"
-version = "0.2.0"
+version = "0.2.6"
 edition = "2024"
 publish = false
 
@@ -13,6 +13,7 @@ agentos-acp-generator = { path = "../acp-generator" }
 axum = "0.8"
 getrandom = "0.4"
 hex = "0.4"
+jiff = { version = "1", default-features = false, features = ["std"] }
 rmcp = { version = "=3.13.0", default-features = false, features = ["client","server","transport-child-process","transport-io","transport-streamable-http-server","transport-streamable-http-client-reqwest"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

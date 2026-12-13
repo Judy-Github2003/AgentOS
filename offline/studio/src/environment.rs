@@ -1,5 +1,8 @@
 //! Read-only environment inventory. Only the selected caller action can wake a stopped guest.
 
+#[path = "diagnostics.rs"]
+pub(crate) mod diagnostics;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{

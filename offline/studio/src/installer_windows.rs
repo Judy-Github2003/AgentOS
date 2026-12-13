@@ -293,9 +293,11 @@ fn existing_tool(root: &Path, package: &Package) -> Option<PathBuf> {
     if trusted_directory(&path) {
         return Some(path);
     }
-    let prior = tool_dir(&root.with_file_name("environment-0.2.4"), package);
-    if trusted_directory(&prior) {
-        return Some(prior);
+    for folder in ["environment-0.2.5", "environment-0.2.4"] {
+        let prior = tool_dir(&root.with_file_name(folder), package);
+        if trusted_directory(&prior) {
+            return Some(prior);
+        }
     }
     if !matches!(package.component_id.as_str(), "java" | "maven" | "node") {
         return None;
