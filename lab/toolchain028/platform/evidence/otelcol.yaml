@@ -1,0 +1,27 @@
+extensions:
+  health_check:
+    endpoint: 127.0.0.1:49938
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:49937
+exporters:
+  file:
+    path: ./spans.jsonl
+    flush_interval: 100ms
+  otlp_http:
+    endpoint: http://127.0.0.1:49939
+    retry_on_failure:
+      enabled: false
+    sending_queue:
+      enabled: false
+service:
+  extensions: [health_check]
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [file, otlp_http]

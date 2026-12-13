@@ -1,0 +1,92 @@
+{
+  "mode": "isolated-empty-profile-and-builtin-sample",
+  "protocolVersion": "2025-11-25",
+  "serverInfo": {
+    "name": "agentos-ce",
+    "version": "0.1.0"
+  },
+  "tools": [
+    "ce_inspect",
+    "ce_series",
+    "ce_status",
+    "ce_table",
+    "ce_filter",
+    "ce_diff",
+    "ce_structure",
+    "ce_lifecycle"
+  ],
+  "status": {
+    "bridge": {
+      "state": "unavailable",
+      "verifiedLiveSession": false
+    },
+    "data": "bundled examples, supplied numbers and plain group XML",
+    "engine": "AgentOS Rust",
+    "networkListener": false,
+    "platform": "windows",
+    "processAccess": false,
+    "transport": "stdio"
+  },
+  "lifecycle": {
+    "added": [
+      [
+        7002,
+        2
+      ]
+    ],
+    "after": [
+      [
+        7003,
+        1
+      ],
+      [
+        7001,
+        1
+      ],
+      [
+        7004,
+        1
+      ],
+      [
+        7002,
+        2
+      ]
+    ],
+    "before": [
+      [
+        7001,
+        1
+      ],
+      [
+        7002,
+        1
+      ],
+      [
+        7003,
+        1
+      ],
+      [
+        7004,
+        1
+      ]
+    ],
+    "changed": [
+      [
+        7001,
+        1
+      ]
+    ],
+    "identityFields": [
+      "id",
+      "generation"
+    ],
+    "removed": [
+      [
+        7002,
+        1
+      ]
+    ],
+    "source": "synthetic:reordered-orders",
+    "wrongIdentitiesByPosition": 4
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "run": "722fba60-5f2b-4070-a201-42692c20e753",
+  "at": "2026-12-13T09:53:19.187Z",
+  "target": "synthetic DOM negative controls",
+  "chrome": "158.0.8127.109",
+  "getRequests": 1,
+  "blockedRequests": 0,
+  "bridge": {
+    "connection": {
+      "status": "OK",
+      "authorized": true,
+      "reader": "0.2.8",
+      "page": "PUBLIC_BOARD",
+      "extension": "0.2.8",
+      "worker": "0.2.8"
+    },
+    "result": {
+      "status": "OK",
+      "authorized": true,
+      "reader": "0.2.8",
+      "page": "PUBLIC_BOARD",
+      "columns": [
+        {
+          "column": 1,
+          "expected": 1,
+          "observed": 1
+        }
+      ],
+      "tasks": [
+        {
+          "id": 9,
+          "column": 1,
+          "title": "Only mock"
+        }
+      ],
+      "extension": "0.2.8",
+      "worker": "0.2.8"
+    }
+  },
+  "controls": {
+    "extraArgument": "INVALID",
+    "mutation": "INVALID",
+    "paused": {
+      "status": "NOT_AUTHORIZED",
+      "authorized": false,
+      "reason": "PAUSED"
+    },
+    "otherTab": {
+      "status": "NOT_AUTHORIZED",
+      "authorized": false,
+      "reason": "SCOPE"
+    },
+    "restored": "OK",
+    "hiddenDetail": {
+      "status": "PARTIAL",
+      "authorized": true,
+      "reader": "0.2.8",
+      "page": "PUBLIC_BOARD",
+      "columns": [
+        {
+          "column": 1,
+          "expected": 1,
+          "observed": 0
+        }
+      ],
+      "tasks": [],
+      "extension": "0.2.8",
+      "worker": "0.2.8"
+    },
+    "changedURL": {
+      "status": "NOT_AUTHORIZED",
+      "authorized": false,
+      "reason": "SCOPE"
+    }
+  }
+}

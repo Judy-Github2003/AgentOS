@@ -1,0 +1,53 @@
+{
+  "recording": {
+    "events": [{
+      "type": "agentos.synthetic.Decision", 
+      "values": {
+        "startTime": "2026-12-13T17:50:52.323730500+08:00", 
+        "duration": "PT0S", 
+        "eventThread": {
+          "osName": "main", 
+          "osThreadId": 34380, 
+          "javaName": "main", 
+          "javaThreadId": 3, 
+          "group": {
+            "parent": {
+              "parent": null, 
+              "name": "system"
+            }, 
+            "name": "main"
+          }, 
+          "virtual": false
+        }, 
+        "stackTrace": null, 
+        "operation": "9f87c835394e4a91a1d06fd9b76df8cc", 
+        "request": "request-0", 
+        "result": "accepted"
+      }
+    }, {
+      "type": "agentos.synthetic.Decision", 
+      "values": {
+        "startTime": "2026-12-13T17:50:52.323854200+08:00", 
+        "duration": "PT0S", 
+        "eventThread": {
+          "osName": "main", 
+          "osThreadId": 34380, 
+          "javaName": "main", 
+          "javaThreadId": 3, 
+          "group": {
+            "parent": {
+              "parent": null, 
+              "name": "system"
+            }, 
+            "name": "main"
+          }, 
+          "virtual": false
+        }, 
+        "stackTrace": null, 
+        "operation": "9f87c835394e4a91a1d06fd9b76df8cc", 
+        "request": "request-1", 
+        "result": "duplicate"
+      }
+    }]
+  }
+}

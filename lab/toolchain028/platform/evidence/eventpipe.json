@@ -1,0 +1,22 @@
+{
+  "framework": ".NET 10.0.14",
+  "reader": "Microsoft.Diagnostics.Tracing.TraceEvent, Version=3.1.23.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+  "bytes": 2970574,
+  "sha256": "5919502411AB684AF88923F52F919211003A6DCAA7D56BA6CBB5EC8E63A5B139",
+  "events": [
+    {
+      "provider": "AgentOS-Synthetic",
+      "event": "Decision",
+      "operation": "46baeda259844c20b27fd3036f58b85f",
+      "request": "request-0",
+      "result": "accepted"
+    },
+    {
+      "provider": "AgentOS-Synthetic",
+      "event": "Decision",
+      "operation": "46baeda259844c20b27fd3036f58b85f",
+      "request": "request-1",
+      "result": "duplicate"
+    }
+  ]
+}

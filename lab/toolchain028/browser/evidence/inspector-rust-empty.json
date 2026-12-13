@@ -1,0 +1,47 @@
+{
+  "run": "5c4f689c-8088-46a5-8970-e6c9d63c9912",
+  "at": "2026-12-13T09:50:29.411Z",
+  "inspector": "2.13.0",
+  "server": "agentos-kanboard.exe mcp",
+  "binarySha256": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a",
+  "names": [
+    "board_status",
+    "task_lookup",
+    "task_preview",
+    "task_create"
+  ],
+  "status": {
+    "tool": "board_status",
+    "args": {},
+    "sha256": "33e7b115b7bfdbb7a7d8a4856608e7b611249f93413476ad129a7745b7e53e28",
+    "keys": [
+      "projectId",
+      "scope",
+      "server",
+      "status"
+    ],
+    "value": {
+      "projectId": 1,
+      "scope": "synthetic",
+      "server": "kanboard",
+      "status": "OK"
+    }
+  },
+  "lookup": {
+    "tool": "task_lookup",
+    "args": {
+      "operationId": "kb-028-01"
+    },
+    "sha256": "74400d894f7063db0df3cb6bf983b63ba8109aa3399d3c18da5a3e1b60b3e89e",
+    "keys": [
+      "dbRows",
+      "operationId",
+      "status"
+    ],
+    "value": {
+      "dbRows": 0,
+      "operationId": "kb-028-01",
+      "status": "NOT_FOUND"
+    }
+  }
+}

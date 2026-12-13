@@ -1,0 +1,5 @@
+[{"scenario":"dropped","events":1,"operations":1,"requests":1,"duplicate_decisions":"0","repeated_records":0,"exact_matches":1,"verified":false},
+{"scenario":"mismatch","events":2,"operations":1,"requests":2,"duplicate_decisions":"1","repeated_records":0,"exact_matches":0,"verified":false},
+{"scenario":"observed","events":2,"operations":1,"requests":2,"duplicate_decisions":"1","repeated_records":0,"exact_matches":2,"verified":true},
+{"scenario":"repeated","events":3,"operations":1,"requests":2,"duplicate_decisions":"1","repeated_records":1,"exact_matches":2,"verified":false},
+{"scenario":"wrong-result","events":2,"operations":1,"requests":2,"duplicate_decisions":"0","repeated_records":0,"exact_matches":1,"verified":false}]

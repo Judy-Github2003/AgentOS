@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "id": "kanboard-028",
+  "version": "0.2.8",
+  "target": {
+    "product": "Kanboard",
+    "productVersionRange": "=1.2.58",
+    "testedBuilds": [
+      {
+        "component": "kanboard",
+        "revision": "1.2.58"
+      },
+      {
+        "component": "agentos-kanboard",
+        "revision": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a"
+      }
+    ],
+    "requiredModules": [
+      "Local synthetic project AGENTOS028",
+      "JSON-RPC",
+      "SQLite read-only verifier"
+    ],
+    "knownLimitations": [
+      "Local synthetic experiment only. Unsigned and inactive. No gateway activation.",
+      "Page exposes ID and title only. API reference binds the operation ID. Inspector reads the same Rust adapter.",
+      "Controlled reply discard is a lab mode outside the public MCP tool set. Concurrency and production permissions are untested."
+    ],
+    "migrationNotes": [
+      "Refresh evidence and revalidate schema, project identity and read-back behavior for any new version."
+    ]
+  },
+  "freeze": {
+    "manifest": "SHA256SUMS.txt",
+    "manifestSha256": "f87bb64f51e7c6469ad0570ae992a1a8e81ce9bbe61de8eef1d626479a1e89d1",
+    "redactionReviewed": true,
+    "observations": [
+      {
+        "id": "events",
+        "kind": "networkMetadata",
+        "path": "kb-028.jsonl",
+        "observation": "Synthetic adapter request and row-count receipts. No wire capture."
+      },
+      {
+        "id": "inspector",
+        "kind": "networkMetadata",
+        "path": "inspector-rust.json",
+        "observation": "Inspector tool results for two synthetic references."
+      },
+      {
+        "id": "board",
+        "kind": "browserReport",
+        "path": "board.json",
+        "observation": "Browser Bridge and Playwright read back visible card IDs and titles."
+      },
+      {
+        "id": "reconciliation",
+        "kind": "independentReceipt",
+        "path": "duckdb.json",
+        "observation": "Offline recomputation across existing receipts, including nine SQL controls."
+      },
+      {
+        "id": "mcp-catalog",
+        "kind": "networkMetadata",
+        "path": "tools-list.json",
+        "observation": "Stdio tools/list from the exact inspected executable."
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "task",
+      "meaning": "Project-scoped synthetic Kanboard task",
+      "identityFields": [
+        "projectId",
+        "reference",
+        "id"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "create-once",
+      "description": "Check project, look up reference, preview, write once, then reconcile.",
+      "steps": [
+        "board_status",
+        "task_lookup",
+        "task_preview",
+        "task_create",
+        "task_lookup"
+      ]
+    },
+    {
+      "id": "recover-unknown",
+      "description": "Only look up the original reference after an uncertain write.",
+      "steps": [
+        "task_lookup"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "board_status",
+      "status": "TESTED",
+      "tool": {
+        "name": "board_status",
+        "description": "Check local synthetic Kanboard and project access. No writes.",
+        "mutating": false,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/jsonrpc.php",
+        "sourceReview": "adapters/kanboard-028/src/main.rs, JSON-RPC getProjectById"
+      },
+      "observations": [
+        "events",
+        "mcp-catalog"
+      ],
+      "transitions": [
+        "unconfirmed",
+        "synthetic-project-confirmed"
+      ],
+      "permissions": "Read project 1. Require identifier AGENTOS028 and synthetic name.",
+      "idempotency": "Repeatable identity read.",
+      "verification": "Check project scope and status against the Inspector record.",
+      "example": {}
+    },
+    {
+      "id": "task_lookup",
+      "status": "TESTED",
+      "tool": {
+        "name": "task_lookup",
+        "description": "Read by operationId. Compare API with a read-only SQLite connection.",
+        "mutating": false,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/jsonrpc.php",
+        "sourceReview": "adapters/kanboard-028/src/main.rs, JSON-RPC getTaskByReference"
+      },
+      "observations": [
+        "events",
+        "inspector",
+        "board",
+        "reconciliation",
+        "mcp-catalog"
+      ],
+      "transitions": [
+        "operation-known",
+        "verified-or-unresolved"
+      ],
+      "permissions": "Project read permission plus local read-only SQLite verification.",
+      "idempotency": "Repeatable lookup only. After UNKNOWN never reissue task_create.",
+      "verification": "One matching project, reference, task ID and exact title across API and SQLite. Cross-check the visible ID and title.",
+      "example": {
+        "operationId": "kb-028-01"
+      }
+    },
+    {
+      "id": "task_preview",
+      "status": "TESTED",
+      "tool": {
+        "name": "task_preview",
+        "description": "Validate one task. Requires project membership. No writes. Returns previewId.",
+        "mutating": false,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId",
+            "title"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": null,
+      "observations": [
+        "events",
+        "mcp-catalog"
+      ],
+      "transitions": [
+        "proposed",
+        "previewed"
+      ],
+      "permissions": "Local validation. project_member is required to execute the change.",
+      "idempotency": "Read only. A changed plan requires a new preview.",
+      "verification": "Check willWrite=false, project 1, title, operationId and preview digest.",
+      "example": {
+        "operationId": "kb-028-01",
+        "title": "Synthetic ticket 028"
+      }
+    },
+    {
+      "id": "task_create",
+      "status": "TESTED",
+      "tool": {
+        "name": "task_create",
+        "description": "Create one local synthetic task only with the matching previewId. UNKNOWN: use task_lookup, never retry.",
+        "mutating": true,
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            },
+            "previewId": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId",
+            "title",
+            "previewId"
+          ],
+          "type": "object"
+        }
+      },
+      "candidateInterface": {
+        "method": "POST",
+        "path": "/jsonrpc.php",
+        "sourceReview": "adapters/kanboard-028/src/main.rs, JSON-RPC createTask"
+      },
+      "observations": [
+        "events",
+        "inspector",
+        "board",
+        "reconciliation",
+        "mcp-catalog"
+      ],
+      "transitions": [
+        "previewed",
+        "verified-or-unknown"
+      ],
+      "permissions": "Synthetic project 1 only. Require project_member and a matching previewId.",
+      "idempotency": "Reserve operationId with a plan digest before writing. Same payload returns DUPLICATE, changed payload CONFLICT. UNKNOWN permits lookup only.",
+      "verification": "Single task insert. Match API, read-only SQLite and board task ID and title. Do not retry an uncertain write.",
+      "example": {
+        "operationId": "kb-028-01",
+        "title": "Synthetic ticket 028",
+        "previewId": "3fee595bceaa94f6db85b0b3cce794cb686a8a664a4126ff91c58e49f0faf6d0"
+      }
+    }
+  ],
+  "independentVerifier": {
+    "oracle": "Read-only SQLite counts in the business log and board snapshots.",
+    "trustBoundary": "The adapter and Inspector share a backend. DuckDB checks captured records and cannot independently establish writes outside this log.",
+    "checks": [
+      "Project 1 and matching reference",
+      "One matching task ID and title",
+      "No later write after UNKNOWN in the observed log"
+    ]
+  },
+  "licenses": [
+    {
+      "component": "agentos-kanboard",
+      "identifier": "NOASSERTION",
+      "source": "adapters/kanboard-028/Cargo.toml and Cargo.lock"
+    },
+    {
+      "component": "Kanboard",
+      "identifier": "NOASSERTION",
+      "source": "Local Kanboard 1.2.58 test target, not redistributed here."
+    }
+  ]
+}

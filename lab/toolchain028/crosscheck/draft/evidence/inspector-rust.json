@@ -1,0 +1,80 @@
+{
+  "run": "347425f4-d807-4bd5-90d5-24dfb03161ae",
+  "at": "2026-12-13T09:52:32.062Z",
+  "inspector": "2.13.0",
+  "server": "agentos-kanboard.exe mcp",
+  "binarySha256": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a",
+  "names": [
+    "board_status",
+    "task_lookup",
+    "task_preview",
+    "task_create"
+  ],
+  "status": {
+    "tool": "board_status",
+    "args": {},
+    "sha256": "33e7b115b7bfdbb7a7d8a4856608e7b611249f93413476ad129a7745b7e53e28",
+    "keys": [
+      "projectId",
+      "scope",
+      "server",
+      "status"
+    ],
+    "value": {
+      "projectId": 1,
+      "scope": "synthetic",
+      "server": "kanboard",
+      "status": "OK"
+    }
+  },
+  "lookup": {
+    "tool": "task_lookup",
+    "args": {
+      "operationId": "kb-028-01"
+    },
+    "sha256": "3260df5324d3dd8bb2dbce3dfe0c78679b844c1f4024184564363f646dcfbda0",
+    "keys": [
+      "apiMatch",
+      "dbRows",
+      "operationId",
+      "status",
+      "task"
+    ],
+    "value": {
+      "apiMatch": true,
+      "dbRows": 1,
+      "operationId": "kb-028-01",
+      "status": "VERIFIED",
+      "task": {
+        "id": 1,
+        "reference": "kb-028-01",
+        "title": "Synthetic ticket 028"
+      }
+    }
+  },
+  "recovery": {
+    "tool": "task_lookup",
+    "args": {
+      "operationId": "kb-028-02"
+    },
+    "sha256": "5f7c0fd54035d24b533d44a5b41764fe7ac78946effa16f924c67c88b095dda7",
+    "keys": [
+      "apiMatch",
+      "dbRows",
+      "operationId",
+      "status",
+      "task"
+    ],
+    "value": {
+      "apiMatch": true,
+      "dbRows": 1,
+      "operationId": "kb-028-02",
+      "status": "VERIFIED",
+      "task": {
+        "id": 2,
+        "reference": "kb-028-02",
+        "title": "Synthetic recovery 028"
+      }
+    }
+  }
+}

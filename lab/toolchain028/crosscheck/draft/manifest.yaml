@@ -1,0 +1,99 @@
+{
+  "apiVersion": "agentos.io/v1",
+  "capabilities": [
+    {
+      "evidence": [
+        "events",
+        "mcp-catalog"
+      ],
+      "generatedStatus": "SKELETON_ONLY",
+      "id": "board_status",
+      "referenceStatus": "TESTED"
+    },
+    {
+      "evidence": [
+        "events",
+        "inspector",
+        "board",
+        "reconciliation",
+        "mcp-catalog"
+      ],
+      "generatedStatus": "SKELETON_ONLY",
+      "id": "task_lookup",
+      "referenceStatus": "TESTED"
+    },
+    {
+      "evidence": [
+        "events",
+        "mcp-catalog"
+      ],
+      "generatedStatus": "SKELETON_ONLY",
+      "id": "task_preview",
+      "referenceStatus": "TESTED"
+    },
+    {
+      "evidence": [
+        "events",
+        "inspector",
+        "board",
+        "reconciliation",
+        "mcp-catalog"
+      ],
+      "generatedStatus": "SKELETON_ONLY",
+      "id": "task_create",
+      "referenceStatus": "TESTED"
+    }
+  ],
+  "enabled": false,
+  "kind": "CapabilityPackage",
+  "lifecycle": "DRAFT",
+  "mcp": {
+    "apiSchemaSha256": "a04a2ce410db833ea4df53a7caf4a73a16bc56ff261e8aa1f2982f2f11d5e356",
+    "tools": "tools.json"
+  },
+  "metadata": {
+    "id": "kanboard-028",
+    "version": "0.2.8"
+  },
+  "provenance": {
+    "freezeIndex": "evidence/SHA256SUMS.txt",
+    "freezeSha256": "f87bb64f51e7c6469ad0570ae992a1a8e81ce9bbe61de8eef1d626479a1e89d1",
+    "system": "system.json"
+  },
+  "runtime": {
+    "artifact": "adapter/",
+    "implementation": "skeleton",
+    "language": "rust"
+  },
+  "target": {
+    "knownLimitations": [
+      "Local synthetic experiment only. Unsigned and inactive. No gateway activation.",
+      "Page exposes ID and title only. API reference binds the operation ID. Inspector reads the same Rust adapter.",
+      "Controlled reply discard is a lab mode outside the public MCP tool set. Concurrency and production permissions are untested."
+    ],
+    "migrationNotes": [
+      "Refresh evidence and revalidate schema, project identity and read-back behavior for any new version."
+    ],
+    "product": "Kanboard",
+    "productVersionRange": "=1.2.58",
+    "requiredModules": [
+      "Local synthetic project AGENTOS028",
+      "JSON-RPC",
+      "SQLite read-only verifier"
+    ],
+    "testedBuilds": [
+      {
+        "component": "kanboard",
+        "revision": "1.2.58"
+      },
+      {
+        "component": "agentos-kanboard",
+        "revision": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a"
+      }
+    ]
+  },
+  "verification": {
+    "independentPlan": "verifier/plan.json",
+    "status": "PENDING"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "scope": "LOCAL_SYNTHETIC_EXPERIMENT",
+  "enabled": false,
+  "signed": false,
+  "publication": "NOT_ACTIVATED",
+  "gatewayChanged": false,
+  "referenceAdapter": "adapters/kanboard-028",
+  "adapterSha256": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a",
+  "generatorSha256": "3d4d2c4efe1f25fa1a4aa2a2c6b2f0e50dc64ec04142bcf8c54702f32c8ce9df",
+  "validation": "Validated 5 frozen files plus their checksum index",
+  "generatedImplementation": "skeleton",
+  "tools": [
+    "board_status",
+    "task_lookup",
+    "task_preview",
+    "task_create"
+  ],
+  "duckdbVersion": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "observed": {
+    "scenario": "observed",
+    "requests": 13,
+    "unique_requests": 13,
+    "ordered_receipts": "13",
+    "unknown_calls": "1",
+    "reads_after_unknown": "1",
+    "nonreads_after_unknown": "0",
+    "duplicate_calls": "1",
+    "rejected": "1",
+    "conflicts": "1",
+    "invalid_preview": "1",
+    "empty_before": "1",
+    "project_ok": "1",
+    "duplicate_pairs": 1,
+    "matched_rows": 2,
+    "matched_operations": 2,
+    "matched_tasks": 2,
+    "bridge_cards": 2,
+    "aria_links": 2,
+    "observed_pairs": [
+      {
+        "operationId": "kb-028-01",
+        "requestId": "kb-028-req-10",
+        "taskId": 1,
+        "title": "Synthetic ticket 028"
+      },
+      {
+        "operationId": "kb-028-02",
+        "requestId": "kb-028-req-13",
+        "taskId": 2,
+        "title": "Synthetic recovery 028"
+      }
+    ],
+    "verified": true
+  },
+  "rejectedControls": [
+    "changed_duplicate",
+    "missing_aria",
+    "missing_lookup",
+    "repeated_card",
+    "repeated_request",
+    "retry_after_unknown",
+    "swapped_operation",
+    "wrong_task_id",
+    "wrong_title"
+  ]
+}

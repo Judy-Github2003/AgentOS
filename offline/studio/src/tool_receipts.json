@@ -1,0 +1,133 @@
+{
+  "hours": {
+    "hash": "51d92e6e565162f4a84f2c9b34cc320ae24f3d5a2c6141fac4b8d122b05146fc",
+    "length": 274432,
+    "version": ""
+  },
+  "otel": {
+    "hash": "baa96b250f835dccca8a156298efc1d74f715ba385ecaffeb02491def196f552",
+    "length": 180290048,
+    "version": "0.167.0"
+  },
+  "acp": {
+    "hash": "3d4d2c4efe1f25fa1a4aa2a2c6b2f0e50dc64ec04142bcf8c54702f32c8ce9df",
+    "length": 1791488,
+    "version": "0.2.7"
+  },
+  "com": {
+    "hash": "3b1e3a9338a0d56dff16ad80423654eb6d63d16f0672666d5f7de6a90b7b1e86",
+    "length": 920320,
+    "version": "10.0.26100.9974"
+  },
+  "jab": {
+    "hash": "88bb8d633bf9e0914cd8e27c662b2ac3c2ee66b9874d10919807e9b97f8a3fa8",
+    "length": 72288,
+    "version": "24.0.2.0"
+  },
+  "webmcp": {
+    "hash": "9b1a5462b2790f296943034921fdf781138272823dcd135bd7e36d85daaed202",
+    "length": 4264600,
+    "version": "158.0.8127.109"
+  },
+  "cemcp": {
+    "hash": "e81a7e99ba5225bbec1b4c77bf17fee6df16a2565c8aaafd65afbc7dc519b64a",
+    "length": 2956288,
+    "version": "0.1.0"
+  },
+  "jaeger": {
+    "hash": "588bddaee202bd378242379b614de6608d2d4f3c370d476a83e5011687cc3ef2",
+    "length": 124974080,
+    "version": "2.13.0"
+  },
+  "quicktype": {
+    "hash": "61824d40ba554a94f27d2e464c2e880a9e18ece16a7d919ae252b31eb966555b",
+    "length": 37057,
+    "version": "26.0.0"
+  },
+  "oasdiff": {
+    "hash": "9ff8d5812e66ed14f033b28dc2cc1b3d2ab4796b67c02db8c32560c5b40354c9",
+    "length": 20667904,
+    "version": "1.43.0"
+  },
+  "eventpipe": {
+    "hash": "1bc65b8d45474b19adf3ca85ce881087aff599ffc72b2c1a323e878227757b65",
+    "runtime": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\coreclr.dll",
+    "length": 4613456,
+    "version": "10.0.14"
+  },
+  "duckdb": {
+    "hash": "b2b1e558a07c2a5978d01b52b1738b1573019b79b701e497a1a11631324cd924",
+    "length": 62862632,
+    "version": "2.0.1"
+  },
+  "hurl": {
+    "hash": "3cddd64d05e0ca36b51bf5e9ac4b2468b4d823db3241f2b897b937f36992027c",
+    "length": 4807168,
+    "version": "8.1.0"
+  },
+  "spectral": {
+    "hash": "2d08c6f984af889b46516824eac825c600509fff55c30033646011a8eb7326d4",
+    "length": 1039,
+    "version": "6.17.1"
+  },
+  "progenitor": {
+    "hash": "a47d04ddf91502acbe11de39e8a31c3c1afc295e84b2b21c3e461d2509d6d14c",
+    "length": 45327360,
+    "version": "0.17.1"
+  },
+  "reqable": {
+    "hash": "7d16bbeb57316565e7dbc5b04299c4242bd730e7fefb0ced6d9d714f6fa4158b",
+    "length": 75336,
+    "version": "3.3.4"
+  },
+  "kanboard": {
+    "hash": "13fde45cef92f708ec70e31fc33366b83382f6cc02ec4dc308e1198702b43209",
+    "length": 144384,
+    "version": "PHP 8.3.37 · Kanboard 1.2.58"
+  },
+  "inspector": {
+    "hash": "aa1a138e2ea9da44f00965a19eb36eabe8f1f37470fc8b65c076d91411fd21e0",
+    "length": 4420,
+    "version": "2.13.0"
+  },
+  "adapter": {
+    "hash": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a",
+    "length": 919040,
+    "version": "0.2.8"
+  },
+  "preview": {
+    "hash": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a",
+    "length": 919040,
+    "version": "0.2.8"
+  },
+  "uia": {
+    "hash": "700b3a777365185a749b962f91b6fc5b0a7a81161980c39d5a9c71a8384fdb98",
+    "length": 4300800,
+    "version": "10.0.26100.9949"
+  },
+  "ce": {
+    "hash": "9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d",
+    "length": 18623464,
+    "version": "7.7.0.10621"
+  },
+  "jfr": {
+    "hash": "e21071eaa3accd439fc3617675559f84c860cf481d2e728c3d5acde856f85855",
+    "length": 23648,
+    "version": "24.0.2"
+  },
+  "playwright": {
+    "hash": "70dab09ab9a5bc1943fb78e2655f00af7349f9931073833919f19c5d7d786ad6",
+    "length": 1192,
+    "version": "0.0.87"
+  },
+  "board": {
+    "hash": "5310b5c242dd7eed234742c22f4e7bf87769dc74e3e7b4a201d7d510fbd13305",
+    "length": 4885,
+    "version": "0.2.8"
+  },
+  "prism": {
+    "hash": "61dd0cc0cc5deb035b6d7c096045865ad62beb56be89e233bd6e375ade4e83aa",
+    "length": 417,
+    "version": "5.16.0"
+  }
+}

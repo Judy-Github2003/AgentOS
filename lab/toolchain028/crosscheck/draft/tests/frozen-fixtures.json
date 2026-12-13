@@ -1,0 +1,53 @@
+[
+  {
+    "input": {},
+    "referencedEvidence": [
+      "events",
+      "mcp-catalog"
+    ],
+    "requiredIndependentVerification": "Check project scope and status against the Inspector record.",
+    "tool": "board_status"
+  },
+  {
+    "input": {
+      "operationId": "kb-028-01"
+    },
+    "referencedEvidence": [
+      "events",
+      "inspector",
+      "board",
+      "reconciliation",
+      "mcp-catalog"
+    ],
+    "requiredIndependentVerification": "One matching project, reference, task ID and exact title across API and SQLite. Cross-check the visible ID and title.",
+    "tool": "task_lookup"
+  },
+  {
+    "input": {
+      "operationId": "kb-028-01",
+      "title": "Synthetic ticket 028"
+    },
+    "referencedEvidence": [
+      "events",
+      "mcp-catalog"
+    ],
+    "requiredIndependentVerification": "Check willWrite=false, project 1, title, operationId and preview digest.",
+    "tool": "task_preview"
+  },
+  {
+    "input": {
+      "operationId": "kb-028-01",
+      "previewId": "3fee595bceaa94f6db85b0b3cce794cb686a8a664a4126ff91c58e49f0faf6d0",
+      "title": "Synthetic ticket 028"
+    },
+    "referencedEvidence": [
+      "events",
+      "inspector",
+      "board",
+      "reconciliation",
+      "mcp-catalog"
+    ],
+    "requiredIndependentVerification": "Single task insert. Match API, read-only SQLite and board task ID and title. Do not retry an uncertain write.",
+    "tool": "task_create"
+  }
+]

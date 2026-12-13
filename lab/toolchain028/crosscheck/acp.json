@@ -1,0 +1,19 @@
+[
+  {
+    "id": "kanboard-028",
+    "version": "0.2.8",
+    "instance_id": "kanboard-synthetic-028",
+    "erp_version": "1.2.58",
+    "enabled": false,
+    "license": "Internal local experiment, unsigned and inactive. Adapter dependencies recorded in Cargo.lock.",
+    "permissions": [
+      "project_member"
+    ],
+    "capabilities": [
+      "board_status",
+      "task_lookup",
+      "task_preview",
+      "task_create"
+    ]
+  }
+]

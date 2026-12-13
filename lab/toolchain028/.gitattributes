@@ -1,0 +1,7 @@
+# Keep the recorded hashes reproducible in a Git archive.
+browser/** -text
+contracts/** -text
+evidence/** -text
+uiqa/** -text
+*.cmd text eol=crlf
+*.php text eol=lf

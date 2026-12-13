@@ -1,0 +1,195 @@
+{
+  "scope": "Copied release EXE, dedicated Windows desktop, fresh WebView2 profile",
+  "startedUTC": "2026-12-13T10:05:45.097Z",
+  "status": "PASS",
+  "milestones": [
+    "WebView2 profile and private DevTools endpoint matched",
+    "Bound to own tauri.localhost page",
+    "Cold start complete",
+    "Received tool inventory",
+    "Two independent scan receipts",
+    "Unique Hurl result, isolated lab entry matched",
+    "Validated the two scans and single Hurl test",
+    "CSS bounds checked without screenshots"
+  ],
+  "actions": [
+    "Open 工具管理",
+    "刷新",
+    "Select 接口契约",
+    "Search Hurl",
+    "Hurl 测试连接"
+  ],
+  "protocol": {
+    "Runtime.evaluate": 105,
+    "Emulation.setDeviceMetricsOverride": 2,
+    "Emulation.clearDeviceMetricsOverride": 1
+  },
+  "layouts": [
+    {
+      "kind": "Actual isolated WebView2 viewport",
+      "width": 1180,
+      "height": 800,
+      "boxes": {
+        ".tc-list": [
+          242,
+          253,
+          274,
+          231
+        ],
+        ".tc-info": [
+          530,
+          253,
+          597,
+          553
+        ],
+        ".tc-stages": [
+          551,
+          340,
+          555,
+          75
+        ],
+        ".tc-meta": [
+          551,
+          429,
+          555,
+          99
+        ],
+        ".tc-filters": [
+          242,
+          253,
+          273,
+          105
+        ],
+        ".tc-info .primary": [
+          1006,
+          279,
+          100,
+          37
+        ]
+      },
+      "overflow": [],
+      "pageWidth": 1165,
+      "separate": true,
+      "verticalScroll": true
+    },
+    {
+      "kind": "Emulated CSS viewport 1180x800",
+      "width": 1180,
+      "height": 800,
+      "boxes": {
+        ".tc-list": [
+          242,
+          253,
+          274,
+          231
+        ],
+        ".tc-info": [
+          530,
+          253,
+          597,
+          553
+        ],
+        ".tc-stages": [
+          551,
+          340,
+          555,
+          75
+        ],
+        ".tc-meta": [
+          551,
+          429,
+          555,
+          99
+        ],
+        ".tc-filters": [
+          242,
+          253,
+          273,
+          105
+        ],
+        ".tc-info .primary": [
+          1006,
+          279,
+          100,
+          37
+        ]
+      },
+      "overflow": [],
+      "pageWidth": 1165,
+      "separate": true,
+      "verticalScroll": true
+    },
+    {
+      "kind": "Emulated CSS viewport 800x560",
+      "width": 800,
+      "height": 560,
+      "boxes": {
+        ".tc-list": [
+          194,
+          241,
+          565,
+          231
+        ],
+        ".tc-info": [
+          194,
+          481,
+          565,
+          600
+        ],
+        ".tc-stages": [
+          208,
+          564,
+          536,
+          130
+        ],
+        ".tc-meta": [
+          208,
+          709,
+          536,
+          99
+        ],
+        ".tc-filters": [
+          194,
+          241,
+          564,
+          105
+        ],
+        ".tc-info .primary": [
+          644,
+          504,
+          100,
+          37
+        ]
+      },
+      "overflow": [],
+      "pageWidth": 785,
+      "separate": true,
+      "verticalScroll": true
+    }
+  ],
+  "browserVersion": "158.0.4370.61",
+  "studio": "Studio 0.2.8",
+  "initialCount": 28,
+  "groupCount": 5,
+  "refreshedCount": 28,
+  "filteredCount": 6,
+  "searchCount": 1,
+  "target": "Hurl",
+  "pathMatchesPinnedFile": true,
+  "before": "未验证",
+  "log": [
+    "2026-12-13 18:05:53  test  hurl  Hurl · 检查完成",
+    "2026-12-13 18:05:50  scan  目录  已刷新安装和服务状态。",
+    "2026-12-13 18:05:46  scan  目录  已刷新安装和服务状态。"
+  ],
+  "after": {
+    "installed": "已安装",
+    "running": "不适用",
+    "connection": "可调用",
+    "mcp": "不适用",
+    "business": "仅夹具"
+  },
+  "version": "8.1.0",
+  "repeatedLabel": true,
+  "endedUTC": "2026-12-13T10:05:57.887Z"
+}

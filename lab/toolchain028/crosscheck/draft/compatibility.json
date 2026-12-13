@@ -1,0 +1,30 @@
+{
+  "adapterVersion": "0.2.8",
+  "apiSchemaSha256": "a04a2ce410db833ea4df53a7caf4a73a16bc56ff261e8aa1f2982f2f11d5e356",
+  "generatedAdapterCompatibility": "UNVERIFIED",
+  "knownLimitations": [
+    "Local synthetic experiment only. Unsigned and inactive. No gateway activation.",
+    "Page exposes ID and title only. API reference binds the operation ID. Inspector reads the same Rust adapter.",
+    "Controlled reply discard is a lab mode outside the public MCP tool set. Concurrency and production permissions are untested."
+  ],
+  "product": "Kanboard",
+  "productVersionRange": "=1.2.58",
+  "requiredModules": [
+    "Local synthetic project AGENTOS028",
+    "JSON-RPC",
+    "SQLite read-only verifier"
+  ],
+  "testedReferenceBuilds": [
+    {
+      "component": "kanboard",
+      "revision": "1.2.58"
+    },
+    {
+      "component": "agentos-kanboard",
+      "revision": "6c144a6c574337c4987da7f2b2ba04f7fe44529ba33370fea7affee4e7a8bb3a"
+    }
+  ],
+  "upgradeMigrationNotes": [
+    "Refresh evidence and revalidate schema, project identity and read-back behavior for any new version."
+  ]
+}

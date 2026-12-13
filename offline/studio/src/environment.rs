@@ -2,6 +2,8 @@
 
 #[path = "diagnostics.rs"]
 pub(crate) mod diagnostics;
+#[path = "tool_center.rs"]
+pub(crate) mod tool_center;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

@@ -1,0 +1,84 @@
+[
+  {
+    "name": "board_status",
+    "description": "Check local synthetic Kanboard and project access. No writes.",
+    "mutating": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "required": [],
+      "type": "object"
+    }
+  },
+  {
+    "name": "task_lookup",
+    "description": "Read by operationId. Compare API with a read-only SQLite connection.",
+    "mutating": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "pattern": "^[a-zA-Z0-9-]{3,48}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operationId"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "task_preview",
+    "description": "Validate one task. Requires project membership. No writes. Returns previewId.",
+    "mutating": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "pattern": "^[a-zA-Z0-9-]{3,48}$",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "operationId",
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "task_create",
+    "description": "Create one local synthetic task only with the matching previewId. UNKNOWN: use task_lookup, never retry.",
+    "mutating": true,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "pattern": "^[a-zA-Z0-9-]{3,48}$",
+          "type": "string"
+        },
+        "previewId": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "operationId",
+        "title",
+        "previewId"
+      ],
+      "type": "object"
+    }
+  }
+]

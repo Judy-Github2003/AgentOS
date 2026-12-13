@@ -1,0 +1,115 @@
+{
+  "time": "2026-12-13T09:50:11.865Z",
+  "openapiSha256": "63d16d8c23f8dddbb246d9de76275cf37580b4d522863c1e3e07ebc24c40932a",
+  "hurlSha256": "ae11e5c709b4ae2424a85a92fb7b1f77aa13aaf878e23a7f7efe8ad847e2d702",
+  "oasdiff": {
+    "clean": [],
+    "breaking": [
+      {
+        "id": "new-required-request-property",
+        "text": "added the new required request property `approver`",
+        "level": 3,
+        "operation": "POST",
+        "operationId": "previewTask",
+        "path": "/preview",
+        "section": "paths",
+        "revisionSource": {
+          "file": "breaking.json",
+          "line": 101,
+          "column": 11,
+          "endLine": 102,
+          "endColumn": 29
+        },
+        "fingerprint": "19eb8eb90ca7"
+      }
+    ]
+  },
+  "spectral": {
+    "findings": [],
+    "negative": [
+      {
+        "code": "operation-operationId",
+        "path": [
+          "paths",
+          "/preview",
+          "post"
+        ],
+        "message": "Operation must have \"operationId\"."
+      }
+    ]
+  },
+  "quicktype": {
+    "from": "OpenAPI 200 synthetic example",
+    "sha256": "3af2d589b72380662b77719a00eb2ec0388440623913f597de015229b0361ac8",
+    "rust": "// Example code that deserializes and serializes the model.\n// extern crate serde;\n// #[macro_use]\n// extern crate serde_derive;\n// extern crate serde_json;\n//\n// use generated_module::PreviewResponse;\n//\n// fn main() {\n//     let json = r#\"{\"answer\": 42}\"#;\n//     let model: PreviewResponse = serde_json::from_str(&json).unwrap();\n// }\n\nuse serde::{Serialize, Deserialize};\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\n#[serde(rename_all = \"camelCase\")]\npub struct PreviewResponse {\n    pub operation_id: String,\n\n    pub title: String,\n\n    pub action: String,\n\n    pub project_id: i64,\n\n    pub requires: String,\n\n    pub effect: String,\n\n    pub will_write: bool,\n}\n"
+  },
+  "progenitor": {
+    "typeSpace": "-----------------------------------------------------\n TYPE SPACE\n-----------------------------------------------------\n   0  PreviewRequest\n   1  PreviewResponse\n   2  InvalidRequest\n   3  :: std :: string :: String\n   4  PreviewRequestOperationId\n   5  :: std :: string :: String\n   6  PreviewRequestTitle\n   7  PreviewResponseAction\n   8  PreviewResponseEffect\n   9  :: std :: string :: String\n  10  PreviewResponseOperationId\n  11  i64\n  12  PreviewResponseProjectId\n  13  PreviewResponseRequires\n  14  :: std :: string :: String\n  15  PreviewResponseTitle\n  16  bool\n  17  :: std :: string :: String\n-----------------------------------------------------",
+    "clientSha256": "5ab2fc05423ed3033244fd03133f5f432572edaaf73d146c7f1c4f0b452c8c92",
+    "manifest": "[package]\nname = \"preview-sdk\"\nversion = \"0.2.8\"\nedition = \"2024\"\nlicense = \"SPECIFY A LICENSE BEFORE PUBLISHING\"\n\n[dependencies]\nprogenitor-client = \"0.17.1\"\nreqwest = { version = \"0.13\", default-features = false, features = [\"json\", \"query\"] }\nserde = { version = \"1.0\", features = [\"derive\"] }\n\n"
+  },
+  "prismMock": [
+    {
+      "url": "http://127.0.0.1:52638/preview",
+      "method": "POST",
+      "status": 200,
+      "assertions": [
+        {
+          "line": 4,
+          "success": true
+        },
+        {
+          "line": 4,
+          "success": true
+        },
+        {
+          "line": 6,
+          "success": true
+        },
+        {
+          "line": 7,
+          "success": true
+        },
+        {
+          "line": 8,
+          "success": true
+        },
+        {
+          "line": 9,
+          "success": true
+        },
+        {
+          "line": 10,
+          "success": true
+        },
+        {
+          "line": 11,
+          "success": true
+        },
+        {
+          "line": 12,
+          "success": true
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:52638/preview",
+      "method": "POST",
+      "status": 422,
+      "assertions": [
+        {
+          "line": 17,
+          "success": true
+        },
+        {
+          "line": 17,
+          "success": true
+        },
+        {
+          "line": 19,
+          "success": true
+        }
+      ]
+    }
+  ]
+}

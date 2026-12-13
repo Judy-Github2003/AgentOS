@@ -241,8 +241,10 @@ fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
 fn main() {
     tauri::Builder::default()
         .manage(Arc::new(installer::Manager::default()))
+        .manage(environment::tool_center::Center::default())
         .invoke_handler(tauri::generate_handler![
             control,
+            environment::tool_center::tool_center,
             environment::diagnostics::diagnostics_run,
             environment::diagnostics::diagnostics_latest,
             environment::diagnostics::ce_lab::ce_lab_run,

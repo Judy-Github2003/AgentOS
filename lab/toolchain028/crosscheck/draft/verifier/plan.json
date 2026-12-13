@@ -1,0 +1,9 @@
+{
+  "oracle": "Read-only SQLite counts in the business log and board snapshots.",
+  "trustBoundary": "The adapter and Inspector share a backend. DuckDB checks captured records and cannot independently establish writes outside this log.",
+  "checks": [
+    "Project 1 and matching reference",
+    "One matching task ID and title",
+    "No later write after UNKNOWN in the observed log"
+  ]
+}

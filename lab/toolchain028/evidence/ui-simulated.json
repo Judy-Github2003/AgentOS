@@ -1,0 +1,1 @@
+{"scope":"UI only, simulated Tauri IPC","result":"PASS","bundleSha256":"7a4803e4a6b4ed042f5c74b63a171de86a3f3affc7223304f272979fd4b06c96","calls":[["scan","",""],["save","a","C:\\custom\\a.exe"],["test","a",""],["reset","a",""],["start","c",""],["stop","c",""],["test","c",""],["scan","",""]]}

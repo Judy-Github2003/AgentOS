@@ -1,0 +1,64 @@
+{
+  "board_status": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+  },
+  "task_create": {
+    "additionalProperties": false,
+    "properties": {
+      "operationId": {
+        "pattern": "^[a-zA-Z0-9-]{3,48}$",
+        "type": "string"
+      },
+      "previewId": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "operationId",
+      "title",
+      "previewId"
+    ],
+    "type": "object"
+  },
+  "task_lookup": {
+    "additionalProperties": false,
+    "properties": {
+      "operationId": {
+        "pattern": "^[a-zA-Z0-9-]{3,48}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "operationId"
+    ],
+    "type": "object"
+  },
+  "task_preview": {
+    "additionalProperties": false,
+    "properties": {
+      "operationId": {
+        "pattern": "^[a-zA-Z0-9-]{3,48}$",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "operationId",
+      "title"
+    ],
+    "type": "object"
+  }
+}

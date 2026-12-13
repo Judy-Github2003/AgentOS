@@ -1,0 +1,86 @@
+[
+  {
+    "name": "cheatengine-x86_64.exe",
+    "file": "7.7.0.10621",
+    "product": "7.7",
+    "sha256": "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D"
+  },
+  {
+    "name": "Reqable.exe",
+    "file": "3.3.4",
+    "product": "3.3.4",
+    "sha256": "7D16BBEB57316565E7DBC5B04299C4242BD730E7FEFB0CED6D9D714F6FA4158B"
+  },
+  {
+    "name": "mcp-server.exe",
+    "file": null,
+    "product": null,
+    "sha256": "28C920287FDF5EBA57811E9A589162F8E003DF3B7AAB69CA1FDE6BE23EE65387"
+  },
+  {
+    "name": "UIAutomationCore.dll",
+    "file": "7.2.26100.9949 (WinBuild.160101.0800)",
+    "product": "10.0.26100.9949",
+    "sha256": "700B3A777365185A749B962F91B6FC5B0A7A81161980C39D5A9C71A8384FDB98"
+  },
+  {
+    "name": "oleaut32.dll",
+    "file": "10.0.26100.9974 (WinBuild.160101.0800)",
+    "product": "10.0.26100.9974",
+    "sha256": "3B1E3A9338A0D56DFF16AD80423654EB6D63D16F0672666D5F7DE6A90B7B1E86"
+  },
+  {
+    "name": "jfr.exe",
+    "file": "24.0.2.0",
+    "product": "24.0.2.0",
+    "sha256": "E21071EAA3ACCD439FC3617675559F84C860CF481D2E728C3D5ACDE856F85855"
+  },
+  {
+    "name": "javaaccessbridge.dll",
+    "file": "24.0.2.0",
+    "product": "24.0.2.0",
+    "sha256": "8C6F77BE524961026012FD2DD3619CA738EB0746400C968DF27852BDF3A3B28C"
+  },
+  {
+    "name": "windowsaccessbridge-64.dll",
+    "file": "24.0.2.0",
+    "product": "24.0.2.0",
+    "sha256": "88BB8D633BF9E0914CD8E27C662B2AC3C2EE66B9874D10919807E9B97F8A3FA8"
+  },
+  {
+    "name": "coreclr.dll",
+    "file": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa",
+    "product": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa",
+    "sha256": "1BC65B8D45474B19ADF3CA85CE881087AFF599FFC72B2C1A323E878227757B65"
+  },
+  {
+    "name": "Microsoft.Diagnostics.Tracing.TraceEvent.dll",
+    "file": "3.1.23",
+    "product": "3.1.23+ea4be383d3534033723c6c32f1b0add59f64f772",
+    "sha256": "7AD04F5ABBD704E8BD9C7B29F9AEAB951F20CDC5D5C8E701F256BE52A6E8543E"
+  },
+  {
+    "name": "otelcol.exe",
+    "file": null,
+    "product": null,
+    "sha256": "BAA96B250F835DCCCA8A156298EFC1D74F715BA385ECAFFEB02491DEF196F552"
+  },
+  {
+    "name": "jaeger.exe",
+    "file": "1.76.0.0",
+    "product": "1.76.0.0",
+    "sha256": "588BDDAEE202BD378242379B614DE6608D2D4F3C370D476A83E5011687CC3EF2"
+  },
+  {
+    "name": "duckdb.exe",
+    "file": "v2.0.1",
+    "product": "v2.0.1",
+    "sha256": "B2B1E558A07C2A5978D01B52B1738B1573019B79B701E497A1A11631324CD924"
+  },
+  {
+    "name": "synthetic.jfr",
+    "file": null,
+    "product": null,
+    "sha256": "1E14366EEAC8DA26DD585EFCAF5EC481D7724A8AEDB54AB228722690DB3C8F39"
+  }
+]

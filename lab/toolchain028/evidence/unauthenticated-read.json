@@ -1,0 +1,8 @@
+{
+  "fixture": "Kanboard local 1.2.58",
+  "operation": "getProjectById",
+  "scope": "no identity, read only",
+  "http": 401,
+  "errorCode": 401,
+  "projectReturned": false
+}

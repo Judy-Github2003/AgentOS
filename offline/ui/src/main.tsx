@@ -21,6 +21,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Terminal,
+  Wrench,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +29,7 @@ import { createRoot } from "react-dom/client";
 import { version } from "../package.json";
 import { EnvironmentPage } from "./environment";
 import { DiagnosticsPage } from "./diagnostics";
+import { ToolCenter } from "./tool-center";
 
 const clients = [
   {
@@ -61,6 +63,7 @@ const clients = [
 const pages = [
   { id: "clients", label: "AI 客户端", icon: Settings2 },
   { id: "service", label: "AgentOS MCP", icon: Plug },
+  { id: "tools", label: "工具管理", icon: Wrench },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
   { id: "diagnostics", label: "底层诊断", icon: Activity },
   { id: "guide", label: "使用说明", icon: CircleHelp },
@@ -227,6 +230,7 @@ function Confirm({
 function App() {
   const [page, setPage] = useState<Page>("clients");
   const [environmentOpened, setEnvironmentOpened] = useState(false);
+  const [toolsOpened, setToolsOpened] = useState(false);
   const [diagnosticsOpened, setDiagnosticsOpened] = useState(false);
   const [host, setHost] = useState<Host>("codex");
   const [scopes, setScopes] = useState<Record<Host, Scope>>({
@@ -330,6 +334,7 @@ function App() {
   }, [host, scope]);
 
   function go(target: Page) {
+    if (target === "tools") setToolsOpened(true);
     if (target === "environment") setEnvironmentOpened(true);
     if (target === "diagnostics") setDiagnosticsOpened(true);
     setPage(target);
@@ -761,7 +766,7 @@ function App() {
                       <details key={tool.name}>
                         <summary>{tool.name}</summary>
                         {tool.description && <p>{tool.description}</p>}
-                        {tool.inputSchema && (
+                        {!!tool.inputSchema && (
                           <pre>{JSON.stringify(tool.inputSchema, null, 2)}</pre>
                         )}
                       </details>
@@ -772,6 +777,11 @@ function App() {
                 </section>
               )}
             </>
+          )}
+          {toolsOpened && (
+            <div hidden={page !== "tools"}>
+              <ToolCenter openEnvironment={() => go("environment")} />
+            </div>
           )}
           {environmentOpened && (
             <div hidden={page !== "environment"}>
@@ -834,6 +844,13 @@ function App() {
                   <summary>检查运行环境</summary>
                   <p>
                     打开「环境与组件」，选择你的用途并运行检查。页面会显示缺失的组件和可执行的安装计划。
+                  </p>
+                </details>
+                <details>
+                  <summary>连接正常，业务结果仍然待核验</summary>
+                  <p>
+                    打开「工具管理」，选择工具，分别查看连接、MCP 实调和业务实测的结果。
+                    如果只核验了部分数据，请根据检查详情核对其余记录。结果未知时，先核对原请求的回执，避免重复提交。
                   </p>
                 </details>
                 <details>
