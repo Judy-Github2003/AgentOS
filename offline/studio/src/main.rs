@@ -1,7 +1,34 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod discovery_center;
 mod environment;
+mod gitea_trial;
 mod installer;
+mod lab_center;
+mod local_exec;
+mod release_bundle;
 mod snapshots;
+mod studio_update;
+
+#[tauri::command]
+async fn discover_api(input: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || discovery_center::discover(&input))
+        .await
+        .map_err(|_| "接口分析已中断".to_owned())?
+}
+
+#[tauri::command]
+async fn lab_center(action: String, id: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || lab_center::request(&action, &id))
+        .await
+        .map_err(|_| "工具检查已中断".to_owned())?
+}
+
+#[tauri::command]
+async fn studio_update(action: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || studio_update::request(&action))
+        .await
+        .map_err(|_| "更新操作已中断".to_owned())?
+}
 
 use std::{os::windows::process::CommandExt, process::Command, sync::Arc};
 #[tauri::command]
@@ -238,12 +265,43 @@ fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
     installer::export(snapshot)
 }
 
+fn command_line() -> Option<i32> {
+    let flag = std::env::args_os().nth(1)?;
+    let result: Result<serde_json::Value, String> = match flag.to_str()? {
+        "--verify-bundle" => (|| {
+            let root = local_exec::root()?;
+            let sha = release_bundle::verify(&root, env!("CARGO_PKG_VERSION"))?;
+            lab_center::verify(&root)?;
+            Ok(serde_json::json!({"verified":true,"manifest":sha,"mcpServers":5}))
+        })(),
+        "--verify-trial" => lab_center::request("trial", ""),
+        "--check-updates" => studio_update::request("check"),
+        _ => return None,
+    };
+    Some(match result {
+        Ok(v) => {
+            println!("{v}");
+            0
+        }
+        Err(msg) => {
+            eprintln!("{msg}");
+            1
+        }
+    })
+}
+
 fn main() {
+    if let Some(code) = command_line() {
+        std::process::exit(code);
+    }
     tauri::Builder::default()
         .manage(Arc::new(installer::Manager::default()))
         .manage(environment::tool_center::Center::default())
         .invoke_handler(tauri::generate_handler![
             control,
+            discover_api,
+            lab_center,
+            studio_update,
             environment::tool_center::tool_center,
             environment::diagnostics::diagnostics_run,
             environment::diagnostics::diagnostics_latest,

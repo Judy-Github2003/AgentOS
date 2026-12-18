@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   Activity,
+  Compass,
+  PackageOpen,
   ArrowRight,
   Cable,
   Check,
@@ -30,6 +32,8 @@ import { version } from "../package.json";
 import { EnvironmentPage } from "./environment";
 import { DiagnosticsPage } from "./diagnostics";
 import { ToolCenter } from "./tool-center";
+
+import { DiscoveryPage, ReleasePage } from "./studio-pages";
 
 const clients = [
   {
@@ -63,9 +67,11 @@ const clients = [
 const pages = [
   { id: "clients", label: "AI 客户端", icon: Settings2 },
   { id: "service", label: "AgentOS MCP", icon: Plug },
+  { id: "discovery", label: "系统发现", icon: Compass },
   { id: "tools", label: "工具管理", icon: Wrench },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
   { id: "diagnostics", label: "底层诊断", icon: Activity },
+  { id: "release", label: "版本更新", icon: PackageOpen },
   { id: "guide", label: "使用说明", icon: CircleHelp },
 ] as const;
 const endpoint = "http://127.0.0.1:8765/mcp";
@@ -230,6 +236,8 @@ function Confirm({
 function App() {
   const [page, setPage] = useState<Page>("clients");
   const [environmentOpened, setEnvironmentOpened] = useState(false);
+  const [discoveryOpened, setDiscoveryOpened] = useState(false);
+  const [releaseOpened, setReleaseOpened] = useState(false);
   const [toolsOpened, setToolsOpened] = useState(false);
   const [diagnosticsOpened, setDiagnosticsOpened] = useState(false);
   const [host, setHost] = useState<Host>("codex");
@@ -334,6 +342,8 @@ function App() {
   }, [host, scope]);
 
   function go(target: Page) {
+    if (target === "discovery") setDiscoveryOpened(true);
+    if (target === "release") setReleaseOpened(true);
     if (target === "tools") setToolsOpened(true);
     if (target === "environment") setEnvironmentOpened(true);
     if (target === "diagnostics") setDiagnosticsOpened(true);
@@ -432,6 +442,7 @@ function App() {
           {pages.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              title={label}
               aria-label={label}
               aria-current={page === id ? "page" : undefined}
               onClick={() => go(id)}
@@ -778,6 +789,16 @@ function App() {
               )}
             </>
           )}
+          {discoveryOpened && (
+            <div hidden={page !== "discovery"}>
+              <DiscoveryPage />
+            </div>
+          )}
+          {releaseOpened && (
+            <div hidden={page !== "release"}>
+              <ReleasePage />
+            </div>
+          )}
           {toolsOpened && (
             <div hidden={page !== "tools"}>
               <ToolCenter openEnvironment={() => go("environment")} />
@@ -852,6 +873,14 @@ function App() {
                     打开「工具管理」，选择工具，分别查看连接、MCP 实调和业务实测的结果。
                     如果只核验了部分数据，请根据检查详情核对其余记录。结果未知时，先核对原请求的回执，避免重复提交。
                   </p>
+                </details>
+                <details>
+                  <summary>怎样了解新系统支持哪些操作？</summary>
+                  <p>在「系统发现」导入 OpenAPI JSON，核对参数、鉴权和写入风险。导入不会调用列出的业务接口。切到「MCP 工具」可测试随包工具，或在隔离实例验证合成业务流程。</p>
+                </details>
+                <details>
+                  <summary>怎样更新或回退 Studio？</summary>
+                  <p>在「版本更新」检查稳定版。新版安装在独立目录，当前窗口会保留。可以重新打开原来的程序，也可以启动更新器已验证的上一版。</p>
                 </details>
                 <details>
                   <summary>想撤回刚才的修改</summary>

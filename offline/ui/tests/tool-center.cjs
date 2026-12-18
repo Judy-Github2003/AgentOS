@@ -13,7 +13,11 @@ const dom = new JSDOM(fs.readFileSync("dist/index.html", "utf8"), {
 });
 const { window: w } = dom,
   { document: d } = w;
-const settle = (ms) => new Promise((res) => setTimeout(res, ms));
+// Under CPU contention a single sleep may finish before the next React effect.
+async function settle(ms) {
+  for (let i = 0; i < 4; i++)
+    await new Promise((res) => setTimeout(res, Math.ceil(ms / 4)));
+}
 const q = (s) => d.querySelector(s);
 const buttons = () =>
   [...d.querySelectorAll(".tool-center button")].map((b) => b.textContent);

@@ -1,0 +1,206 @@
+.sp-current-path {
+  margin-top: 14px;
+}
+.sp-paste textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 13px/1.6 Consolas, monospace;
+  resize: vertical;
+}
+@media (max-height: 610px) {
+  .sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    padding-block: 12px;
+  }
+  .sidebar-nav {
+    margin-block: 16px;
+  }
+}
+.studio-extra {
+  overflow-wrap: anywhere;
+}
+.studio-extra .page-head,
+.studio-extra .panel-heading {
+  flex-wrap: wrap;
+}
+.studio-extra .panel-heading > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.sp-card {
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.sp-card p,
+.sp-bar p,
+.sp-empty p {
+  font-size: 13px;
+}
+.sp-card header p,
+.sp-card > p,
+.sp-empty h3,
+.sp-card details p {
+  margin-top: 6px;
+}
+.sp-card details {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.sp-card summary {
+  color: #404040;
+}
+.sp-card details button {
+  margin-top: 10px;
+}
+.sp-card .path-row {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.sp-card .path-row code {
+  flex-basis: 150px;
+}
+.sp-card .format {
+  white-space: nowrap;
+}
+.sp-card .connection-summary {
+  margin-top: 18px;
+  border-block: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.sp-bar {
+  margin-bottom: 14px;
+}
+.sp-input {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.sp-input label,
+.sp-input select,
+.sp-manual textarea {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 38px;
+  background: #fff;
+  padding: 6px 10px;
+  gap: 8px;
+}
+.sp-input label {
+  flex: 1 1 185px;
+  color: var(--muted);
+}
+.sp-input label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sp-input input {
+  border: 0;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  padding: 0;
+  color: #191919;
+  background: none;
+}
+.sp-manual {
+  display: block;
+  width: 100%;
+}
+.sp-manual textarea {
+  width: 100%;
+  min-height: 85px;
+}
+.sp-empty {
+  text-align: center;
+  padding: 54px 12px;
+  color: var(--muted);
+}
+.sp-empty h3 {
+  font-size: 16px;
+  color: #272727;
+}
+.sp-op summary {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.sp-op summary code {
+  font-weight: 700;
+  color: var(--accent);
+}
+.sp-op summary small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.sp-op summary > span:nth-child(2)::before {
+  content: "▸";
+  display: inline-block;
+  width: 14px;
+}
+.sp-op[open] summary > span:nth-child(2)::before {
+  content: "▾";
+}
+.sp-op summary:hover {
+  color: var(--accent);
+}
+.sp-info {
+  padding: 8px 12px 12px;
+  background: #f8f8f8;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+.sp-info table {
+  width: 100%;
+  text-align: left;
+  margin-top: 10px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.sp-info td,
+.sp-info th {
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.sp-info th:last-child {
+  width: 50px;
+}
+.sp-warnings summary,
+.sp-warnings p {
+  color: var(--warning);
+}
+@media (max-width: 680px) {
+  .sp-card {
+    padding: 14px;
+  }
+  .sp-op summary {
+    grid-template-columns: 1fr auto;
+  }
+  .sp-op summary > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .sp-card .connection-summary {
+    grid-template-columns: 1fr;
+  }
+  .sp-card .connection-summary div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
