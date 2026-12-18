@@ -1,3 +1,11 @@
+# AgentOS · 0.2.9-alpha.1
+
+[下载 Windows 实验工具](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9-alpha.1) · [预览版使用与编译说明](lab/preview029/README.md) · [Studio 0.2.8 稳定版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.8)
+
+本分支在 0.2.8 之上收录独立工具，包括 Gitea 接口发现与写入核验、公开库存查询、Windows 只读诊断和合成对象测试。桌面控制台仍为 0.2.8。使用预览版时先解压到独立目录，再在目录内运行 `node smoke.mjs`。
+
+以下保留 P0 初始实验说明。
+
 # AgentOS P0
 
 AgentOS 面向 AI Agent 的 Linux 桌面执行环境。本阶段在 **本机 Fedora 45 WSL2** 内启动受控 GTK 应用，用 AT-SPI 查询和操作控件，独立收集事件，再通过本机 stdio MCP 提供这些能力。Max、Standard 和 Nano 后续共享核心代码、MCP 契约和测试。

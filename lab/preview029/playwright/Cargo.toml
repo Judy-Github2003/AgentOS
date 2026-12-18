@@ -1,0 +1,9 @@
+[package]
+name = "agentos-playwright-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.157"
+regex = "=1.13.2"

@@ -1,0 +1,17 @@
+target/
+**/target/
+trial/runtime/
+trial/evidence/
+trial/bin/
+objects/repeat-*/
+objects/replay-*/
+objects/*.json
+objects/round-*.txt
+**/artifacts/
+**/node_modules/
+**/live-*/
+**/*.exe
+**/*.log
+**/.env*
+**/*.db*
+**/credentials*

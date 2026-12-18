@@ -1,0 +1,39 @@
+{
+  "version": "0.2.9-alpha.1",
+  "studio": "0.2.8",
+  "base": "d5378acf5d30097a64fa38bf9ecee4f8c9c59731",
+  "os": "Windows x64",
+  "rust": "1.100.1 stable-x86_64-pc-windows-gnullvm",
+  "node": "v24.20.0",
+  "rustTestsPassed": 44,
+  "sqliteAuditTestsPassed": 1,
+  "archive": "AgentOS-Labs-0.2.9-alpha.1-win-x64.zip",
+  "sha256": "aceb19f7079c265cb89df2b942673a8617db76f19cd663b9a1549c3aae5b9a94",
+  "signed": false,
+  "unpackedSmoke": {
+    "ok": true,
+    "hashes": 32,
+    "servers": 4,
+    "tools": 5,
+    "rejected": 8,
+    "objectScenarios": 16,
+    "replayChecks": 8,
+    "syntheticFilterCases": 6
+  },
+  "syntheticGitea": {
+    "strict": true,
+    "dbRechecked": true,
+    "blindChecks": 7,
+    "calls": 22,
+    "upstream": {
+      "ok": true,
+      "count": 4,
+      "created": 3,
+      "forbidden": 1,
+      "undelivered": 1
+    },
+    "controls": 20,
+    "unknownRetained": 1
+  },
+  "scope": "Local synthetic trial and offline checks. No online service, user account or desktop integration acceptance."
+}
