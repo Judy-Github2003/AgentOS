@@ -12,7 +12,18 @@ struct Tool {
     args: &'static [&'static str],
     methods: &'static [&'static str],
 }
-const ITEMS: [Tool; 5] = [
+pub fn count() -> usize {
+    ITEMS.len()
+}
+const ITEMS: [Tool; 6] = [
+    Tool {
+        id: "notion-skills",
+        name: "Notion 技能库",
+        purpose: "只读查找和阅读本机已授权的技能。在「Notion 技能库」里管理同步和授权。",
+        exe: "labs/notion/agentos-notion-mcp.exe",
+        args: &[],
+        methods: &["notion_skill_search", "notion_skill_read"],
+    },
     Tool {
         id: "agentos-openapi",
         name: "接口发现",

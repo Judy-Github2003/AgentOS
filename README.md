@@ -1,8 +1,10 @@
-# AgentOS MCP Console · 0.2.9
+# AgentOS MCP Console · 0.3.0
 
-[Windows x64 正式版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9) · [操作说明](docs/studio-029.md) · [独立实验工具](lab/preview029/README.md) · [上一版 0.2.8](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.8)
+[上一正式版 0.2.9](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9) · [操作说明](docs/studio-030.md) · [独立实验工具](lab/preview029/README.md)
 
 解压整个 Windows 包，双击 `AgentOS-Studio.exe`。在「系统发现」导入脱敏的 OpenAPI 或 Swagger JSON，查看可用操作、参数、认证要求和可能的影响。在「MCP 工具」测试本地连接并复制客户端配置。业务写入核验仅针对自建的隔离 Gitea 和合成数据。通用接口发现工具只读，文档声明不代表真实账号权限。
+
+新增「Notion 技能库」。本机可预览和导出 21 份仓库技能。连接 Notion 后按需增量同步，通过两个只读 MCP 工具让 AI 搜索并读取你明确开放的版本。未获授权的内容不会进入 MCP 结果。连接令牌仅填在本机 Studio。详见 [接入说明](docs/studio-030.md)。
 
 ### 构建与自检
 
@@ -10,11 +12,11 @@
 
 ```powershell
 gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:TEMP
-./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio029-build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.2.9 -PackageDir "$env:TEMP/studio029-build/out" -ExtractTo "$env:TEMP/studio029-check"
+./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio030-build"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.0 -PackageDir "$env:TEMP/studio030-build/out" -ExtractTo "$env:TEMP/studio030-check"
 ```
 
-解压版支持 `--verify-bundle` 离线检查清单与 5 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。
+解压版支持 `--verify-bundle` 离线检查清单、21 份内置技能与 6 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。
 
 以下保留 P0 初始实验说明。
 

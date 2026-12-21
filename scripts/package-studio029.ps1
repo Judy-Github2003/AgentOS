@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][string]$BaseDir,
     [Parameter(Mandatory)][string]$LabsDir,
     [Parameter(Mandatory)][string]$OpenApiExe,
-    [Parameter(Mandatory)][string]$OutDir
+    [Parameter(Mandatory)][string]$OutDir,
+    [string]$NotionExe = [IO.Path]::Combine($StudioDir, 'agentos-notion-mcp.exe')
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -18,6 +19,7 @@ $StudioDir = [IO.Path]::GetFullPath($StudioDir, $cwd)
 $BaseDir = [IO.Path]::GetFullPath($BaseDir, $cwd)
 $LabsDir = [IO.Path]::GetFullPath($LabsDir, $cwd)
 $OpenApiExe = [IO.Path]::GetFullPath($OpenApiExe, $cwd)
+$NotionExe = [IO.Path]::GetFullPath($NotionExe, $cwd)
 $OutDir = [IO.Path]::GetFullPath($OutDir, $cwd)
 if (Test-Path -LiteralPath $OutDir) { throw "Choose a new output directory. Nothing was overwritten: $OutDir" }
 
@@ -85,7 +87,8 @@ foreach ($tree in $baseTrees) {
 }
 Add-StudioInput 'AgentOS-Studio.exe' (Get-StudioInputFile $StudioDir 'AgentOS-Studio.exe')
 Add-StudioInput 'labs/openapi/agentos-openapi-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($OpenApiExe)) ([IO.Path]::GetFileName($OpenApiExe)))
-Add-StudioInput '开始使用.md' (Get-StudioInputFile $repo 'docs/studio-029.md')
+Add-StudioInput 'labs/notion/agentos-notion-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($NotionExe)) ([IO.Path]::GetFileName($NotionExe)))
+Add-StudioInput '开始使用.md' (Get-StudioInputFile $repo 'docs/studio-030.md')
 $inputs.Add('VERSION', @{ Bytes = $utf8.GetBytes($version); Hash = '' })
 
 function Write-StudioEntry([IO.Compression.ZipArchive]$Archive, [string]$Name, [hashtable]$Item) {

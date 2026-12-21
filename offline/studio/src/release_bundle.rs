@@ -118,6 +118,11 @@ impl Manifest {
         Ok(())
     }
     pub fn verify(&self, root: &Path, version: &str) -> Result<()> {
+        if crate::studio_update::version(version)? >= [0, 3, 0]
+            && !self.0.contains_key("labs/notion/agentos-notion-mcp.exe")
+        {
+            return Err(BAD.into());
+        }
         for name in [
             EXE,
             "VERSION",

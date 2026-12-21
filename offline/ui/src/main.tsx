@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   Activity,
+  BookOpen,
   Compass,
   PackageOpen,
   ArrowRight,
@@ -34,6 +35,7 @@ import { DiagnosticsPage } from "./diagnostics";
 import { ToolCenter } from "./tool-center";
 
 import { DiscoveryPage, ReleasePage } from "./studio-pages";
+import { NotionPage } from "./notion";
 
 const clients = [
   {
@@ -67,6 +69,7 @@ const clients = [
 const pages = [
   { id: "clients", label: "AI 客户端", icon: Settings2 },
   { id: "service", label: "AgentOS MCP", icon: Plug },
+  { id: "notion", label: "Notion 技能库", icon: BookOpen },
   { id: "discovery", label: "系统发现", icon: Compass },
   { id: "tools", label: "工具管理", icon: Wrench },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
@@ -236,6 +239,7 @@ function Confirm({
 function App() {
   const [page, setPage] = useState<Page>("clients");
   const [environmentOpened, setEnvironmentOpened] = useState(false);
+  const [notionOpened, setNotionOpened] = useState(false);
   const [discoveryOpened, setDiscoveryOpened] = useState(false);
   const [releaseOpened, setReleaseOpened] = useState(false);
   const [toolsOpened, setToolsOpened] = useState(false);
@@ -342,6 +346,7 @@ function App() {
   }, [host, scope]);
 
   function go(target: Page) {
+    if (target === "notion") setNotionOpened(true);
     if (target === "discovery") setDiscoveryOpened(true);
     if (target === "release") setReleaseOpened(true);
     if (target === "tools") setToolsOpened(true);
@@ -789,6 +794,11 @@ function App() {
               )}
             </>
           )}
+          {notionOpened && (
+            <div hidden={page !== "notion"}>
+              <NotionPage active={page === "notion"} />
+            </div>
+          )}
           {discoveryOpened && (
             <div hidden={page !== "discovery"}>
               <DiscoveryPage />
@@ -872,6 +882,13 @@ function App() {
                   <p>
                     打开「工具管理」，选择工具，分别查看连接、MCP 实调和业务实测的结果。
                     如果只核验了部分数据，请根据检查详情核对其余记录。结果未知时，先核对原请求的回执，避免重复提交。
+                  </p>
+                </details>
+                <details>
+                  <summary>如何使用 Notion 或内置技能？</summary>
+                  <p>
+                    打开「Notion 技能库」，验证连接后同步技能。先预览正文，再决定是否允许本机 MCP 读取。
+                    切换到「内置技能」可直接查看并导出 SKILL.md，无需连接 Notion。
                   </p>
                 </details>
                 <details>

@@ -24,7 +24,7 @@ struct Release {
     digest: String,
     size: u64,
 }
-fn version(v: &str) -> Result<[u32; 3]> {
+pub(crate) fn version(v: &str) -> Result<[u32; 3]> {
     let mut out = [0; 3];
     let mut fields = v.split('.');
     for n in &mut out {
@@ -381,6 +381,7 @@ mod tests {
             "agentosd.exe",
             "VERSION",
             "labs/openapi/agentos-openapi-mcp.exe",
+            "labs/notion/agentos-notion-mcp.exe",
         ] {
             zip.start_file(name, opts).unwrap();
             zip.write_all(v.as_bytes()).unwrap();

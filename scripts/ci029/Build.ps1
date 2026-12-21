@@ -22,7 +22,7 @@ try {
     $version = (Get-Content -LiteralPath offline/studio/tauri.conf.json -Raw | ConvertFrom-Json).version
     $ui = Get-Content -LiteralPath offline/ui/package.json -Raw | ConvertFrom-Json
     if ($ui.version -cne $version) { throw 'UI and Tauri versions disagree.' }
-    $manifests = 'offline/studio/Cargo.toml', 'lab/openapi029/Cargo.toml'
+    $manifests = 'offline/studio/Cargo.toml', 'lab/openapi029/Cargo.toml', 'lab/notion030/Cargo.toml'
     foreach ($manifest in $manifests) {
         $metadata = cargo metadata --locked --format-version 1 --no-deps --manifest-path $manifest | ConvertFrom-Json
         if ($metadata.packages.Count -ne 1 -or $metadata.packages[0].version -cne $version) {
@@ -39,6 +39,7 @@ try {
         npm.cmd install --prefix node_modules/.tc-check --ignore-scripts --no-save --package-lock=false --no-audit --no-fund jsdom@31.3.0
         node tests/tool-center.cjs
         node tests/studio-pages.cjs
+        node tests/notion.cjs
     } finally {
         Pop-Location
     }
@@ -46,16 +47,31 @@ try {
         cargo test --release --locked --manifest-path $manifest
         cargo build --release --locked --manifest-path $manifest
     }
+    $release = "$env:CARGO_TARGET_DIR/release"
+    $notionExe = "$release/agentos-notion-mcp.exe"
+    $oldNotionExe = $env:AGENTOS_TEST_NOTION_MCP
+    try {
+        $env:AGENTOS_TEST_NOTION_MCP = $notionExe
+        # An exact filter that no longer matches any tests still exits with code zero.
+        cargo test --release --locked --manifest-path lab/notion030/Cargo.toml tests::packaged_mcp -- --ignored --exact | Tee-Object -Variable notionTest
+        if ($LASTEXITCODE -or !($notionTest -match '^test tests::packaged_mcp \.\.\. ok\s*$')) {
+            throw 'The Notion executable integration test did not pass.'
+        }
+    } finally {
+        $env:AGENTOS_TEST_NOTION_MCP = $oldNotionExe
+    }
     node --test lab/preview029/trial/audit.test.mjs
     pwsh -NoProfile -File lab/preview029/Build.ps1 -OutDir "$WorkDir/labs"
-    $release = "$env:CARGO_TARGET_DIR/release"
-    pwsh -NoProfile -File scripts/package-studio029.ps1 -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -OutDir "$WorkDir/out"
+    pwsh -NoProfile -File scripts/package-studio029.ps1 -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
     $oldArchive = $env:AGENTOS_TEST_ARCHIVE
     $oldHash = $env:AGENTOS_TEST_SHA256
     try {
         $env:AGENTOS_TEST_ARCHIVE = "$WorkDir/out/AgentOS-MCP-Console-$version.zip"
         $env:AGENTOS_TEST_SHA256 = (Get-Content -LiteralPath "$env:AGENTOS_TEST_ARCHIVE.sha256" -Raw).Substring(0,64)
-        cargo test --release --locked --manifest-path offline/studio/Cargo.toml studio_update::tests::packaged_upgrade -- --ignored --exact
+        cargo test --release --locked --manifest-path offline/studio/Cargo.toml studio_update::tests::packaged_upgrade -- --ignored --exact | Tee-Object -Variable upgradeTest
+        if ($LASTEXITCODE -or !($upgradeTest -match '^test studio_update::tests::packaged_upgrade \.\.\. ok\s*$')) {
+            throw 'The packaged upgrade test did not pass.'
+        }
     } finally {
         $env:AGENTOS_TEST_ARCHIVE = $oldArchive
         $env:AGENTOS_TEST_SHA256 = $oldHash

@@ -1,6 +1,6 @@
 [package]
 name = "agentos-studio"
-version = "0.2.9"
+version = "0.3.0"
 edition = "2024"
 publish = false
 [[bin]]
@@ -18,3 +18,4 @@ hmac = "0.13"
 getrandom = "0.3"
 zip = { version = "4.6", default-features = false, features = ["deflate"] }
 windows-sys = {version = "0.61.2", features = ["Win32_Security","Win32_System_JobObjects","Win32_System_Threading"]}
+notion030 = { package = "agentos-notion", path = "../../lab/notion030" }

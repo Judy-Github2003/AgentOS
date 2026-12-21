@@ -74,7 +74,7 @@ type Release = {
   sha256: string | null;
 };
 
-function Feedback({ error, text }: { error?: boolean; text: string }) {
+export function Feedback({ error, text }: { error?: boolean; text: string }) {
   return text ? (
     <div
       className={error ? "notice warn" : "notice"}
@@ -85,7 +85,7 @@ function Feedback({ error, text }: { error?: boolean; text: string }) {
     </div>
   ) : null;
 }
-function CopyAction({ text, label }: { text: string; label: string }) {
+export function CopyAction({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState("");
   useEffect(() => setStatus(""), [text]);
   async function copy() {
@@ -116,7 +116,7 @@ function CopyAction({ text, label }: { text: string; label: string }) {
   );
 }
 
-function ConfirmAction({
+export function ConfirmAction({
   title,
   description,
   accept,

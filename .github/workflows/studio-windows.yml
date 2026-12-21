@@ -3,7 +3,7 @@ name: Studio Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/agentos-0.2.9-studio']
+    branches: ['codex/agentos-0.2.9-studio', 'codex/agentos-0.3.0-notion']
     # 0.2.9 is released manually. Preview tags never create releases.
     tags: ['agentos-v[0-9]+.[0-9]+.[0-9]+', '!agentos-v0.2.9']
 
@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Build and test UI, Studio, OpenAPI and preview tools
+      - name: Build and test UI, Studio, OpenAPI, Notion and preview tools
         env:
           RUSTUP_TOOLCHAIN: 1.100.1-x86_64-pc-windows-msvc
         run: |
@@ -44,6 +44,9 @@ jobs:
         run: |
           $version = (Get-Content -Raw offline/studio/tauri.conf.json | ConvertFrom-Json).version
           $hash = ./scripts/ci029/Check-Bundle.ps1 -Version $version -PackageDir "$env:RUNNER_TEMP/studio/out" -ExtractTo "$env:RUNNER_TEMP/check"
+          $built = Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/studio/target/release/agentos-notion-mcp.exe"
+          $packaged = Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/check/labs/notion/agentos-notion-mcp.exe"
+          if ($packaged.Hash -ne $built.Hash) { throw 'The ZIP does not contain the tested Notion MCP executable.' }
           "version=$version" >> $env:GITHUB_OUTPUT
           "sha256=$hash" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

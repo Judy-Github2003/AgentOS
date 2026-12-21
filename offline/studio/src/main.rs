@@ -10,6 +10,13 @@ mod snapshots;
 mod studio_update;
 
 #[tauri::command]
+async fn notion_center(action: String, input: serde_json::Value) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || notion030::studio(&action, input))
+        .await
+        .map_err(|_| "Notion 技能操作未完成".to_owned())?
+}
+
+#[tauri::command]
 async fn discover_api(input: String) -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(move || discovery_center::discover(&input))
         .await
@@ -272,7 +279,8 @@ fn command_line() -> Option<i32> {
             let root = local_exec::root()?;
             let sha = release_bundle::verify(&root, env!("CARGO_PKG_VERSION"))?;
             lab_center::verify(&root)?;
-            Ok(serde_json::json!({"verified":true,"manifest":sha,"mcpServers":5}))
+            let skills = notion030::verify_library()?;
+            Ok(serde_json::json!({"verified":true,"manifest":sha,"mcpServers":lab_center::count(),"builtinSkills":skills}))
         })(),
         "--verify-trial" => lab_center::request("trial", ""),
         "--check-updates" => studio_update::request("check"),
@@ -300,6 +308,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             control,
             discover_api,
+            notion_center,
             lab_center,
             studio_update,
             environment::tool_center::tool_center,
