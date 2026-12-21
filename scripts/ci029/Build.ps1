@@ -50,15 +50,22 @@ try {
     $release = "$env:CARGO_TARGET_DIR/release"
     $notionExe = "$release/agentos-notion-mcp.exe"
     $oldNotionExe = $env:AGENTOS_TEST_NOTION_MCP
+    $oldStudio = $env:AGENTOS_TEST_STUDIO
     try {
         $env:AGENTOS_TEST_NOTION_MCP = $notionExe
+        $env:AGENTOS_TEST_STUDIO = "$release/AgentOS-Studio.exe"
         # An exact filter that no longer matches any tests still exits with code zero.
         cargo test --release --locked --manifest-path lab/notion030/Cargo.toml tests::packaged_mcp -- --ignored --exact | Tee-Object -Variable notionTest
         if ($LASTEXITCODE -or !($notionTest -match '^test tests::packaged_mcp \.\.\. ok\s*$')) {
             throw 'The Notion executable integration test did not pass.'
         }
+        cargo test --release --locked --manifest-path lab/notion030/Cargo.toml tests::packaged_studio_api -- --ignored --exact | Tee-Object -Variable studioApiTest
+        if ($LASTEXITCODE -or !($studioApiTest -match '^test tests::packaged_studio_api \.\.\. ok\s*$')) {
+            throw 'The Studio API and MCP sharing test did not pass.'
+        }
     } finally {
         $env:AGENTOS_TEST_NOTION_MCP = $oldNotionExe
+        $env:AGENTOS_TEST_STUDIO = $oldStudio
     }
     node --test lab/preview029/trial/audit.test.mjs
     pwsh -NoProfile -File lab/preview029/Build.ps1 -OutDir "$WorkDir/labs"

@@ -47,7 +47,7 @@ const pending = {
 };
 type Action = keyof typeof pending;
 const links = {
-  portal: "https://www.notion.so/my-integrations",
+  portal: "https://app.notion.com/developers/connections",
   guide: "https://www.notion.com/help/create-and-manage-skills",
 };
 
@@ -94,7 +94,7 @@ function ConnectionForm({
       <h3>{configured ? "更换 Notion 连接" : "连接 Notion"}</h3>
       <p>
         在 Notion
-        开发者门户创建内部连接，只开启读取内容权限，仅授权技能库。复制连接令牌后粘贴到下方。
+        开发者门户创建内部连接，授予目标技能库的读取权限。已有专用连接可直接使用。令牌也可以通过本机命令行安全导入。
       </p>
       <div className="nt-links">
         <CopyAction text={links.portal} label="复制开发者门户链接" />
@@ -157,9 +157,10 @@ function ConnectionForm({
 }
 
 function McpConfig({ data }: { data: Snapshot }) {
+  const [manage, setManage] = useState(false);
   const available = Boolean(data.mcpInstalled && data.mcpPath);
   const config = JSON.stringify(
-    { mcpServers: { "notion-skills": { command: data.mcpPath, args: [] } } },
+    { mcpServers: { "notion-skills": { command: data.mcpPath, args: manage ? ["--manage"] : [] } } },
     null,
     2,
   );
@@ -176,11 +177,16 @@ function McpConfig({ data }: { data: Snapshot }) {
             <code>notion_skill_search</code> 搜索，用{" "}
             <code>notion_skill_read</code> 阅读。无需填写令牌。
           </p>
+          <label>
+            <input type="checkbox" checked={manage} onChange={(e) => setManage(e.currentTarget.checked)} />
+            允许客户端检查连接和同步技能
+          </label>
+          {manage && <p>额外开放 notion_status、notion_test 和 notion_sync。测试和同步会访问 Notion 并更新本机状态。AI 无法获取令牌或自行授权技能。</p>}
           <pre>{config}</pre>
           <CopyAction text={config} label="复制 MCP 配置" />
-          <p>Codex 用户可以将下面两行合并到 config.toml，已有同名条目时请更新原条目。</p>
+          <p>Codex 用户可将复制的配置合并到 config.toml，已有同名条目时请更新原条目。</p>
           <CopyAction
-            text={'[mcp_servers.notion-skills]\ncommand = ' + JSON.stringify(data.mcpPath)}
+            text={'[mcp_servers.notion-skills]\ncommand = ' + JSON.stringify(data.mcpPath) + (manage ? '\nargs = ["--manage"]' : '\nargs = []')}
             label="复制 Codex 配置"
           />
         </>

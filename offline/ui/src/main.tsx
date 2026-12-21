@@ -36,6 +36,7 @@ import { ToolCenter } from "./tool-center";
 
 import { DiscoveryPage, ReleasePage } from "./studio-pages";
 import { NotionPage } from "./notion";
+import "./studio-colors.css";
 
 const clients = [
   {
@@ -426,7 +427,7 @@ function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-service={service}>
       <a className="sr-only focus-link" href="#main-content">
         跳到主要内容
       </a>
@@ -447,6 +448,7 @@ function App() {
           {pages.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              data-page={id}
               title={label}
               aria-label={label}
               aria-current={page === id ? "page" : undefined}

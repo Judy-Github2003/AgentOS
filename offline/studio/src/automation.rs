@@ -1,0 +1,283 @@
+//! Headless Studio interface. One call per process, no Tauri window, server or
+//! background listener. The method table is also the machine-readable contract.
+use crate::{discovery_center, environment, lab_center};
+use serde_json::{Value, json};
+use std::io::{self, IsTerminal, Read, Write};
+
+const INVALID: &str = "未知操作或参数不符合声明。请先调用 --api capabilities。";
+type Result<T> = std::result::Result<T, String>;
+
+fn capabilities() -> Value {
+    let ops = [
+        (
+            "capabilities",
+            "",
+            "none",
+            "local",
+            "查看可调用的方法、参数与影响",
+        ),
+        (
+            "tools.list",
+            "",
+            "none",
+            "local",
+            "列出打包的 MCP 和安装状态",
+        ),
+        (
+            "tools.test",
+            "id",
+            "none",
+            "probe",
+            "校验并运行指定的本机 MCP 协议测试",
+        ),
+        (
+            "environment.catalog",
+            "[component]",
+            "none",
+            "local",
+            "读取内置的组件目录",
+        ),
+        (
+            "environment.dependencies",
+            "component ...",
+            "none",
+            "local",
+            "计算依赖顺序，不执行安装",
+        ),
+        (
+            "openapi.inspect",
+            "--stdin",
+            "json",
+            "local",
+            "解析本地 OpenAPI JSON，不请求目标系统",
+        ),
+        (
+            "notion.status",
+            "",
+            "none",
+            "local",
+            "返回配置状态、上次同步时间和数量，不联网",
+        ),
+        (
+            "notion.test",
+            "",
+            "none",
+            "notion",
+            "在线验证已保存的连接，更新本机状态，失效时撤销本机授权",
+        ),
+        (
+            "notion.sync",
+            "",
+            "none",
+            "notion",
+            "读取云端技能，原子更新本机缓存，变更版本需重新授权",
+        ),
+        (
+            "notion.list",
+            "local|notion",
+            "none",
+            "operator",
+            "列出该来源的技能元数据，含未启用项",
+        ),
+        (
+            "notion.preview",
+            "id version",
+            "none",
+            "operator",
+            "本机管理员预览指定版本，不执行正文",
+        ),
+        (
+            "notion.enable",
+            "id version",
+            "none",
+            "grant",
+            "向本机接入此 MCP 的客户端开放指定版本",
+        ),
+        (
+            "notion.disable",
+            "id version",
+            "none",
+            "revoke",
+            "停止 MCP 读取指定版本",
+        ),
+        (
+            "notion.connect",
+            "--stdin",
+            "secret",
+            "notion",
+            "首次验证并加密保存令牌，已有连接不会被覆盖",
+        ),
+        (
+            "notion.replace",
+            "--stdin --confirm",
+            "secret",
+            "notion",
+            "验证新令牌后替换本机连接，清空原缓存与授权",
+        ),
+        (
+            "notion.disconnect",
+            "--confirm",
+            "none",
+            "revoke",
+            "删除本机缓存、令牌与授权，不变更 Notion",
+        ),
+    ];
+    let methods: Vec<_> = ops
+        .iter()
+        .map(|(name, args, stdin, scope, effect)| {
+            let link = matches!(*name, "notion.test" | "notion.sync");
+            json!({"name":name, "args":args, "stdin":stdin, "scope":scope,"effect":effect,
+            "requiresConnection":link || matches!(*name,"notion.enable"|"notion.disable"),
+            "network":*scope=="notion","writesLocal":matches!(*scope,"notion"|"grant"|"revoke"),
+            "writesCloud":false, "requiresConfirmation":args.contains("--confirm")})
+        })
+        .collect();
+    json!({"protocol":"agentos.studio/v1","methods":methods,
+        "notionMcp":{"args":["--manage"],"additionalTools":["notion_status","notion_test","notion_sync"]}})
+}
+
+fn from_stdin(input: &mut dyn Read, max: usize) -> Result<String> {
+    let mut raw = String::new();
+    input
+        .take((max + 1) as u64)
+        .read_to_string(&mut raw)
+        .map_err(|_| "无法读取 UTF-8 输入。")?;
+    if raw.len() > max || raw.is_empty() {
+        return Err("标准输入为空或超出长度限制。".into());
+    }
+    Ok(raw.trim_start_matches('\u{feff}').trim().to_owned())
+}
+
+fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
+    match args {
+        [] | ["capabilities"] => Ok(capabilities()),
+        ["tools.list"] => lab_center::request("status", ""),
+        ["tools.test", id] => lab_center::request("test", id),
+        ["environment.catalog"] => environment::catalog(None),
+        ["environment.catalog", id] => environment::catalog(Some(id)),
+        ["environment.dependencies", ids @ ..] if !ids.is_empty() && ids.len() <= 128 => {
+            let requested = ids.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+            Ok(json!({"order":environment::dependency_order(&requested)?}))
+        }
+        ["openapi.inspect", "--stdin"] => {
+            let text = from_stdin(input, 2 * 1024 * 1024)?;
+            if !text.starts_with('{') {
+                return Err("只接受本地 JSON 文档。".into());
+            }
+            discovery_center::discover(&text)
+        }
+        [method @ ("notion.status" | "notion.test" | "notion.sync")] => {
+            notion030::management(&method[7..])
+        }
+        ["notion.list", source @ ("local" | "notion")] => {
+            let snapshot = notion030::studio("status", json!({}))?;
+            let entries = snapshot["items"]
+                .as_array()
+                .ok_or(INVALID)?
+                .iter()
+                .filter(|s| s["source"] == *source)
+                .collect::<Vec<_>>();
+            Ok(json!({"source":source,"count":entries.len(),"items":entries}))
+        }
+        ["notion.preview", id, version] => {
+            let snapshot = notion030::studio("detail", json!({"id":id,"version":version}))?;
+            Ok(json!({"skill":snapshot["detail"],"referenceOnly":true,"executionAllowed":false}))
+        }
+        [op @ ("notion.enable" | "notion.disable"), id, version] => notion030::local_change(
+            "enable",
+            json!({"id":id,"version":version,"enabled":*op=="notion.enable"}),
+        ),
+        ["notion.disconnect", "--confirm"] => notion030::local_change("disconnect", json!({})),
+        ["notion.connect", "--stdin"] | ["notion.replace", "--stdin", "--confirm"] => {
+            let secret = from_stdin(input, 1024)?;
+            notion030::configure(secret, args[0] == "notion.replace")
+        }
+        _ => Err(INVALID.into()),
+    }
+}
+
+fn envelope(result: Result<Value>) -> (Value, i32) {
+    let mut out = json!({"version":env!("CARGO_PKG_VERSION"),"ok":result.is_ok()});
+    match result {
+        Ok(value) => {
+            out["result"] = value;
+            (out, 0)
+        }
+        Err(e) => {
+            let (code, exit) = match e.as_str() {
+                INVALID => ("INVALID_REQUEST", 2),
+                "请先连接 Notion。" => ("NOT_CONFIGURED", 3),
+                _ => ("OPERATION_FAILED", 1),
+            };
+            out["error"] = json!({"code":code,"message":e});
+            (out, exit)
+        }
+    }
+}
+pub fn command_line() -> i32 {
+    let args = std::env::args_os()
+        .skip(2)
+        .map(|s| s.into_string().unwrap_or_default())
+        .collect::<Vec<_>>();
+    let params = args.iter().map(String::as_str).collect::<Vec<_>>();
+    let stdin = io::stdin();
+    let result = if params.contains(&"--stdin") && stdin.is_terminal() {
+        Err("请通过管道提供输入，请勿在控制台明文键入令牌。".into())
+    } else {
+        invoke(&params, &mut stdin.lock())
+    };
+    let (response, code) = envelope(result);
+    if writeln!(io::stdout().lock(), "{response}").is_err() {
+        return 1;
+    }
+    code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn run(args: &[&str], bytes: &[u8]) -> Result<Value> {
+        invoke(args, &mut &*bytes)
+    }
+    #[test]
+    fn static_contract_and_local_parser() {
+        let value = run(&[], b"").unwrap();
+        let methods = value["methods"].as_array().unwrap();
+        assert_eq!(methods.len(), 16);
+        assert!(methods.iter().all(|m| m["writesCloud"] == false));
+        let catalog = run(&["environment.catalog"], b"").unwrap();
+        let id = catalog[0]["id"].as_str().unwrap();
+        assert_eq!(run(&["environment.catalog", id], b"").unwrap()["id"], id);
+        assert!(
+            run(&["environment.dependencies", id], b"").unwrap()["order"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(id))
+        );
+        assert!(run(&["openapi.inspect", "--stdin"], b"https://example.invalid").is_err());
+        assert!(run(&["openapi.inspect","--stdin"],br#"{"openapi":"3.0.3","info":{"title":"a","version":"1"},"paths":{"/check":{"get":{"operationId":"audit","responses":{"200":{"description":"OK"}}}}}}"#).is_ok());
+    }
+    #[test]
+    fn no_generic_dispatch_or_credentials_in_args() {
+        let secret = "do-not-echo-this-string";
+        for args in [
+            &["notion.connect", secret][..],
+            &["notion.replace", "--stdin"],
+            &["notion.disconnect"],
+            &["notion.sync", secret],
+            &["notion.status", secret],
+            &["notion.preview", "a"],
+            &["tools.test", "../../user.exe"],
+            &["tools.run"],
+            &["install"],
+            &["notion.list", "any"],
+        ] {
+            let (value, exit) = envelope(run(args, secret.as_bytes()));
+            assert_ne!(exit, 0);
+            assert!(!value.to_string().contains(secret));
+        }
+        for bytes in [b"\xff".to_vec(), vec![b'x'; 1025], vec![]] {
+            assert!(from_stdin(&mut &bytes[..], 1024).is_err());
+        }
+    }
+}

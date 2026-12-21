@@ -194,7 +194,7 @@ async function run(cached) {
     const secret = "test-only-" + Date.now();
     assert(btn("保存并验证").disabled);
     await click("复制开发者门户链接");
-    assert.equal(copied, "https://www.notion.so/my-integrations");
+    assert.equal(copied, "https://app.notion.com/developers/connections");
     await click("复制技能指南链接");
     assert.equal(
       copied,
@@ -268,7 +268,12 @@ async function run(cached) {
       },
     });
     await click("复制 Codex 配置");
-    assert.equal(copied, '[mcp_servers.notion-skills]\ncommand = "C:\\\\Studio\\\\notion.exe"');
+    assert.equal(copied, '[mcp_servers.notion-skills]\ncommand = "C:\\\\Studio\\\\notion.exe"\nargs = []');
+    await click(q(".nt-mcp input[type=checkbox]"));
+    await click("复制 MCP 配置");
+    assert.deepEqual(JSON.parse(copied).mcpServers["notion-skills"].args, ["--manage"]);
+    await click("复制 Codex 配置");
+    assert.match(copied, /args = \["--manage"\]/);
     await click("更换连接");
     await input("password", secret);
     await click("保存并验证");

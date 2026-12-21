@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod automation;
 mod discovery_center;
 mod environment;
 mod gitea_trial;
@@ -275,6 +276,7 @@ fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
 fn command_line() -> Option<i32> {
     let flag = std::env::args_os().nth(1)?;
     let result: Result<serde_json::Value, String> = match flag.to_str()? {
+        "--api" => return Some(automation::command_line()),
         "--verify-bundle" => (|| {
             let root = local_exec::root()?;
             let sha = release_bundle::verify(&root, env!("CARGO_PKG_VERSION"))?;

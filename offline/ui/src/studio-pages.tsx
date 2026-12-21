@@ -243,7 +243,7 @@ function ContractView({ doc }: { doc: Contract }) {
         影响根据描述推断，鉴权以实际服务为准。展开操作查看参数和响应状态码。
       </p>
       {filtered.map((op) => (
-        <details className="sp-op" key={op.id}>
+        <details className="sp-op" data-risk={op.risk} key={op.id}>
           <summary>
             <code>{op.method}</code>
             <span>

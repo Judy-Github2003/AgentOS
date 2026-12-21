@@ -259,6 +259,16 @@ fn with_auth(
     }
 }
 fn run(root: &Path, action: &str, input: Value, source: &dyn Source) -> Result<Value> {
+    dispatch(root, action, input, source, false)
+}
+
+fn dispatch(
+    root: &Path,
+    action: &str,
+    input: Value,
+    source: &dyn Source,
+    create_only: bool,
+) -> Result<Value> {
     let keys = match action {
         "connect" => &["token"][..],
         "test" | "sync" | "status" | "disconnect" => &[],
@@ -273,12 +283,25 @@ fn run(root: &Path, action: &str, input: Value, source: &dyn Source) -> Result<V
         return Err(INVALID.into());
     }
     let local = builtin_groups()?;
+    // A missing connection is a read-only result. Don't create directories or
+    // a lock file just because a client asked for a connectivity check.
+    if matches!(action, "test" | "sync")
+        && !root
+            .join("library.dpapi")
+            .try_exists()
+            .map_err(|_| "无法检查本机连接。")?
+    {
+        return Err("请先连接 Notion。".into());
+    }
     let write = !matches!(action, "status" | "detail");
     let _guard = if write {
         Some(vault::lock(root)?)
     } else {
         None
     };
+    if create_only && !vault::load(root)?.key.is_empty() {
+        return Err("已配置连接。如需更换，请显式使用 notion.replace 并确认清除原缓存。".into());
+    }
     if action == "disconnect" {
         vault::clear(root)?;
         return snapshot(
@@ -368,6 +391,59 @@ fn run(root: &Path, action: &str, input: Value, source: &dyn Source) -> Result<V
 }
 pub fn studio(action: &str, input: Value) -> Result<Value> {
     run(&vault::directory()?, action, input, &Notion)
+}
+
+// Management reports never expose credentials, local paths, skill names, IDs
+// or Markdown. Timestamps describe the previous successful run, not liveness.
+fn report(action: &str, snapshot: &Value) -> Result<Value> {
+    let items = snapshot["items"].as_array().ok_or(INVALID)?;
+    let remote = items.iter().filter(|s| s["source"] == "notion").count();
+    let visible = items.iter().filter(|s| s["enabled"] == true).count();
+    let configured = snapshot["configured"].as_bool().ok_or(INVALID)?;
+    let blocked = snapshot["blocked"].as_bool().ok_or(INVALID)?;
+    let state = if !configured {
+        "unconfigured"
+    } else if blocked {
+        "blocked"
+    } else if snapshot["lastSync"].is_null() {
+        "not_synced"
+    } else if remote == 0 {
+        "empty"
+    } else {
+        "cached"
+    };
+    Ok(
+        json!({"state":state,"configured":configured,"blocked":blocked,
+        "checkedOnline":matches!(action,"connect" | "test" | "sync"),"syncedNow":action=="sync",
+        "builtinCount":items.len()-remote,"cachedCount":remote,"enabledCount":visible,
+        "lastSync":snapshot["lastSync"],"lastTest":snapshot["lastTest"],"message":snapshot["message"]}),
+    )
+}
+
+pub fn management(action: &str) -> Result<Value> {
+    if !matches!(action, "status" | "test" | "sync") {
+        return Err(INVALID.into());
+    }
+    report(action, &studio(action, json!({}))?)
+}
+
+/// For local operators only. Never register this endpoint in an MCP server.
+pub fn configure(token: String, replace: bool) -> Result<Value> {
+    let snap = dispatch(
+        &vault::directory()?,
+        "connect",
+        json!({"token":token}),
+        &Notion,
+        !replace,
+    )?;
+    report("connect", &snap)
+}
+
+pub fn local_change(action: &str, params: Value) -> Result<Value> {
+    if !matches!(action, "enable" | "disconnect") {
+        return Err(INVALID.into());
+    }
+    report(action, &studio(action, params)?)
 }
 pub fn verify_library() -> Result<usize> {
     let groups = builtin_groups()?;

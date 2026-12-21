@@ -26,5 +26,9 @@ try {
 } finally {
     $process.Dispose()
 }
+if ([version]$Version -ge [version]'0.3.1') {
+    & node (Join-Path $PSScriptRoot 'Test-Headless.mjs') $studio[0].DirectoryName $Version | Out-Host
+    if ($LASTEXITCODE) { throw 'Headless Studio verification failed.' }
+}
 Write-Host "Checked $name, SHA-256 $hash"
 $hash

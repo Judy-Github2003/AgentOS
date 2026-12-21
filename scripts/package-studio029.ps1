@@ -88,7 +88,8 @@ foreach ($tree in $baseTrees) {
 Add-StudioInput 'AgentOS-Studio.exe' (Get-StudioInputFile $StudioDir 'AgentOS-Studio.exe')
 Add-StudioInput 'labs/openapi/agentos-openapi-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($OpenApiExe)) ([IO.Path]::GetFileName($OpenApiExe)))
 Add-StudioInput 'labs/notion/agentos-notion-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($NotionExe)) ([IO.Path]::GetFileName($NotionExe)))
-Add-StudioInput '开始使用.md' (Get-StudioInputFile $repo 'docs/studio-030.md')
+Add-StudioInput '开始使用.md' (Get-StudioInputFile $repo 'docs/studio-031.md')
+Add-StudioInput 'Connect-Notion.ps1' (Get-StudioInputFile $repo 'scripts/Connect-Notion.ps1')
 $inputs.Add('VERSION', @{ Bytes = $utf8.GetBytes($version); Hash = '' })
 
 function Write-StudioEntry([IO.Compression.ZipArchive]$Archive, [string]$Name, [hashtable]$Item) {

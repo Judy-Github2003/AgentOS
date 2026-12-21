@@ -408,3 +408,111 @@ fn packaged_mcp() {
         "Revocation, access denial, changed versions, disconnect all passed. No Notion account accessed."
     );
 }
+
+#[test]
+fn report_states_and_duplicate_connection() {
+    let lab = Lab::new();
+    let mut source = Mock::default();
+    let observe = |a: &str, s: &Mock| report(a, &lab.act(s, a, json!({})).unwrap()).unwrap();
+    let blank = observe("status", &source);
+    assert_eq!(blank["state"], "unconfigured");
+    assert_eq!(blank["checkedOnline"], false);
+    assert_eq!(blank["builtinCount"], 21);
+    assert!(lab.act(&source, "sync", json!({})).is_err());
+    assert!(!lab.root().exists());
+    lab.connect(&source);
+    assert_eq!(observe("status", &source)["state"], "not_synced");
+    let before = fs::read(lab.file()).unwrap();
+    assert!(
+        dispatch(
+            &lab.root(),
+            "connect",
+            json!({"token":"other-fixture-credential"}),
+            &source,
+            true
+        )
+        .is_err()
+    );
+    assert_eq!(before, fs::read(lab.file()).unwrap());
+    source.size = 0;
+    let empty = observe("sync", &source);
+    assert_eq!(empty["state"], "empty");
+    assert_eq!(empty["syncedNow"], true);
+    source.size = 1;
+    let synced = observe("sync", &source);
+    assert_eq!(synced["state"], "cached");
+    assert_eq!(synced["cachedCount"], 1);
+    for fragment in ["mcpPath", "markdown", "local-reuse", "items", TOKEN, "团队"] {
+        assert!(!synced.to_string().contains(fragment));
+    }
+    source.denied = true;
+    assert!(lab.act(&source, "test", json!({})).is_err());
+    assert_eq!(observe("status", &source)["state"], "blocked");
+}
+
+#[test]
+#[ignore = "requires packaged Studio and Notion MCP in an isolated test directory"]
+fn packaged_studio_api() {
+    let lab = Lab::new();
+    let fixture = Mock::default();
+    let first = lab.ready(&fixture);
+    let exe = std::env::var_os("AGENTOS_TEST_STUDIO").expect("studio path");
+    let invoke = |args: &[&str], ok: bool| {
+        let out = Command::new(&exe)
+            .arg("--api")
+            .args(args)
+            .env("LOCALAPPDATA", &lab.0)
+            .current_dir(&lab.0)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output()
+            .unwrap();
+        assert_eq!(out.status.success(), ok);
+        assert!(out.stderr.is_empty());
+        let response = String::from_utf8(out.stdout).unwrap();
+        assert!(!response.contains(TOKEN));
+        let body: Value = serde_json::from_str(&response).unwrap();
+        assert_eq!(body["ok"], ok);
+        body["result"].clone()
+    };
+    let id = first["id"].as_str().unwrap();
+    let version = first["version"].as_str().unwrap();
+    let search = vec![json!({"name":"notion_skill_search","arguments":{}})];
+    let visible = || {
+        rpc(&lab, &search)[0]["structuredContent"]["total"]
+            .as_u64()
+            .unwrap()
+    };
+    assert_eq!(visible(), 0);
+    assert_eq!(invoke(&["notion.status"], true)["cachedCount"], 1);
+    assert_eq!(
+        invoke(&["notion.list", "notion"], true)["items"][0]["id"],
+        id
+    );
+    assert_eq!(
+        invoke(&["notion.preview", id, version], true)["skill"]["markdown"],
+        format!("{MD}-1")
+    );
+    invoke(&["notion.enable", id, &"0".repeat(64)], false);
+    assert_eq!(visible(), 0);
+    let grant = invoke(&["notion.enable", id, version], true);
+    assert_eq!(grant["enabledCount"], 1);
+    assert!(grant.get("detail").is_none());
+    assert_eq!(visible(), 1);
+    assert_eq!(
+        invoke(&["notion.disable", id, version], true)["enabledCount"],
+        0
+    );
+    assert_eq!(visible(), 0);
+    invoke(&["notion.disconnect"], false);
+    assert!(lab.file().exists());
+    assert_eq!(
+        invoke(&["notion.disconnect", "--confirm"], true)["state"],
+        "unconfigured"
+    );
+    assert!(!lab.file().exists());
+    println!(
+        "Studio --api and MCP, Windows DPAPI + synthetic skill: 0 -> reject stale -> 1 -> 0 -> disconnect confirmed. No live Notion."
+    );
+}
