@@ -1,4 +1,6 @@
-# AgentOS MCP Console 0.3.1 · Windows x64
+# AgentOS MCP Console 0.3.2 · Windows x64
+
+本版修复了日本区域的 Notion 技能包被误拒的问题。已在 0.3.1 保存过连接的用户，使用同一 Windows 账户打开新版，进入「Notion 技能库」→「来自 Notion」→「增量同步」即可。无需重新生成令牌。「测试连接」检查索引访问，「本机缓存」显示实际同步的技能数，「允许 MCP 读取」表示已经开放给 AI 的数量。
 
 解压整个 ZIP 到新目录，再双击 AgentOS-Studio.exe。EXE、DLL、labs 子目录和校验清单要放在一起。可保留旧版目录。打开 Studio 不会自动上传本地资料或改动 AI 客户端配置。
 

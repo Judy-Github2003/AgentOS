@@ -1,4 +1,6 @@
-# AgentOS MCP Console · 0.3.1
+# AgentOS MCP Console · 0.3.2
+
+修复 Notion 日本区域技能包的地址兼容性，继续限制下载主机、路径、签名参数和归档大小。沿用当前 Windows 用户的本机连接。
 
 [上一正式版 0.2.9](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9) · [操作说明](docs/studio-031.md) · [独立实验工具](lab/preview029/README.md)
 
@@ -13,7 +15,7 @@
 ```powershell
 gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:TEMP
 ./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio031-build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.3.1 -PackageDir "$env:TEMP/studio031-build/out" -ExtractTo "$env:TEMP/studio031-check"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.2 -PackageDir "$env:TEMP/studio031-build/out" -ExtractTo "$env:TEMP/studio031-check"
 ```
 
 解压版支持 `--verify-bundle` 离线检查清单、21 份内置技能与 6 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。

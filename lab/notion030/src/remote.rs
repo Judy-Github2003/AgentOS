@@ -125,7 +125,18 @@ fn signed_url(s: &str) -> bool {
         return false;
     }
     const BUCKET: &str = "notion-temporary-files";
-    let (service, key) = if let Some(rest) = host.strip_prefix("notion-temporary-files.") {
+    // The live Notion API also issues a dedicated Japan-region bucket.
+    // Pin the exact host and the archive namespace. Never wildcard other S3 tenants.
+    const APNE1: &str = "prod-notion-temporary-files-apne1.s3.ap-northeast-1.amazonaws.com";
+    let (service, key) = if host == APNE1 {
+        let Some(key) = url.path().strip_prefix("/public-api/plugin-directories/") else {
+            return false;
+        };
+        if !key.ends_with(".tar.gz") || key.split('/').any(str::is_empty) {
+            return false;
+        }
+        ("s3.ap-northeast-1.amazonaws.com", key)
+    } else if let Some(rest) = host.strip_prefix("notion-temporary-files.") {
         (rest, url.path().trim_start_matches('/'))
     } else {
         let Some(path) = url

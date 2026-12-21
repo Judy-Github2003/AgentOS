@@ -214,6 +214,31 @@ fn identity_and_version_must_match_before_requesting_archive() {
 }
 
 #[test]
+fn apne1_bucket_is_pinned_to_notion_plugin_archives() {
+    let host = "prod-notion-temporary-files-apne1.s3.ap-northeast-1.amazonaws.com";
+    let path = "public-api/plugin-directories/aa/bb/example.tar.gz";
+    let valid = signed(&format!("{host}/{path}"));
+    assert!(signed_url(&valid));
+    assert!(!signed_url(&valid.replace("https:", "http:")));
+    assert!(!signed_url(&valid.replace("ap-northeast-1", "us-west-2")));
+    assert!(!signed_url(&valid.replace("apne1.", "apne1-other.")));
+    assert!(!signed_url(
+        &valid.replace("amazonaws.com", "amazonaws.com.example.org")
+    ));
+    assert!(!signed_url(
+        &valid.replace("amazonaws.com", "amazonaws.com:443")
+    ));
+    assert!(!signed_url(&valid.replace("plugin-directories", "other")));
+    assert!(!signed_url(&valid.replace("/bb/", "/../")));
+    assert!(!signed_url(&valid.replace(".tar.gz", ".html")));
+    assert!(!signed_url(&valid.replace("X-Amz-Algorithm", "x-other")));
+    assert!(!signed_url(&format!(
+        "{valid}&X-Amz-Signature={}",
+        "b".repeat(64)
+    )));
+}
+
+#[test]
 fn restrict_signed_hosts_to_notion_s3_and_reject_ambiguous_urls() {
     assert!(signed_url(&link()));
     assert!(signed_url(&signed(
