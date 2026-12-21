@@ -22,7 +22,7 @@ try {
     $version = (Get-Content -LiteralPath offline/studio/tauri.conf.json -Raw | ConvertFrom-Json).version
     $ui = Get-Content -LiteralPath offline/ui/package.json -Raw | ConvertFrom-Json
     if ($ui.version -cne $version) { throw 'UI and Tauri versions disagree.' }
-    $manifests = 'offline/studio/Cargo.toml', 'lab/openapi029/Cargo.toml', 'lab/notion030/Cargo.toml'
+    $manifests = 'offline/studio/Cargo.toml', 'lab/desktop034/Cargo.toml', 'lab/openapi029/Cargo.toml', 'lab/notion030/Cargo.toml'
     foreach ($manifest in $manifests) {
         $metadata = cargo metadata --locked --format-version 1 --no-deps --manifest-path $manifest | ConvertFrom-Json
         if ($metadata.packages.Count -ne 1 -or $metadata.packages[0].version -cne $version) {
@@ -41,6 +41,7 @@ try {
         node tests/studio-pages.cjs
         node tests/notion.cjs
         node tests/pad.cjs
+        node tests/desktop.cjs
     } finally {
         Pop-Location
     }
@@ -70,7 +71,8 @@ try {
     }
     node --test lab/preview029/trial/audit.test.mjs
     pwsh -NoProfile -File lab/preview029/Build.ps1 -OutDir "$WorkDir/labs"
-    pwsh -NoProfile -File scripts/package-studio029.ps1 -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
+    pwsh -NoProfile -File scripts/ci029/Get-Desktop.ps1 -OutDir "$WorkDir/desktop"
+    pwsh -NoProfile -File scripts/package-studio029.ps1 -DesktopDir "$WorkDir/desktop" -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
     $oldArchive = $env:AGENTOS_TEST_ARCHIVE
     $oldHash = $env:AGENTOS_TEST_SHA256
     try {

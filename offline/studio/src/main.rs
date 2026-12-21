@@ -8,6 +8,13 @@ mod lab_center;
 mod local_exec;
 mod pad;
 mod pad_mcp;
+
+#[tauri::command]
+async fn desktop_center(action: String, args: serde_json::Value) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || agentos_desktop::request(&action, args, false))
+        .await
+        .map_err(|_| "desktop_unavailable".to_string())?
+}
 mod release_bundle;
 mod snapshots;
 mod studio_update;
@@ -285,6 +292,8 @@ fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
 fn command_line() -> Option<i32> {
     let flag = std::env::args_os().nth(1)?;
     let result: Result<serde_json::Value, String> = match flag.to_str()? {
+        "--desktop-mcp" if std::env::args_os().len() == 2 => return Some(agentos_desktop::mcp::serve()),
+        "--desktop-worker" if std::env::args_os().len() == 2 => return Some(agentos_desktop::worker()),
         "--api" => return Some(automation::command_line()),
         "--pad-mcp" => return Some(if std::env::args_os().len()==2 {pad_mcp::serve()} else {2}),
         "--verify-bundle" => (|| {
@@ -320,6 +329,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             control,
             pad_center,
+            desktop_center,
             discover_api,
             notion_center,
             lab_center,

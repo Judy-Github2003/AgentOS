@@ -1,4 +1,18 @@
-# AgentOS MCP Console 0.3.3 · Windows x64
+# AgentOS MCP Console 0.3.4 · Windows x64
+
+## 桌面助手
+
+1. 解压完整 ZIP，启动 AgentOS-Studio.exe。打开要操作的应用，不要最小化。建议让两个窗口并排显示。
+2. 在左侧选择「桌面助手」。选中窗口，核对窗口标题后点「连接窗口」。AI 默认可读取该窗口的可见交互控件名称和状态，可用蓝框指路。只有勾选「允许 AI 直接操作此窗口」才允许 MCP 执行。连接会跨页面、跨客户端重启保留，完成后请点「停止并断开」。不要连接包含敏感资料、付款、账户授权或生产数据的窗口。
+3. 搜索并选择控件。「指给我看」短暂标注位置。「帮我操作」可直接勾选、取消勾选、选中、展开、收起。调用按钮时先填点击后预期新出现的交互控件名称。操作可能产生真实后果。读不到、权限不匹配、窗口被遮挡或同名时先检查应用，勿盲点。
+4. 连按两次 Esc 可请求停止当前操作，也可用「停止并断开」。已经发出的操作仍可能生效。结果未知时请先查业务记录。控件变化仅证明界面状态，不能证明业务入账。
+5. 在「接入 AI 客户端」复制专用 MCP 配置，可接入支持 stdio 的客户端。它与微软 PAD 的只读 MCP 分开运行。官方 agent-desktop 1.4.1 仅用于主动发起的控件统计对照，其本机临时目录可能短暂包含字段值。不要用它处理敏感窗口。
+
+命令行使用 AgentOS-Studio.exe --desktop-mcp。先调用 desktop_status，再将 session 交给 desktop_observe。传上次 revision 作为 since 可以增量读取。full 为真时替换整个视图，否则合并 controls 并移除 removed 中的引用。desktop_guide 标注控件。desktop_run 要求同一窗口、唯一 operation 和 1 到 8 个已发现的控件引用。设置状态传 desired，调用按钮传 expect。使用相同操作号和相同请求只返回已有回执，冲突会被拒绝。desktop_stop 断开会话。切勿自动更换操作号重试 UNKNOWN。
+
+本版没有常驻录屏、OCR、键盘输入和任意坐标操作。完整窗口文字和编辑框内容不作为原生控件数据返回。应用可能把客户名等信息放在控件名称中，连接前请核对可见内容。
+
+## 原有能力
 
 保留 0.3.2 对日本区域的 Notion 技能包下载的修复。已在 0.3.1 保存过连接的用户，使用同一 Windows 账户打开新版，进入「Notion 技能库」→「来自 Notion」→「增量同步」即可。无需重新生成令牌。「测试连接」检查索引访问，「本机缓存」显示实际同步的技能数，「允许 MCP 读取」表示已经开放给 AI 的数量。
 
@@ -46,7 +60,11 @@ Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.va
 
 | 操作 | 参数和作用 |
 | --- | --- |
-| capabilities | 返回全部 19 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
+| desktop.status | 查询桌面助手的连接方式和当前会话 |
+| desktop.observe --stdin | 输入带 session 的 JSON，取回当前窗口可见控件 |
+| desktop.stop --stdin | 输入带 session 的 JSON，停止并断开 |
+| pad.settings | 只读核对已打开的设置面板，不修改偏好 |
+| capabilities | 返回全部 23 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
 | pad.status、pad.search、pad.validate | 查询状态、检索微软本机动作和校验流程，详见上文 |
 | tools.list、tools.test | 查看内置服务，或按 id 检查程序摘要及握手。协议通过不保证外部业务可用 |
 | environment.catalog、environment.dependencies | 查本机内置目录，或给出一个或多个组件 ID 查依赖安装顺序。不会发起安装 |
@@ -60,7 +78,7 @@ Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.va
 
 操作员接口遵循当前 Windows 用户的文件权限。请勿把不受限制的命令执行权限交给不可信模型。JSON 成功时包含 ok、version、result，失败时包含 ok、version、error。退出码 0 代表成功，1 代表业务失败，2 代表参数错误，3 代表尚未配置。状态包括 unconfigured、not_synced、empty、cached、blocked。空结果、访问失败和同步未执行要分别处理。
 
-即使 Notion 中给连接开通了插入和更新能力，本版这 19 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
+即使 Notion 中给连接开通了插入和更新能力，本版这 23 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
 
 ## 让 AI 复用一份经过核对的操作说明
 

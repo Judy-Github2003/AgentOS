@@ -1,12 +1,14 @@
-# AgentOS MCP Console · 0.3.3
+# AgentOS MCP Console · 0.3.4
 
-修复 Notion 日本区域技能包的地址兼容性，继续限制下载主机、路径、签名参数和归档大小。沿用当前 Windows 用户的本机连接。
+在「桌面助手」选择一个 Windows 应用窗口，用蓝框定位控件，按指定状态操作，读取变化。支持专用 stdio MCP `--desktop-mcp` 和单次最多 8 个控件的条件执行。左侧「Windows 自动化」保留 Power Automate 的独立接入。详见 [桌面接口与验证](lab/desktop034/README.md)。
+
+保留 Notion 日本区域技能包的地址兼容性，继续限制下载主机、路径、签名参数和归档大小。沿用当前 Windows 用户的本机连接。
 
 [上一正式版 0.2.9](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9) · [操作说明](docs/studio-031.md) · [独立实验工具](lab/preview029/README.md)
 
 解压整个 Windows 包，双击 `AgentOS-Studio.exe`。在「系统发现」导入脱敏的 OpenAPI 或 Swagger JSON，查看可用操作、参数、认证要求和可能的影响。在「MCP 工具」测试本地连接并复制客户端配置。业务写入核验仅针对自建的隔离 Gitea 和合成数据。通用接口发现工具只读，文档声明不代表真实账号权限。
 
-新增 Windows 自动化页，支持微软商店版 Power Automate Desktop 的本机状态、动作搜索和 Robin 静态校验。使用 --pad-mcp 可独立提供这三种能力。共 19 项可直接调用的本机操作。使用 `AgentOS-Studio.exe --api capabilities` 查看参数和影响。Notion MCP 可选 `--manage` 模式，新增状态、连接验证和增量同步。客户端加入基础配色。本机可预览和导出 21 份仓库技能。连接 Notion 后按需增量同步，通过两个只读 MCP 工具让 AI 搜索并读取你明确开放的版本。未获授权的内容不会进入 MCP 结果。连接令牌仅填在本机 Studio。详见 [接入说明](docs/studio-031.md)。
+新增 Windows 自动化页，支持微软商店版 Power Automate Desktop 的本机状态、动作搜索和 Robin 静态校验。使用 --pad-mcp 可独立提供这三种能力。共 23 项可直接调用的本机操作。使用 `AgentOS-Studio.exe --api capabilities` 查看参数和影响。Notion MCP 可选 `--manage` 模式，新增状态、连接验证和增量同步。客户端加入基础配色。本机可预览和导出 21 份仓库技能。连接 Notion 后按需增量同步，通过两个只读 MCP 工具让 AI 搜索并读取你明确开放的版本。未获授权的内容不会进入 MCP 结果。连接令牌仅填在本机 Studio。详见 [接入说明](docs/studio-031.md)。
 
 ### 构建与自检
 
@@ -14,8 +16,8 @@
 
 ```powershell
 gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:TEMP
-./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio033-build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.3.3 -PackageDir "$env:TEMP/studio033-build/out" -ExtractTo "$env:TEMP/studio033-check"
+./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio034-build"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.4 -PackageDir "$env:TEMP/studio034-build/out" -ExtractTo "$env:TEMP/studio034-check"
 ```
 
 解压版支持 `--verify-bundle` 离线检查清单、21 份内置技能与 6 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。

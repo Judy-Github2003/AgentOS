@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory)][string]$LabsDir,
     [Parameter(Mandatory)][string]$OpenApiExe,
     [Parameter(Mandatory)][string]$OutDir,
+    [string]$DesktopDir = [IO.Path]::Combine($StudioDir, 'desktop'),
     [string]$NotionExe = [IO.Path]::Combine($StudioDir, 'agentos-notion-mcp.exe')
 )
 Set-StrictMode -Version Latest
@@ -85,6 +86,8 @@ foreach ($file in $baseFiles) {
 foreach ($tree in $baseTrees) {
     if (!($inputs.Keys -clike "$tree*")) { throw "Base manifest lacks $tree" }
 }
+Add-StudioInput 'desktop/agent-desktop.exe' (Get-StudioInputFile $DesktopDir 'agent-desktop.exe') '48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c'
+Add-StudioInput 'desktop/LICENSE' (Get-StudioInputFile $DesktopDir 'LICENSE') 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
 Add-StudioInput 'AgentOS-Studio.exe' (Get-StudioInputFile $StudioDir 'AgentOS-Studio.exe')
 Add-StudioInput 'labs/openapi/agentos-openapi-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($OpenApiExe)) ([IO.Path]::GetFileName($OpenApiExe)))
 Add-StudioInput 'labs/notion/agentos-notion-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($NotionExe)) ([IO.Path]::GetFileName($NotionExe)))

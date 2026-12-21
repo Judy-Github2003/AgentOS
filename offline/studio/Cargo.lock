@@ -9,8 +9,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "agentos-desktop"
+version = "0.3.4"
+dependencies = [
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "sha2",
+ "windows",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "agentos-notion"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "chrono",
  "flate2",
@@ -25,8 +37,9 @@ dependencies = [
 
 [[package]]
 name = "agentos-studio"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
+ "agentos-desktop",
  "agentos-notion",
  "chrono",
  "getrandom 0.3.4",

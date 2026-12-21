@@ -34,6 +34,24 @@ const maxBytes = 128 * 1024;
 function pad<T>(action: "status" | "search" | "validate", input = "") {
   return invoke<T>("pad_center", { action, input });
 }
+function SettingsCheck() {
+  const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
+  async function check() {
+    setLoading(true);
+    try {
+      const r = await invoke<{ scan?: { sampled: number; offscreenSkipped: number; complete: boolean }; settingsPanelOpen: boolean | null; candidateCount: number; candidateActionable: boolean }>("desktop_center", {action: "pad", args: {}});
+      if (!r.scan) throw Error();
+      const state = r.settingsPanelOpen === true ? "设置面板已开" : r.settingsPanelOpen === false ? "请先打开设置面板" : "面板状态未确认";
+      const target = r.candidateActionable ? "已识别可操作的候选项" : "代理集成开关位置未确认";
+      setNote(state + "。检查了 " + r.scan.sampled + " 个节点，其中 " + r.scan.offscreenSkipped + " 个在屏幕外。" + (r.scan.complete ? "" : "仅部分可读。") + "候选 " + r.candidateCount + " 个，" + target + "。未修改设置。");
+    } catch {
+      setNote("请打开一个 Power Automate 主窗口，展开设置后重新检查。");
+    } finally { setLoading(false); }
+  }
+  return <div><button className="action" disabled={loading} onClick={check}>{loading ? "检查中…" : "只读检查设置面板"}</button>
+    {note && <p role="status">{note}</p>}</div>;
+}
 function Summary({ health: h }: { health: Health }) {
   const integration = h.disabledByAdministrator
     ? "管理员已禁用"
@@ -77,6 +95,7 @@ function Summary({ health: h }: { health: Health }) {
           <dd>{h.businessVerified ? "已核验" : "未核验"}</dd>
         </div>
       </dl>
+      {h.installed && <SettingsCheck />}
       {h.advice && (
         <div className={"notice" + (h.integrationEnabled && h.validatorReady ? "" : " warn")} role="status">
           {h.advice}

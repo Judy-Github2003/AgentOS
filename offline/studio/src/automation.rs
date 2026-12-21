@@ -9,6 +9,10 @@ type Result<T> = std::result::Result<T, String>;
 
 fn capabilities() -> Value {
     let ops = [
+        ("pad.settings", "", "none", "local", "只读查看已打开的 Power Automate 设置面板覆盖范围"),
+        ("desktop.status", "", "none", "local", "查看桌面助手状态和当前窗口授权"),
+        ("desktop.observe", "--stdin", "json", "local", "读取已选窗口的控件，传入 session"),
+        ("desktop.stop", "--stdin", "json", "revoke", "断开桌面助手当前窗口，传入 session"),
         (
             "pad.status",
             "",
@@ -154,6 +158,7 @@ fn capabilities() -> Value {
         })
         .collect();
     json!({"protocol":"agentos.studio/v1","methods":methods,
+        "desktopMcp":{"args":["--desktop-mcp"],"tools":["desktop_status","desktop_observe","desktop_guide","desktop_run","desktop_stop"]},
         "windowsMcp":{"args":["--pad-mcp"],"tools":["pad_status","pad_search_actions","pad_validate_robin"]},
         "notionMcp":{"args":["--manage"],"additionalTools":["notion_status","notion_test","notion_sync"]}})
 }
@@ -173,6 +178,12 @@ fn from_stdin(input: &mut dyn Read, max: usize) -> Result<String> {
 fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
     match args {
         [] | ["capabilities"] => Ok(capabilities()),
+        ["pad.settings"] => agentos_desktop::request("pad", json!({}), false),
+        ["desktop.status"] => agentos_desktop::request("status", json!({}), false),
+        [method @ ("desktop.observe" | "desktop.stop"), "--stdin"] => {
+            let args: Value = serde_json::from_str(&from_stdin(input, 1024)?).map_err(|_| INVALID)?;
+            agentos_desktop::request(&method["desktop.".len()..], args, true)
+        }
         ["pad.status"] => crate::pad::request("status", ""),
         ["pad.search", query] if !query.trim().is_empty() && query.chars().count() <= 100 => {
             crate::pad::request("search", query)
@@ -277,7 +288,7 @@ mod tests {
     fn static_contract_and_local_parser() {
         let value = run(&[], b"").unwrap();
         let methods = value["methods"].as_array().unwrap();
-        assert_eq!(methods.len(), 19);
+        assert_eq!(methods.len(), 23);
         assert!(methods.iter().all(|m| m["writesCloud"] == false));
         let catalog = run(&["environment.catalog"], b"").unwrap();
         let id = catalog[0]["id"].as_str().unwrap();
