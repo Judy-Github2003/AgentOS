@@ -51,7 +51,9 @@ function tools(manage) {
   return names.length;
 }
 const contract=api(['capabilities']);
-assert.equal(new Set(contract.methods.map(x=>x.name)).size,16);
+assert.equal(new Set(contract.methods.map(x=>x.name)).size,19);
+assert.deepEqual(contract.windowsMcp.tools,['pad_status','pad_search_actions','pad_validate_robin']);
+for(const args of [['pad.run'],['pad.status','extra'],['pad.validate','file'],['pad.search','']])assert.equal(api(args,'',2).code,'INVALID_REQUEST');
 const status=api(['notion.status']);
 assert.equal(status.state,'unconfigured');
 assert.equal(status.checkedOnline,false);

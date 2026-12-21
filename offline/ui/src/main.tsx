@@ -15,6 +15,7 @@ import {
   FileCog,
   FolderOpen,
   ListTree,
+  Workflow,
   Play,
   Plug,
   RefreshCw,
@@ -36,6 +37,7 @@ import { ToolCenter } from "./tool-center";
 
 import { DiscoveryPage, ReleasePage } from "./studio-pages";
 import { NotionPage } from "./notion";
+import { WindowsAutomationPage } from "./pad";
 import "./studio-colors.css";
 
 const clients = [
@@ -72,6 +74,7 @@ const pages = [
   { id: "service", label: "AgentOS MCP", icon: Plug },
   { id: "notion", label: "Notion 技能库", icon: BookOpen },
   { id: "discovery", label: "系统发现", icon: Compass },
+  { id: "pad", label: "Windows 自动化", icon: Workflow },
   { id: "tools", label: "工具管理", icon: Wrench },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
   { id: "diagnostics", label: "底层诊断", icon: Activity },
@@ -801,6 +804,7 @@ function App() {
               <NotionPage active={page === "notion"} />
             </div>
           )}
+          {page === "pad" && <WindowsAutomationPage />}
           {discoveryOpened && (
             <div hidden={page !== "discovery"}>
               <DiscoveryPage />

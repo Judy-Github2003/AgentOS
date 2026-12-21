@@ -10,6 +10,27 @@ type Result<T> = std::result::Result<T, String>;
 fn capabilities() -> Value {
     let ops = [
         (
+            "pad.status",
+            "",
+            "none",
+            "local",
+            "检查 Power Automate Desktop、MCP 和代理集成，不运行流程",
+        ),
+        (
+            "pad.search",
+            "query",
+            "none",
+            "local",
+            "搜索本机 PAD 动作目录，最多返回 20 项语法，限 100 字",
+        ),
+        (
+            "pad.validate",
+            "--stdin",
+            "robin",
+            "local",
+            "使用微软校验器检查 Robin 文本，限 128 KiB，临时文件用后删除，不运行流程",
+        ),
+        (
             "capabilities",
             "",
             "none",
@@ -128,11 +149,12 @@ fn capabilities() -> Value {
             let link = matches!(*name, "notion.test" | "notion.sync");
             json!({"name":name, "args":args, "stdin":stdin, "scope":scope,"effect":effect,
             "requiresConnection":link || matches!(*name,"notion.enable"|"notion.disable"),
-            "network":*scope=="notion","writesLocal":matches!(*scope,"notion"|"grant"|"revoke"),
+            "network":*scope=="notion","writesLocal":matches!(*scope,"notion"|"grant"|"revoke") || *name=="pad.validate",
             "writesCloud":false, "requiresConfirmation":args.contains("--confirm")})
         })
         .collect();
     json!({"protocol":"agentos.studio/v1","methods":methods,
+        "windowsMcp":{"args":["--pad-mcp"],"tools":["pad_status","pad_search_actions","pad_validate_robin"]},
         "notionMcp":{"args":["--manage"],"additionalTools":["notion_status","notion_test","notion_sync"]}})
 }
 
@@ -151,6 +173,18 @@ fn from_stdin(input: &mut dyn Read, max: usize) -> Result<String> {
 fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
     match args {
         [] | ["capabilities"] => Ok(capabilities()),
+        ["pad.status"] => crate::pad::request("status", ""),
+        ["pad.search", query] if !query.trim().is_empty() && query.chars().count() <= 100 => {
+            crate::pad::request("search", query)
+        }
+        ["pad.validate", "--stdin"] => {
+            let mut source = String::new();
+            input
+                .take(128 * 1024 + 1)
+                .read_to_string(&mut source)
+                .map_err(|_| "仅接受 UTF-8 流程文本。")?;
+            crate::pad::request("validate", &source)
+        }
         ["tools.list"] => lab_center::request("status", ""),
         ["tools.test", id] => lab_center::request("test", id),
         ["environment.catalog"] => environment::catalog(None),
@@ -243,7 +277,7 @@ mod tests {
     fn static_contract_and_local_parser() {
         let value = run(&[], b"").unwrap();
         let methods = value["methods"].as_array().unwrap();
-        assert_eq!(methods.len(), 16);
+        assert_eq!(methods.len(), 19);
         assert!(methods.iter().all(|m| m["writesCloud"] == false));
         let catalog = run(&["environment.catalog"], b"").unwrap();
         let id = catalog[0]["id"].as_str().unwrap();
@@ -269,6 +303,10 @@ mod tests {
             &["notion.preview", "a"],
             &["tools.test", "../../user.exe"],
             &["tools.run"],
+            &["pad.run"],
+            &["pad.status", "extra"],
+            &["pad.validate", "file"],
+            &["pad.search", ""],
             &["install"],
             &["notion.list", "any"],
         ] {

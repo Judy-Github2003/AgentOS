@@ -40,6 +40,7 @@ try {
         node tests/tool-center.cjs
         node tests/studio-pages.cjs
         node tests/notion.cjs
+        node tests/pad.cjs
     } finally {
         Pop-Location
     }

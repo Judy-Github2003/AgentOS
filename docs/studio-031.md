@@ -1,8 +1,27 @@
-# AgentOS MCP Console 0.3.2 · Windows x64
+# AgentOS MCP Console 0.3.3 · Windows x64
 
-本版修复了日本区域的 Notion 技能包被误拒的问题。已在 0.3.1 保存过连接的用户，使用同一 Windows 账户打开新版，进入「Notion 技能库」→「来自 Notion」→「增量同步」即可。无需重新生成令牌。「测试连接」检查索引访问，「本机缓存」显示实际同步的技能数，「允许 MCP 读取」表示已经开放给 AI 的数量。
+保留 0.3.2 对日本区域的 Notion 技能包下载的修复。已在 0.3.1 保存过连接的用户，使用同一 Windows 账户打开新版，进入「Notion 技能库」→「来自 Notion」→「增量同步」即可。无需重新生成令牌。「测试连接」检查索引访问，「本机缓存」显示实际同步的技能数，「允许 MCP 读取」表示已经开放给 AI 的数量。
 
 解压整个 ZIP 到新目录，再双击 AgentOS-Studio.exe。EXE、DLL、labs 子目录和校验清单要放在一起。可保留旧版目录。打开 Studio 不会自动上传本地资料或改动 AI 客户端配置。
+
+## Windows 自动化
+
+从左侧打开「Windows 自动化」。这是针对 Microsoft Store 版 Power Automate Desktop 的本机接入。它不代替微软登录，不更改代理权限，不访问你已保存的桌面流。若只需要动作搜索和 Robin 文本检查，可以保持微软代理集成关闭。
+
+1. 点「刷新状态」查看软件包、命令行、微软 MCP 各自版本和代理集成状态。已连通只表示能读取本机状态。目录数字来自安装包，不能据此判断业务权限。
+2. 在「动作目录」里可按英文名或常见中文词检索，最多显示 20 条。语法中的尖括号是参数占位符。
+3. 「脚本校验」接受不超过 128 KiB 的 UTF-8 Robin 流程。请先脱敏。微软校验器需要临时文件，操作完成后删除，程序异常退出可能留存。校验不会运行或发布流程。
+4. 「复制 MCP 配置」会生成指向本目录的配置，启动参数为 --pad-mcp。只提供 pad_status、pad_search_actions 和 pad_validate_robin。不会自动写入你的 AI 客户端，不会把微软的流程编辑、登录或环境切换接口暴露给模型。
+
+在解压目录用 PowerShell 7 可以直接调用以下接口。第三条将你自己准备的脱敏文本通过标准输入提交。
+
+~~~powershell
+.\AgentOS-Studio.exe --api pad.status | ConvertFrom-Json
+.\AgentOS-Studio.exe --api pad.search "写入文件" | ConvertFrom-Json
+Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.validate --stdin | ConvertFrom-Json
+~~~
+
+微软端如果只显示设置面板、看不到代理选项，请保留原有设置。应用能启动、MCP 能连通、授权有效、业务成功分别判断。此版本没有自动执行或保存 PAD 桌面流的入口。
 
 ## 不打开窗口也能调用
 
@@ -27,7 +46,8 @@
 
 | 操作 | 参数和作用 |
 | --- | --- |
-| capabilities | 返回全部 16 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
+| capabilities | 返回全部 19 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
+| pad.status、pad.search、pad.validate | 查询状态、检索微软本机动作和校验流程，详见上文 |
 | tools.list、tools.test | 查看内置服务，或按 id 检查程序摘要及握手。协议通过不保证外部业务可用 |
 | environment.catalog、environment.dependencies | 查本机内置目录，或给出一个或多个组件 ID 查依赖安装顺序。不会发起安装 |
 | openapi.inspect --stdin | 接受最大 2 MiB 的 UTF-8 JSON。不会下载网址或执行业务 |
@@ -40,7 +60,7 @@
 
 操作员接口遵循当前 Windows 用户的文件权限。请勿把不受限制的命令执行权限交给不可信模型。JSON 成功时包含 ok、version、result，失败时包含 ok、version、error。退出码 0 代表成功，1 代表业务失败，2 代表参数错误，3 代表尚未配置。状态包括 unconfigured、not_synced、empty、cached、blocked。空结果、访问失败和同步未执行要分别处理。
 
-即使 Notion 中给连接开通了插入和更新能力，本版这 16 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
+即使 Notion 中给连接开通了插入和更新能力，本版这 19 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
 
 ## 让 AI 复用一份经过核对的操作说明
 

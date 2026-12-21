@@ -28,6 +28,15 @@ pub fn nonce() -> Result<String> {
     Ok(u128::from_le_bytes(bytes).to_string())
 }
 pub fn run(command: &mut Command, input: Vec<u8>, seconds: u64, hint: &str) -> Result<Vec<u8>> {
+    capture(command, input, seconds, hint, &[0]).map(|(_, out)| out)
+}
+pub fn capture(
+    command: &mut Command,
+    input: Vec<u8>,
+    seconds: u64,
+    hint: &str,
+    allowed: &[i32],
+) -> Result<(i32, Vec<u8>)> {
     const LIMIT: usize = 2 * 1024 * 1024;
     let mut child = command
         .creation_flags(0x08000000)
@@ -66,7 +75,7 @@ pub fn run(command: &mut Command, input: Vec<u8>, seconds: u64, hint: &str) -> R
         (bytes.len() <= LIMIT).then_some(bytes)
     });
     let start = Instant::now();
-    loop {
+    let exit = loop {
         let status = child.try_wait();
         if status.is_err() || start.elapsed() > Duration::from_secs(seconds) {
             let _ = child.kill();
@@ -74,13 +83,14 @@ pub fn run(command: &mut Command, input: Vec<u8>, seconds: u64, hint: &str) -> R
             return Err(format!("命令超时或中断。{hint}"));
         }
         if let Ok(Some(status)) = status {
-            if !status.success() {
+            let code = status.code().ok_or(hint)?;
+            if !allowed.contains(&code) {
                 return Err(hint.into());
             }
-            break;
+            break code;
         }
         thread::sleep(Duration::from_millis(40));
-    }
+    };
     while !writer.is_finished() || !reader.is_finished() {
         if start.elapsed() > Duration::from_secs(seconds) {
             return Err(hint.into());
@@ -94,6 +104,7 @@ pub fn run(command: &mut Command, input: Vec<u8>, seconds: u64, hint: &str) -> R
         .join()
         .ok()
         .flatten()
+        .map(|out| (exit, out))
         .ok_or_else(|| "工具输出异常或超过 2 MiB".into())
 }
 

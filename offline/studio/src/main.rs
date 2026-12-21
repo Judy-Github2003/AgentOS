@@ -6,9 +6,18 @@ mod gitea_trial;
 mod installer;
 mod lab_center;
 mod local_exec;
+mod pad;
+mod pad_mcp;
 mod release_bundle;
 mod snapshots;
 mod studio_update;
+
+#[tauri::command]
+async fn pad_center(action: String, input: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || pad::request(&action, &input))
+        .await
+        .map_err(|_| "Windows 自动化检查已中断。".to_string())?
+}
 
 #[tauri::command]
 async fn notion_center(action: String, input: serde_json::Value) -> Result<serde_json::Value, String> {
@@ -277,6 +286,7 @@ fn command_line() -> Option<i32> {
     let flag = std::env::args_os().nth(1)?;
     let result: Result<serde_json::Value, String> = match flag.to_str()? {
         "--api" => return Some(automation::command_line()),
+        "--pad-mcp" => return Some(if std::env::args_os().len()==2 {pad_mcp::serve()} else {2}),
         "--verify-bundle" => (|| {
             let root = local_exec::root()?;
             let sha = release_bundle::verify(&root, env!("CARGO_PKG_VERSION"))?;
@@ -309,6 +319,7 @@ fn main() {
         .manage(environment::tool_center::Center::default())
         .invoke_handler(tauri::generate_handler![
             control,
+            pad_center,
             discover_api,
             notion_center,
             lab_center,
