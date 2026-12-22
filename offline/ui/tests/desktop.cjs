@@ -37,14 +37,22 @@ const windows = [
 const controls = [
   ["Option", "toggle", false], ["Folder", "expand", true], ["Tab", "select", false],
   ["Commit", "invoke", null], ["Twin", "invoke", null], ["Twin", "invoke", null],
-  ["<script>bad()</script>", "guide", null], ["Disabled", "toggle", true], ["Mixed", "toggle", null],
+  ["<script>bad()</script>", "guide", null], ["Disabled", "toggle", true], ["Mixed", "toggle", null], ["Field", "fill", null], ...Array.from({length:9},(_,n)=>["Limit"+n,"toggle",false]),
 ].map(([label,action,value], i) => ({
-  label, action, value, ref: i.toString(16).repeat(64), enabled: label !== "Disabled",
+  label, action, value, ref: i.toString(16).padStart(64,"0"), enabled: label !== "Disabled",
   ambiguous: label === "Twin", role: action === "toggle" ? "复选框" : "按钮",
 }));
 const studioPath = "C:\\Test\\AgentOS-Studio.exe";
 let session = null, sequence = 0, copied, failure, truncated = false, next = "verified", finish;
-const calls = [], writes = [];
+const calls = [], writes = [], recipes = [], pauses = [];
+let progress={active:false,stage:'idle'}, stale=false;
+function plan(steps){
+  return {ready:true,effect:steps.some(s=>s.expect) ? "invoke" : "controls",steps:steps.map(s=>{
+    const c=controls.find(c=>c.ref===s.ref);assert(c);
+    return {label:c.label,role:c.role,action:c.action,desired:s.desired,skip:"desired" in s && c.value===s.desired,textLength:s.text?.length};
+  })};
+}
+const userCalls=()=>calls.filter(c=>!["recipes","progress"].includes(c));
 w.scrollTo = () => {};
 Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async value => { copied = value; } } });
 w.__TAURI_INTERNALS__ = {
@@ -67,20 +75,41 @@ w.__TAURI_INTERNALS__ = {
     }
     assert.equal(args.session, session?.session);
     switch (action) {
+      case "progress": return {...progress};
+      case "preview": return plan(args.steps);
+      case "recipes": return {items:recipes.map(({id,name,count})=>({id,name,count}))};
+      case "save": {
+        const row={id:"r"+recipes.length,name:args.name,count:args.steps.length};
+        recipes.push({...row,steps:JSON.parse(JSON.stringify(args.steps))});return row;
+      }
+      case "resolve": {
+        if(stale) throw "stale_recipe";
+        const r=recipes.find(r=>r.id===args.id);assert(r);
+        return {steps:r.steps,preview:plan(r.steps)};
+      }
+      case "forget": {
+        const i=recipes.findIndex(r=>r.id===args.id);assert(i>=0);recipes.splice(i,1);
+        return {removed:true};
+      }
+      case "pause": case "resume": {
+        assert(progress.active);assert.equal(progress.operation,args.operation);
+        pauses.push(action);progress.stage=action==="pause"?"paused":"running";return {requested:true};
+      }
       case "observe": return { ...session, visited: 23, truncated, controls: controls.map(c => ({...c})) };
       case "guide": assert.equal(args.ref, controls[0].ref); return { status: "shown", changed: false };
       case "compare": return { version: "1.4.1", controls: 7, roles: { button: 7 }, complete: false };
       case "run": {
-        assert.equal(args.steps.length, 1);
+        assert(args.steps.length > 0 && args.steps.length<=8);
         assert.match(args.operation, /^[a-f0-9-]{36}$/);
         assert(!writes.some(w => w.operation === args.operation));
         writes.push(JSON.parse(JSON.stringify(args)));
-        if (next === "pending") return new Promise(resolve => { finish = resolve; });
-        const step = args.steps[0];
+        if (next === "pending") { progress={active:true,stage:"checking",operation:args.operation,index:1,total:args.steps.length}; return new Promise(resolve => { finish = resolve; }); }
+        for (const step of args.steps) {
         if (next === "verified" && Object.hasOwn(step,"desired")) {
           controls.find(c => c.ref === step.ref).value = step.desired;
         }
-        return { status: next, steps: [{ dispatched: true, outcome: next === "verified" ? "control_verified" : "UNKNOWN" }] };
+        }
+        return { status: next, steps: args.steps.map(()=>({ dispatched: true, outcome: next === "verified" ? "control_verified" : "UNKNOWN" })) };
       }
       case "stop": session = null; return { status: "stopped", bound: false };
       default: throw Error("unexpected command " + action);
@@ -102,7 +131,7 @@ async function test() {
   assert(!q(".da-permission input").checked);
   await click("连接窗口");
   assert.equal(session.allowActions, false);
-  assert.deepEqual(calls.slice(-2), ["bind","observe"]);
+  assert.deepEqual(userCalls().slice(-2), ["bind","observe"]);
   assert.match(page(), /AI 仅可查看/);
   assert(!q(".desktop-page script"));
   assert(row("Twin").disabled);
@@ -173,12 +202,54 @@ async function test() {
   await click("AI 客户端");
   assert(!q(".desktop-page"));
   await click("桌面助手");
-  assert.deepEqual(calls.slice(-2), ["status","observe"]);
+  assert.deepEqual(userCalls().slice(-2), ["status","observe"]);
   assert.match(page(), /已允许 AI 操作/);
+  next = "verified";
+  // Build, reorder and edit a mixed flow. Explicit preview precedes execution.
+  await click(row("Folder"));
+  await click("加入流程");
+  await click(row("Field"));
+  await input('.da-execute input',"Field-1");
+  await click("加入流程");
+  assert.equal(d.querySelectorAll(".da-steps li").length,2);
+  assert.match(page(),/流程与填写内容仅保存在本机/);
+  assert(!button("执行流程"));
+  await click(q('[aria-label="上移第2步"]'));
+  assert.match(q(".da-steps li").textContent,/Field/);
+  await click("预览流程");
+  assert(button("执行流程"));
+  await input('[aria-label="第1步填写内容"]',"Field-2");
+  assert(!button("执行流程"));
+  await click("预览流程");
+  await input('[aria-label="流程名称"]',"记录流程");
+  await click("保存到本机");
+  assert.equal(recipes[0].steps[0].text,"Field-2");
+  await click("清空步骤");
+  await input('.da-save select',"r0");
+  stale=true;await click("载入预览");
+  assert.match(page(),/不匹配/);assert(!button("执行流程"));
+  stale=false;await click("载入预览");
+  assert.equal(q('[aria-label="第1步填写内容"]').value,"Field-2");
+  assert.equal(writes.length,4);
+  await input('[aria-label="第1步填写内容"]',"Field-3");
+  await click("预览流程");await click("执行流程");
+  assert.deepEqual(writes.at(-1).steps, [{ref:controls[9].ref,text:"Field-3"},{ref:controls[1].ref,desired:true}]);
+  assert.match(page(),/已核验 2 步/);
+  assert.equal(recipes[0].steps[0].text,"Field-2");
+  await input('.da-save select',"r0");await click(q('[aria-label="删除本机流程"]'));await click("确认删除");
+  assert.equal(recipes.length,0);
+  await click(row("Folder"));await click("加入流程");await click(q('[aria-label="移除第1步"]'));
+  assert(!q(".da-steps"));
+  for (let i=0; i<8; i++) { await click(row("Limit"+i)); await click("加入流程"); }
+  assert.equal(d.querySelectorAll(".da-steps li").length,8);
+  await click(row("Limit8"));assert(button("已满 8 步").disabled);await click("清空步骤");
   next = "pending";
   await click(row("Option"));
   await click("取消勾选「Option」");
   assert(finish);
+  for (let i=0;i<30&&!button("暂停");i++) await settle();
+  assert.match(page(),/正在核对结果/);await click("暂停");assert.match(page(),/已暂停/);await click("继续");
+  assert.deepEqual(pauses,["pause","resume"]);
   assert(button("刷新控件").disabled);
   await click("停止并断开");
   assert(!session);
@@ -187,7 +258,7 @@ async function test() {
   await settle();
   assert(!q(".da-items"));
   assert.doesNotMatch(page(), /控件变化已核验/);
-  assert.equal(writes.length, 5);
+  assert.equal(writes.length, 6);
   console.log(JSON.stringify({ scope: "UI only, simulated desktop IPC", result: "PASS", calls }));
 }
 test().catch(e => { console.error(e); process.exitCode=1; }).finally(() => w.close());

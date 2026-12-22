@@ -158,7 +158,7 @@ fn capabilities() -> Value {
         })
         .collect();
     json!({"protocol":"agentos.studio/v1","methods":methods,
-        "desktopMcp":{"args":["--desktop-mcp"],"tools":["desktop_status","desktop_observe","desktop_guide","desktop_run","desktop_stop"]},
+        "desktopMcp":{"args":["--desktop-mcp"],"tools":["desktop_status","desktop_observe","desktop_guide","desktop_preview","desktop_recipes","desktop_resolve","desktop_progress","desktop_pause","desktop_resume","desktop_run","desktop_stop"]},
         "windowsMcp":{"args":["--pad-mcp"],"tools":["pad_status","pad_search_actions","pad_validate_robin"]},
         "notionMcp":{"args":["--manage"],"additionalTools":["notion_status","notion_test","notion_sync"]}})
 }

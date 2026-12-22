@@ -13,12 +13,15 @@ use std::{
     time::{Duration, Instant},
 };
 mod compare;
+mod hud;
 pub mod mcp;
 mod native;
 mod overlay;
 #[allow(dead_code)]
 #[path = "../../preview029/structure/src/bin/agentos-pad-settings.rs"]
 mod pad_settings;
+mod progress;
+mod recipes;
 type R<T> = Result<T, String>;
 fn hash(s: &str) -> String {
     Sha256::digest(s.as_bytes())
@@ -34,7 +37,7 @@ fn key() -> R<String> {
 fn dir() -> R<PathBuf> {
     let p = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("storage")?)
         .join("AgentOS-Studio")
-        .join("desktop034");
+        .join("desktop035");
     fs::create_dir_all(&p).map_err(|_| "storage")?;
     Ok(p)
 }
@@ -80,10 +83,12 @@ fn detach(expected: Option<&str>) -> R<Value> {
 struct Step {
     #[serde(rename = "ref")]
     id: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     desired: Option<bool>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     expect: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    text: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -97,13 +102,21 @@ fn plan_ok(p: &Plan) -> bool {
         && p.operation
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b))
-        && (1..=8).contains(&p.steps.len())
-        && p.steps.iter().all(|s| {
+        && steps_ok(&p.steps)
+}
+fn steps_ok(steps: &[Step]) -> bool {
+    (1..=8).contains(&steps.len())
+        && steps.iter().all(|s| {
             s.id.len() == 64
                 && s.id.bytes().all(|b| b.is_ascii_hexdigit())
-                && match (&s.desired, &s.expect) {
-                    (Some(_), None) => true,
-                    (None, Some(x)) => {
+                && match (&s.desired, &s.expect, &s.text) {
+                    (Some(_), None, None) => true,
+                    (None, None, Some(x)) => {
+                        !x.trim().is_empty()
+                            && x.chars().count() <= 256
+                            && !x.chars().any(char::is_control)
+                    }
+                    (None, Some(x), None) => {
                         !x.trim().is_empty() && x.len() <= 180 && !x.chars().any(char::is_control)
                     }
                     _ => false,
@@ -115,6 +128,7 @@ fn valid(n: &native::Node, v: &native::View, s: &Step) -> R<()> {
         return Err("disabled".into());
     }
     match n.action {
+        "fill" if s.text.is_some() => Ok(()),
         "toggle" | "expand" if n.state.is_some() && s.desired.is_some() => Ok(()),
         "select" if s.desired == Some(true) => Ok(()),
         "invoke" if s.expect.as_ref().is_some_and(|x| v.visible(x) == 0) => Ok(()),
@@ -125,7 +139,10 @@ fn confirmed(v: &native::View, s: &Step) -> bool {
     !v.truncated
         && match &s.expect {
             Some(x) => v.visible(x) == 1,
-            None => v.find(&s.id).is_ok_and(|n| n.state == s.desired),
+            None => v.find(&s.id).is_ok_and(|n| match s.text.as_deref() {
+                Some(txt) => n.matches_text(txt),
+                None => n.state == s.desired,
+            }),
         }
 }
 fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value> {
@@ -153,7 +170,7 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
         reply["replayed"] = json!(true);
         return Ok(reply);
     }
-    let mut watch = native::Watch::new(&link.target);
+
     let initial = reader.read(link)?;
     for step in &p.steps {
         valid(initial.find(&step.id)?, &initial, step)?
@@ -167,42 +184,61 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
         .and_then(|_| f.sync_all())
         .map_err(|_| "storage")?;
     drop(f);
+    let mut watch = progress::Runner::new(link, &p)?;
     let mut rows = vec![];
     let mut status = "verified";
     let mut reason = String::new();
     for (i, s) in p.steps.iter().enumerate() {
         let before = (|| {
-            let v = reader.read(link)?;
-            let n = v.find(&s.id)?;
-            valid(n, &v, s)?;
-            if watch.poll(&link.target) || !link.live() {
-                return Err("interrupted".to_owned());
+            watch.show(i + 1, "running", initial.find(&s.id)?.rect)?;
+            loop {
+                watch.checkpoint()?;
+                let v = reader.read(link)?;
+                let n = v.find(&s.id)?;
+                valid(n, &v, s)?;
+                if watch.checkpoint()? {
+                    continue;
+                }
+                if confirmed(&v, s) {
+                    return Ok(None);
+                }
+                return n.dispatch(s, link).map(Some);
             }
-            if confirmed(&v, s) {
-                return Ok(false);
-            }
-            // An error during dispatch cannot prove that the app did not receive it.
-            let _ = n.perform(s.desired);
-            Ok(true)
         })();
-        match before {
+        let method = match before {
             Err(e) => {
                 status = "stopped";
                 reason = e;
                 break;
             }
-            Ok(false) => {
+            Ok(None) => {
                 rows.push(json!({"index":i,"outcome":"already_set","dispatched":false}));
                 continue;
             }
-            Ok(true) => {}
+            Ok(Some(method)) => method,
+        };
+        let mut started = Instant::now();
+        if watch
+            .show(i + 1, "checking", initial.find(&s.id)?.rect)
+            .is_err()
+        {
+            status = "UNKNOWN";
+            reason = "storage".into();
+            break;
         }
-        let started = Instant::now();
         let mut ok = false;
         let mut last = None;
         let mut events = watch.events();
         loop {
-            let stopped = watch.poll(&link.target) || !link.live();
+            let stopped = match watch.checkpoint() {
+                Ok(true) => {
+                    started = Instant::now();
+                    last = None;
+                    false
+                }
+                Ok(false) => false,
+                Err(_) => true,
+            };
             let due = last.is_none_or(|t: Instant| t.elapsed() >= Duration::from_millis(180))
                 || watch.events() != events;
             if due || stopped {
@@ -220,7 +256,7 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
             thread::sleep(Duration::from_millis(24))
         }
         rows.push(
-            json!({"index":i,"dispatched":true,"outcome":if ok{"control_verified"}else{"UNKNOWN"}}),
+            json!({"index":i,"dispatched":true,"method":method,"outcome":if ok{"control_verified"}else{"UNKNOWN"}}),
         );
         if !ok {
             status = "UNKNOWN";
@@ -234,6 +270,7 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
             break;
         }
     }
+    watch.finish(status, &reason);
     let result = json!({"status":status,"operation":p.operation,"steps":rows,"reason":reason,"events":watch.events(),"watching":watch.active(),"businessVerified":false,"replayed":false});
     let saved = json!({"digest":digest,"receipt":result}).to_string();
     let tmp = path.with_extension("tmp");
@@ -243,7 +280,22 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
     Ok(result)
 }
 fn process(action: &str, args: &Value, external: bool) -> R<Value> {
-    if external && !matches!(action, "status" | "observe" | "guide" | "run" | "stop") {
+    if external
+        && !matches!(
+            action,
+            "status"
+                | "observe"
+                | "guide"
+                | "run"
+                | "stop"
+                | "preview"
+                | "recipes"
+                | "resolve"
+                | "progress"
+                | "pause"
+                | "resume"
+        )
+    {
         return Err("not_allowed".into());
     }
     if !args.is_object() {
@@ -261,6 +313,7 @@ fn process(action: &str, args: &Value, external: bool) -> R<Value> {
             }
             return Ok(v);
         }
+        "progress" | "pause" | "resume" => return progress::control(action, args, external),
         "list" => return Ok(native::list()),
         "pad" => return native::pad_report(),
         "bind" => {
@@ -291,11 +344,24 @@ fn process(action: &str, args: &Value, external: bool) -> R<Value> {
         return Err("session_changed".into());
     }
     link.target.check()?;
+    if action == "recipes" {
+        return recipes::list(&link);
+    }
+    if action == "forget" {
+        return recipes::forget(&link, args);
+    }
     if action == "compare" {
         return compare::compare(&link.target);
     }
     let reader = native::Reader::new()?;
     match action {
+        "preview" | "resolve" | "save" => {
+            let v = reader.read(&link)?;
+            if !link.live() {
+                return Err("session_changed".into());
+            }
+            recipes::handle(action, &link, args, &v, external)
+        }
         "observe" => {
             let mut v = reader.read(&link)?;
             if v.nodes.is_empty() {
@@ -309,6 +375,7 @@ fn process(action: &str, args: &Value, external: bool) -> R<Value> {
             out["controls"] = Value::Array(v.nodes.iter().map(native::Node::row).collect());
             out["truncated"] = json!(v.truncated);
             out["visited"] = json!(v.visited);
+            out["scan"] = json!(v.scan);
             Ok(out)
         }
         "guide" => {
@@ -359,6 +426,10 @@ pub fn worker() -> i32 {
     0
 }
 pub fn request(action: &str, args: Value, external: bool) -> R<Value> {
+    // Polling progress is a local state read. It must not enumerate windows or start a process.
+    if matches!(action, "progress" | "pause" | "resume") {
+        return progress::control(action, &args, external);
+    }
     let data = json!({"action":action,"args":args,"mcp":external}).to_string();
     if data.len() > 65536 {
         return Err("invalid".into());
@@ -378,8 +449,17 @@ pub fn request(action: &str, args: Value, external: bool) -> R<Value> {
         data
     });
     let _ = child.stdin.take().unwrap().write_all(data.as_bytes());
-    let start = Instant::now();
+    let mut start = Instant::now();
+    let mut check = Instant::now();
     let failed = loop {
+        if action == "run" && check.elapsed() >= Duration::from_millis(400) {
+            check = Instant::now();
+            if progress::control("progress", &args, external).is_ok_and(|v| {
+                v["active"] == true && v["operation"] == args["operation"] && v["stage"] == "paused"
+            }) {
+                start = Instant::now()
+            }
+        }
         match child.try_wait() {
             Ok(Some(s)) => break !s.success(),
             Ok(None) if start.elapsed().as_secs() < if action == "run" { 38 } else { 12 } => {
@@ -418,6 +498,7 @@ mod tests {
                 id: "a".repeat(64),
                 desired: Some(true),
                 expect: None,
+                text: None,
             }],
         };
         assert!(plan_ok(&p));

@@ -29,11 +29,11 @@ async function test(){
  while(!fs.existsSync(path.join(dir,"hwnd.txt"))){await pause(120);assert.ok(Date.now()-start<5500,'fixture window missing')}
  const handle=Number(fs.readFileSync(path.join(dir,'hwnd.txt'),'ascii'));
  const target=worker('list').ok.windows.find(w=>w.id===handle);
- assert.ok(target?.app.toLowerCase()===path.basename(fixture).toLowerCase()&&target.title==='AgentOS Desktop 034 Fixture','synthetic window not listed');
+ assert.ok(target?.app.toLowerCase()===path.basename(fixture).toLowerCase()&&target.title==='AgentOS · 隔离验证','synthetic window not listed');
  const bind=allowActions=>worker('bind',{id:target.id,key:target.key,allowActions}).ok.session;
  log("init",await rpc("initialize",{protocolVersion:"2025-06-18",clientInfo:{name:"check",version:"1"},capabilities:{}}));
  mcp.stdin.write(JSON.stringify({jsonrpc:"2.0",method:"notifications/initialized"})+'\n');
- const tools=(await rpc("tools/list")).result.tools.map(t=>t.name);log("tools",tools);assert.equal(tools.length,5);
+ const tools=(await rpc("tools/list")).result.tools.map(t=>t.name);log("tools",tools);assert.equal(tools.length,11);
  assert.equal((await rpc("tools/call",{name:"desktop_bind",arguments:{}})).error.code,-32602);
  assert.equal((await call("status")).bound,false);
  let session=bind(false);
