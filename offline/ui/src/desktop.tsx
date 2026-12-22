@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check, Crosshair, Eye, FolderOpen, ListOrdered, Mon
 import { useEffect, useRef, useState } from "react";
 import { CopyAction, Feedback } from "./studio-pages";
 import "./desktop.css";
+import {LivePanel} from "./live";
 
 type WindowInfo = { id: number; key: string; title: string; app: string };
 type Session = { bound: true; id: number; app: string; session: string; allowActions: boolean };
@@ -535,9 +536,10 @@ export function DesktopPage() {
   const config = JSON.stringify({ mcpServers: { "agentos-desktop": { command: path, args: ["--desktop-mcp"] } } }, null, 2);
   return <div className="desktop-page">
     <header className="page-head">
-      <div><h1>桌面助手</h1>{!link && <p>选一个应用窗口，找到需要的功能，把常用操作保存为流程。</p>}</div>
+      <div><h1>桌面助手</h1>{!link && <p>直接输入指令，或连接一个窗口编排可重复使用的流程。</p>}</div>
       {(!link || !view) && <button className="action" disabled={locked} onClick={refresh}><RefreshCw size={16}/>{link ? "刷新连接" : "刷新窗口"}</button>}
     </header>
+    <LivePanel/>
     <section className="panel da-card" aria-label="窗口连接">
       {link ? <>
         <div className="panel-heading">

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod automation;
+mod live;
 mod discovery_center;
 mod environment;
 mod gitea_trial;
@@ -294,6 +295,7 @@ fn command_line() -> Option<i32> {
     let result: Result<serde_json::Value, String> = match flag.to_str()? {
         "--desktop-mcp" if std::env::args_os().len() == 2 => return Some(agentos_desktop::mcp::serve()),
         "--desktop-worker" if std::env::args_os().len() == 2 => return Some(agentos_desktop::worker()),
+        "--live-check" if std::env::args_os().len() == 2 => live::request("check"),
         "--api" => return Some(automation::command_line()),
         "--pad-mcp" => return Some(if std::env::args_os().len()==2 {pad_mcp::serve()} else {2}),
         "--verify-bundle" => (|| {
@@ -330,6 +332,7 @@ fn main() {
             control,
             pad_center,
             desktop_center,
+            live::live_center,
             discover_api,
             notion_center,
             lab_center,

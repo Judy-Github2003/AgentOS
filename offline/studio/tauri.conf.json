@@ -1,6 +1,6 @@
 {
   "productName": "AgentOS Studio",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "identifier": "local.agentos.studio.pilot",
   "build": {
     "frontendDist": "../ui/dist"

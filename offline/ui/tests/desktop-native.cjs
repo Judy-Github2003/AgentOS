@@ -13,6 +13,7 @@ const history=[];
 w.scrollTo=()=>{};
 w.__TAURI_INTERNALS__={invoke:async (cmd,{action,args}={})=>{
  if(cmd==="control")return "{}";
+ if(cmd==="live_center")return {ready:false};
  assert.equal(cmd,"desktop_center");
  const p=spawnSync(studio,["--desktop-worker"],{...common,input:JSON.stringify({action,args}),timeout:16000,encoding:"utf8"});
  assert.equal(p.status,0);

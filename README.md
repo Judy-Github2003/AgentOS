@@ -1,4 +1,6 @@
-# AgentOS MCP Console · 0.3.5
+# AgentOS MCP Console · 0.3.6
+
+新增[实时助手](lab/live036/README.md)。在「桌面助手」打开文字指令栏，在目标软件中按 Ctrl+Shift+Space 呼出。支持本机窗口操作、按标题切换标签、快捷指令，以及可选的视觉模型与流式操作。通过 --live-check 自检运行包。
 
 在「桌面助手」选择一个 Windows 应用窗口，用蓝框定位控件，编排步骤和填写内容，预览后执行。可暂停、继续、保存和重新定位同一应用的流程。支持专用 stdio MCP `--desktop-mcp` 和单次最多 8 个控件的条件执行。左侧「Windows 自动化」保留 Power Automate 的独立接入。详见 [桌面接口与验证](lab/desktop034/README.md)。
 
@@ -12,12 +14,12 @@
 
 ### 构建与自检
 
-使用 Windows x64、PowerShell 7、Git、Rust 和 Node.js 24。构建脚本会安装前端依赖并运行测试。旧版运行时取自本仓库 0.2.8 发行包并核对固定摘要。请在独立工作树中执行，输出目录必须尚未创建。
+使用 Windows x64、PowerShell 7.4 及以上、Git、Rust 和 Node.js 24。构建脚本会安装前端依赖并运行测试。旧版运行时取自本仓库 0.2.8 发行包并核对固定摘要。请在独立工作树中执行，输出目录必须尚未创建。
 
 ```powershell
 gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:TEMP
-./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio035-build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.3.5 -PackageDir "$env:TEMP/studio035-build/out" -ExtractTo "$env:TEMP/studio035-check"
+./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio036-build"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.6 -PackageDir "$env:TEMP/studio036-build/out" -ExtractTo "$env:TEMP/studio036-check"
 ```
 
 解压版支持 `--verify-bundle` 离线检查清单、21 份内置技能与 6 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。

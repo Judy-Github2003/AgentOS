@@ -72,7 +72,8 @@ try {
     node --test lab/preview029/trial/audit.test.mjs
     pwsh -NoProfile -File lab/preview029/Build.ps1 -OutDir "$WorkDir/labs"
     pwsh -NoProfile -File scripts/ci029/Get-Desktop.ps1 -OutDir "$WorkDir/desktop"
-    pwsh -NoProfile -File scripts/package-studio029.ps1 -DesktopDir "$WorkDir/desktop" -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
+    pwsh -NoProfile -File lab/live036/runtime/rebuild.ps1 -OutDir "$WorkDir/live-runtime"
+    pwsh -NoProfile -File scripts/package-studio029.ps1 -LiveRuntime "$WorkDir/live-runtime" -DesktopDir "$WorkDir/desktop" -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
     $oldArchive = $env:AGENTOS_TEST_ARCHIVE
     $oldHash = $env:AGENTOS_TEST_SHA256
     try {

@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory)][string]$LabsDir,
     [Parameter(Mandatory)][string]$OpenApiExe,
     [Parameter(Mandatory)][string]$OutDir,
+    [string]$LiveRuntime,
     [string]$DesktopDir = [IO.Path]::Combine($StudioDir, 'desktop'),
     [string]$NotionExe = [IO.Path]::Combine($StudioDir, 'agentos-notion-mcp.exe')
 )
@@ -85,6 +86,23 @@ foreach ($file in $baseFiles) {
 }
 foreach ($tree in $baseTrees) {
     if (!($inputs.Keys -clike "$tree*")) { throw "Base manifest lacks $tree" }
+}
+if ([version]$version -ge [version]'0.3.6') {
+    if (!$LiveRuntime) { throw 'Provide the directory created by lab/live036/runtime/rebuild.ps1 using -LiveRuntime' }
+    $runtime=(Resolve-Path -LiteralPath $LiveRuntime).Path
+    $engine=Join-Path $repo 'lab/live036'
+    foreach ($it in 'live_host.py','THIRD_PARTY.md') {
+        Add-StudioInput "live/$it" (Get-StudioInputFile $engine $it)
+    }
+    foreach ($sub in 'python','licenses','freefall_win') {
+        $origin=if ($sub -eq 'freefall_win') { $engine } else { $runtime }
+        foreach ($file in Get-ChildItem -LiteralPath (Join-Path $origin $sub) -Recurse -File -Force) {
+            $n=[IO.Path]::GetRelativePath($origin,$file.FullName).Replace('\','/')
+            if ($n.Contains('__pycache__/') -or $n.EndsWith('.pyc')) { continue }
+            if($sub -eq 'freefall_win' -and (!$n.EndsWith('.py') -or $file.Name -in @('mcp_server.py','__main__.py','cli.py','updater.py'))){continue}
+            Add-StudioInput "live/$n" (Get-StudioInputFile $origin $n)
+        }
+    }
 }
 Add-StudioInput 'desktop/agent-desktop.exe' (Get-StudioInputFile $DesktopDir 'agent-desktop.exe') '48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c'
 Add-StudioInput 'desktop/LICENSE' (Get-StudioInputFile $DesktopDir 'LICENSE') 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'

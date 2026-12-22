@@ -55,9 +55,18 @@ function plan(steps){
 const userCalls=()=>calls.filter(c=>!["recipes","progress"].includes(c));
 w.scrollTo = () => {};
 Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async value => { copied = value; } } });
+const liveCalls = [];
+let liveReady = false;
 w.__TAURI_INTERNALS__ = {
   invoke: async (cmd, payload) => {
     if (cmd === "control") return JSON.stringify({});
+    if (cmd === "live_center") {
+      const {action} = payload;
+      if (action !== "status") liveCalls.push(action);
+      if (action === "settings" || action === "panel") liveReady = true;
+      if (action === "exit") liveReady = false;
+      return {ready:liveReady, provider:"本机快捷指令", mode:"只指引", key:"Ctrl+Shift+Space"};
+    }
     assert.equal(cmd, "desktop_center");
     const { action, args } = payload;
     assert(args && typeof args === "object");
@@ -122,6 +131,14 @@ async function test() {
   assert.deepEqual(calls, []);
   await click("桌面助手");
   assert.deepEqual(calls, ["status", "list"]);
+  await click("打开指令栏");
+  assert(q(".live36").textContent.includes("Ctrl+Shift+Space"));
+  await click("模型设置");
+  await click("显示指令栏");
+  await click("停止任务");
+  await click(q('[aria-label="退出实时助手"]'));
+  assert(button("打开指令栏"));
+  assert.deepEqual(liveCalls, ["panel", "settings", "panel", "stop", "exit"]);
   assert(button("连接窗口").disabled);
   assert(!q(".da-permission input").checked);
   await input(".da-pick select", windows[0].key);
@@ -259,6 +276,6 @@ async function test() {
   assert(!q(".da-items"));
   assert.doesNotMatch(page(), /控件变化已核验/);
   assert.equal(writes.length, 6);
-  console.log(JSON.stringify({ scope: "UI only, simulated desktop IPC", result: "PASS", calls }));
+  console.log(JSON.stringify({ scope: "UI only, simulated desktop IPC", result: "PASS", liveCalls, calls }));
 }
 test().catch(e => { console.error(e); process.exitCode=1; }).finally(() => w.close());
