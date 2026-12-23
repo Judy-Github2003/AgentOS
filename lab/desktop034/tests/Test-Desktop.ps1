@@ -19,7 +19,7 @@ $fixture="$folder\Fixture.exe"
 & $compiler /nologo "/out:$runner" "$PSScriptRoot\Isolated.cs"
 & $compiler /nologo /codepage:65001 /target:winexe "/out:$fixture" /r:System.Windows.Forms.dll /r:System.Drawing.dll "$PSScriptRoot\Fixture.cs"
 & $runner $node "$PSScriptRoot\guard.cjs" $folder | Tee-Object -FilePath "$folder\guard.log"
-foreach ($name in 'windows','reuse') {
+foreach ($name in 'windows','reuse','agent037') {
     & $runner $node "$PSScriptRoot\$name.cjs" $exe $fixture "$folder\$name" | Tee-Object -FilePath "$folder\$name.log"
 }
 Push-Location "$PSScriptRoot\..\..\..\offline\ui"

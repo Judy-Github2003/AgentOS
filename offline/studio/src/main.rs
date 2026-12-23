@@ -293,7 +293,9 @@ fn environment_export(snapshot: serde_json::Value) -> Result<String, String> {
 fn command_line() -> Option<i32> {
     let flag = std::env::args_os().nth(1)?;
     let result: Result<serde_json::Value, String> = match flag.to_str()? {
+        "--desktop-agent-mcp" if std::env::args_os().len() == 2 => return Some(agentos_desktop::mcp::serve_agent()),
         "--desktop-mcp" if std::env::args_os().len() == 2 => return Some(agentos_desktop::mcp::serve()),
+        "--desktop-window-worker" if std::env::args_os().len() == 2 => return Some(agentos_desktop::window_worker()),
         "--desktop-worker" if std::env::args_os().len() == 2 => return Some(agentos_desktop::worker()),
         "--live-check" if std::env::args_os().len() == 2 => live::request("check"),
         "--api" => return Some(automation::command_line()),

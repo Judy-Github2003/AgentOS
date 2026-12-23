@@ -1,4 +1,4 @@
-//! Deliberately limited to one previously selected window. No bind API over MCP.
+//! Classic Studio mode and independent agent mode share the stdio protocol.
 use super::*;
 use std::io::{self, BufRead};
 
@@ -49,6 +49,12 @@ fn tools() -> Value {
         entries.push(json!({"name":format!("desktop_{op}"),"description":description,
  "inputSchema":{"type":"object","properties":props,"required":required,"additionalProperties":false},
  "annotations":{"readOnlyHint":matches!(op,"observe"|"status"|"guide"|"preview"|"recipes"|"resolve"|"progress"),"destructiveHint":op=="run","openWorldHint":op=="run","idempotentHint":op!="run"}}))
+    }
+    if agent::active() {
+        entries[0]["description"] = json!(
+            "查看本管道已连接窗口和权限。可用 desktop_windows 和 desktop_connect 自主选择窗口。"
+        );
+        agent::extend(&mut entries)
     }
     json!({"tools":entries})
 }
@@ -118,7 +124,10 @@ fn respond(req: Value, cache: &mut Previous) -> Option<Value> {
         "tools/list" => tools(),
         "tools/call" => {
             let name = p["name"].as_str().unwrap_or("");
-            let Some((op, _)) = OPS.iter().find(|(op, _)| name == format!("desktop_{op}")) else {
+            let Some(op) = name.strip_prefix("desktop_").filter(|q| {
+                OPS.iter().any(|(k, _)| k == q)
+                    || (agent::active() && agent::EXTRA.iter().any(|(k, _)| k == q))
+            }) else {
                 return error(-32602, "Unknown tool");
             };
             let args = p.get("arguments").cloned().unwrap_or(json!({}));
@@ -144,15 +153,36 @@ fn respond(req: Value, cache: &mut Previous) -> Option<Value> {
             }) {
                 return error(-32602, "Invalid revision");
             }
+            let (op, args) = match op {
+                "batch" => ("run", args),
+                "input" | "click" => {
+                    let mut step = json!({"ref":args["ref"]});
+                    for field in ["desired", "expect", "text"] {
+                        if let Some(v) = args.get(field) {
+                            step[field] = v.clone()
+                        }
+                    }
+                    (
+                        "run",
+                        json!({"session":args["session"],"operation":args["operation"],"steps":[step]}),
+                    )
+                }
+                _ => (op, args),
+            };
             match request(op, args, true) {
+                Ok(mut v) if op == "capture" => {
+                    let data = v["data"].take();
+                    v.as_object_mut()?.remove("data");
+                    json!({"isError":false,"structuredContent":v,"content":[{"type":"image","mimeType":"image/png","data":data}]})
+                }
                 Ok(mut v) => {
-                    if *op == "observe" {
+                    if op == "observe" {
                         cache.reduce(&mut v, since.as_ref().and_then(Value::as_str));
                     }
-                    if *op == "stop" {
+                    if op == "stop" || op == "connect" {
                         *cache = Previous::default();
                     }
-                    json!({"isError":matches!(v["status"].as_str(),Some("UNKNOWN"|"stopped"))&&*op=="run","structuredContent":v,"content":[{"type":"text","text":v.to_string()}]})
+                    json!({"isError":matches!(v["status"].as_str(),Some("UNKNOWN"|"stopped"))&&matches!(op,"run"|"window"),"structuredContent":v,"content":[{"type":"text","text":v.to_string()}]})
                 }
                 Err(e) => json!({"isError":true,"content":[{"type":"text","text":e}]}),
             }
@@ -169,7 +199,26 @@ fn write_line(reply: Option<Value>) -> io::Result<()> {
     }
     Ok(())
 }
+pub fn agent_tools() -> Value {
+    let mut names = OPS
+        .iter()
+        .chain(agent::EXTRA.iter())
+        .map(|(op, _)| format!("desktop_{op}"))
+        .collect::<Vec<_>>();
+    names.sort();
+    json!(names)
+}
+pub fn serve_agent() -> i32 {
+    if key().and_then(agent::begin).is_err() {
+        return 2;
+    }
+    let code = serve();
+    let _ = detach(None);
+    resident::finish();
+    code
+}
 pub fn serve() -> i32 {
+    let mut reads: Vec<thread::JoinHandle<io::Result<()>>> = Vec::new();
     let mut cache = Previous::default();
     let mut input = io::stdin().lock();
     let mut running: Option<thread::JoinHandle<io::Result<()>>> = None;
@@ -192,7 +241,16 @@ pub fn serve() -> i32 {
             // A blocked run must not prevent pause, stop, progress and resume on the same pipe.
             Ok(v)
                 if v["method"] == "tools/call"
-                    && v["params"]["name"] == "desktop_run"
+                    && matches!(
+                        v["params"]["name"].as_str(),
+                        Some(
+                            "desktop_run"
+                                | "desktop_batch"
+                                | "desktop_click"
+                                | "desktop_input"
+                                | "desktop_window"
+                        )
+                    )
                     && v.get("id").is_some() =>
             {
                 if occupied.swap(true, Ordering::AcqRel) {
@@ -214,6 +272,54 @@ pub fn serve() -> i32 {
                     None
                 }
             }
+            Ok(v)
+                if agent::active()
+                    && v.get("id").is_some()
+                    && v["method"] == "tools/call"
+                    && matches!(
+                        v["params"]["name"].as_str(),
+                        Some(
+                            "desktop_watch"
+                                | "desktop_inspect"
+                                | "desktop_find"
+                                | "desktop_verify"
+                                | "desktop_guide"
+                                | "desktop_capture"
+                        )
+                    ) =>
+            {
+                reads.retain(|h| !h.is_finished());
+                if reads.len() >= 4 {
+                    Some(
+                        json!({"jsonrpc":"2.0","id":v["id"],"result":{"isError":true,"content":[{"type":"text","text":"busy"}]}}),
+                    )
+                } else {
+                    reads.push(thread::spawn(move || {
+                        write_line(respond(v, &mut Previous::default()))
+                    }));
+                    None
+                }
+            }
+            Ok(v)
+                if agent::active()
+                    && occupied.load(Ordering::Acquire)
+                    && v["method"] == "tools/call"
+                    && v.get("id").is_some()
+                    && !matches!(
+                        v["params"]["name"].as_str(),
+                        Some(
+                            "desktop_status"
+                                | "desktop_pause"
+                                | "desktop_resume"
+                                | "desktop_stop"
+                                | "desktop_progress"
+                        )
+                    ) =>
+            {
+                Some(
+                    json!({"jsonrpc":"2.0","id":v["id"],"result":{"isError":true,"content":[{"type":"text","text":"busy"}]}}),
+                )
+            }
             Ok(v) => respond(v, &mut cache),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
@@ -222,6 +328,13 @@ pub fn serve() -> i32 {
         if write_line(answer).is_err() {
             return 1;
         }
+    }
+    // EOF must also cancel a paused run before waiting for the worker.
+    if agent::active() {
+        let _ = detach(None);
+    }
+    for read in reads {
+        let _ = read.join();
     }
     if let Some(handle) = running {
         if !matches!(handle.join(), Ok(Ok(()))) {

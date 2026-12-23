@@ -1,6 +1,8 @@
-# AgentOS MCP Console · 0.3.6
+# AgentOS MCP Console · 0.3.7
 
-新增[实时助手](lab/live036/README.md)。在「桌面助手」打开文字指令栏，在目标软件中按 Ctrl+Shift+Space 呼出。支持本机窗口操作、按标题切换标签、快捷指令，以及可选的视觉模型与流式操作。通过 --live-check 自检运行包。
+在 Codex 直接使用 [Windows 桌面 MCP](docs/studio-031.md)。通过 --desktop-agent-mcp 接入后，Codex 可发现窗口、选择目标、按控件操作、等待结果、核验并保存可复用步骤。无需另配模型密钥。原来的手选窗口入口保持独立。
+
+保留[实时助手](lab/live036/README.md)。在「桌面助手」打开文字指令栏，在目标软件中按 Ctrl+Shift+Space 呼出。支持本机窗口操作、按标题切换标签、快捷指令，以及可选的视觉模型与流式操作。通过 --live-check 自检运行包。
 
 在「桌面助手」选择一个 Windows 应用窗口，用蓝框定位控件，编排步骤和填写内容，预览后执行。可暂停、继续、保存和重新定位同一应用的流程。支持专用 stdio MCP `--desktop-mcp` 和单次最多 8 个控件的条件执行。左侧「Windows 自动化」保留 Power Automate 的独立接入。详见 [桌面接口与验证](lab/desktop034/README.md)。
 

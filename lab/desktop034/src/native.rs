@@ -99,8 +99,8 @@ unsafe extern "system" fn collect(w: HWND, items: LPARAM) -> i32 {
         && String::from_utf16_lossy(&cls[..6]) == "#32770";
     if GetWindowTextLengthW(w) > 0 && (!tool || dialog) {
         if let Some(t) = identify(w as isize) {
-            let mut title = [0u16; 128];
-            let n = GetWindowTextW(w, title.as_mut_ptr(), 128);
+            let mut title = vec![0u16; if agent::active() { 32768 } else { 128 }];
+            let n = GetWindowTextW(w, title.as_mut_ptr(), title.len() as i32);
             out.push(json!({"id":w as isize,"key":hash(&json!(t).to_string()),"app":t.app,"title":String::from_utf16_lossy(&title[..n.max(0) as usize])}));
         }
     }
@@ -477,6 +477,9 @@ unsafe fn read_node(el: IUIAutomationElement, link: &Link, scan: &mut Scan) -> O
     } else {
         el.CurrentName().unwrap_or_default().to_string()
     };
+    if role == "选项卡" && link.target.app.eq_ignore_ascii_case("chrome.exe") {
+        label = fast::tab_label(&label).to_owned();
+    }
     if label.trim().is_empty() {
         label = if aid.trim().is_empty() {
             role.to_owned()

@@ -1,5 +1,5 @@
 //! Windows desktop operations. Every UIA request runs in a fresh, time-bounded process.
-//! Studio chooses one window. The stdio MCP cannot list, bind or broaden the scope.
+//! Studio and agent-selected windows use distinct sessions.
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -12,7 +12,10 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+mod agent;
+mod capture;
 mod compare;
+mod fast;
 mod hud;
 pub mod mcp;
 mod native;
@@ -22,6 +25,7 @@ mod overlay;
 mod pad_settings;
 mod progress;
 mod recipes;
+mod resident;
 type R<T> = Result<T, String>;
 fn hash(s: &str) -> String {
     Sha256::digest(s.as_bytes())
@@ -34,12 +38,23 @@ fn key() -> R<String> {
     getrandom::fill(&mut r).map_err(|_| "random")?;
     Ok(format!("{:032x}", u128::from_le_bytes(r)))
 }
-fn dir() -> R<PathBuf> {
+fn operation_path(op: &str) -> R<PathBuf> {
+    Ok(shared()?.join(hash(op)))
+}
+fn shared() -> R<PathBuf> {
     let p = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("storage")?)
         .join("AgentOS-Studio")
         .join("desktop035");
     fs::create_dir_all(&p).map_err(|_| "storage")?;
     Ok(p)
+}
+fn dir() -> R<PathBuf> {
+    if let Some(scope) = agent::SCOPE.get() {
+        let p = agent::root()?.join(scope);
+        fs::create_dir_all(&p).map_err(|_| "storage")?;
+        return Ok(p);
+    }
+    shared()
 }
 #[derive(Serialize, Deserialize)]
 struct Link {
@@ -60,12 +75,17 @@ impl Link {
     }
 }
 fn exclusive(name: &str) -> R<fs::File> {
+    let root = if name == "actions.lock" {
+        shared()?
+    } else {
+        dir()?
+    };
     fs::OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(false)
         .share_mode(0)
-        .open(dir()?.join(name))
+        .open(root.join(name))
         .map_err(|_| "busy".into())
 }
 fn detach(expected: Option<&str>) -> R<Value> {
@@ -97,12 +117,14 @@ struct Plan {
     operation: String,
     steps: Vec<Step>,
 }
-fn plan_ok(p: &Plan) -> bool {
-    (8..=80).contains(&p.operation.len())
-        && p.operation
+fn operation_ok(op: &str) -> bool {
+    (8..=80).contains(&op.len())
+        && op
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b))
-        && steps_ok(&p.steps)
+}
+fn plan_ok(p: &Plan) -> bool {
+    operation_ok(&p.operation) && steps_ok(&p.steps)
 }
 fn steps_ok(steps: &[Step]) -> bool {
     (1..=8).contains(&steps.len())
@@ -153,7 +175,7 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
         return Err("read_only".into());
     }
     let _run = exclusive("actions.lock")?;
-    let path = dir()?.join(hash(&p.operation));
+    let path = operation_path(&p.operation)?;
     let digest = hash(&json!([p.session, p.steps]).to_string());
     if path.exists() {
         let old: Value = fs::read(&path)
@@ -172,8 +194,14 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
     }
 
     let initial = reader.read(link)?;
+    let learnable = external && agent::active();
+    let mut anchors = Vec::new();
     for step in &p.steps {
-        valid(initial.find(&step.id)?, &initial, step)?
+        let node = initial.find(&step.id)?;
+        valid(node, &initial, step)?;
+        if learnable {
+            anchors.push(recipes::anchor(&node.selector, node.action, step));
+        }
     }
     let mut f = fs::OpenOptions::new()
         .write(true)
@@ -272,7 +300,11 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
     }
     watch.finish(status, &reason);
     let result = json!({"status":status,"operation":p.operation,"steps":rows,"reason":reason,"events":watch.events(),"watching":watch.active(),"businessVerified":false,"replayed":false});
-    let saved = json!({"digest":digest,"receipt":result}).to_string();
+    let mut record = json!({"digest":digest,"receipt":result});
+    if learnable && status == "verified" {
+        record["template"] = recipes::template(&digest, anchors);
+    }
+    let saved = record.to_string();
     let tmp = path.with_extension("tmp");
     if fs::write(&tmp, saved).is_ok() {
         let _ = fs::rename(tmp, path);
@@ -280,6 +312,9 @@ fn run(link: &Link, p: Plan, reader: &native::Reader, external: bool) -> R<Value
     Ok(result)
 }
 fn process(action: &str, args: &Value, external: bool) -> R<Value> {
+    if external && agent::active() && agent::EXTRA.iter().any(|(op, _)| action == *op) {
+        return agent::call(action, args);
+    }
     if external
         && !matches!(
             action,
@@ -406,6 +441,9 @@ fn process(action: &str, args: &Value, external: bool) -> R<Value> {
         _ => Err("invalid".into()),
     }
 }
+pub fn window_worker() -> i32 {
+    resident::worker()
+}
 pub fn worker() -> i32 {
     // UIA rectangles and overlay must refer to the same physical pixels.
     use windows_sys::Win32::UI::HiDpi::*;
@@ -414,6 +452,11 @@ pub fn worker() -> i32 {
     }
     let req = serde_json::from_reader::<_, Value>(std::io::stdin().lock().take(65537))
         .unwrap_or(Value::Null);
+    if let Some(id) = req["agentScope"].as_str() {
+        if agent::begin(id.to_owned()).is_err() {
+            return 2;
+        }
+    }
     let response = match process(
         req["action"].as_str().unwrap_or(""),
         &req["args"],
@@ -426,11 +469,23 @@ pub fn worker() -> i32 {
     0
 }
 pub fn request(action: &str, args: Value, external: bool) -> R<Value> {
+    if external && agent::active() {
+        match action {
+            "windows" | "status" | "stop" | "connect" => return process(action, &args, true),
+            "window" if args["action"] == "tab" => return resident::call(&args),
+            "window" => return agent::call("window", &args),
+            "verify" | "watch" if args.get("titleContains").is_some() => {
+                return agent::call(action, &args)
+            }
+            _ => (),
+        }
+    }
     // Polling progress is a local state read. It must not enumerate windows or start a process.
     if matches!(action, "progress" | "pause" | "resume") {
         return progress::control(action, &args, external);
     }
-    let data = json!({"action":action,"args":args,"mcp":external}).to_string();
+    let data = json!({"action":action,"args":args,"mcp":external,"agentScope":agent::SCOPE.get()})
+        .to_string();
     if data.len() > 65536 {
         return Err("invalid".into());
     }
@@ -463,7 +518,13 @@ pub fn request(action: &str, args: Value, external: bool) -> R<Value> {
         match child.try_wait() {
             Ok(Some(s)) => break !s.success(),
             Ok(None) if start.elapsed().as_secs() < if action == "run" { 38 } else { 12 } => {
-                thread::sleep(Duration::from_millis(20))
+                use std::os::windows::io::AsRawHandle;
+                unsafe {
+                    windows_sys::Win32::System::Threading::WaitForSingleObject(
+                        child.as_raw_handle(),
+                        75,
+                    );
+                }
             }
             _ => {
                 let _ = child.kill();
@@ -475,7 +536,7 @@ pub fn request(action: &str, args: Value, external: bool) -> R<Value> {
     let data = output.join().unwrap_or_default();
     let resp: Value = serde_json::from_slice(&data).unwrap_or(Value::Null);
     if failed || resp.is_null() {
-        return Err(if action == "run" {
+        return Err(if matches!(action, "run" | "window") {
             "UNKNOWN"
         } else {
             "timeout"

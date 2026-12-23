@@ -14,7 +14,12 @@ impl Recipe {
     }
 }
 fn store() -> R<PathBuf> {
-    let p = dir()?.join("recipes");
+    let p = (if agent::active() {
+        agent::root()?
+    } else {
+        dir()?
+    })
+    .join("recipes");
     fs::create_dir_all(&p).map_err(|_| "storage")?;
     Ok(p)
 }
@@ -115,12 +120,82 @@ pub fn handle(
     if action == "preview" {
         return Ok(plan);
     }
-    let name = args["name"].as_str().unwrap_or_default().trim();
-    if name.is_empty() || name.chars().count() > 60 || name.chars().any(char::is_control) {
-        return Err("invalid_name".into());
+    if action != "save" || external {
+        return Err("not_allowed".into());
     }
     for step in &mut steps {
         step.id = view.find(&step.id)?.selector.clone();
+    }
+    save(link, args, steps)
+}
+
+// Preserve only pre-dispatch selectors and argument shapes, never typed values,
+// transient refs, control names or the original verification labels.
+pub(super) fn anchor(selector: &str, action: &str, step: &Step) -> Value {
+    json!({"selector":selector,"action":action,"desired":step.desired,
+           "expectDigest":step.expect.as_deref().map(hash)})
+}
+
+pub(super) fn template(digest: &str, anchors: Vec<Value>) -> Value {
+    let checksum = hash(&json!([digest, anchors]).to_string());
+    json!({"anchors":anchors,"checksum":checksum})
+}
+
+fn materialize(digest: &str, template: &Value, mut steps: Vec<Step>) -> R<Vec<Step>> {
+    let anchors = template["anchors"].as_array().ok_or("not_verified")?;
+    if anchors.len() != steps.len()
+        || !steps_ok(&steps)
+        || template["checksum"] != hash(&json!([digest, anchors]).to_string())
+    {
+        return Err("not_verified".into());
+    }
+    for (step, entry) in steps.iter_mut().zip(anchors) {
+        let selector = entry["selector"].as_str().ok_or("not_verified")?;
+        let action = entry["action"].as_str().ok_or("not_verified")?;
+        let compatible = match action {
+            "fill" => step.text.is_some(),
+            "invoke" => step.expect.is_some(),
+            "toggle" | "expand" => step.desired.is_some(),
+            "select" => step.desired == Some(true),
+            _ => false,
+        };
+        if !compatible || *entry != anchor(selector, action, step) {
+            return Err("not_verified".into());
+        }
+        step.id = selector.to_owned();
+        if step.text.is_some() {
+            step.text = Some("{input}".into());
+        }
+    }
+    if !steps_ok(&steps) {
+        return Err("not_verified".into());
+    }
+    Ok(steps)
+}
+
+pub(super) fn learn(link: &Link, args: &Value, record: &Value, steps: Vec<Step>) -> R<Value> {
+    let digest = hash(&json!([link.nonce, steps]).to_string());
+    if !agent::active()
+        || !link.write
+        || record["digest"] != digest
+        || record["receipt"]["status"] != "verified"
+        || record["receipt"]["operation"] != args["operation"]
+    {
+        return Err("not_verified".into());
+    }
+    // The prior operation may have navigated away. Resolution against live UIA
+    // belongs to desktop_resolve, when the original starting view is back.
+    save(
+        link,
+        args,
+        materialize(&digest, &record["template"], steps)?,
+    )
+}
+
+fn save(link: &Link, args: &Value, steps: Vec<Step>) -> R<Value> {
+    let name = args["name"].as_str().unwrap_or_default().trim();
+    if name.is_empty() || name.chars().count() > 60 || name.chars().any(char::is_control) {
+        return Err("invalid_name".into());
     }
     let r = Recipe {
         name: name.to_owned(),
@@ -140,4 +215,53 @@ pub fn handle(
         .and_then(|_| file.sync_all())
         .map_err(|_| "storage")?;
     Ok(r.summary())
+}
+
+#[cfg(test)]
+mod learned_tests {
+    use super::*;
+
+    #[test]
+    fn verified_selectors_survive_navigation_without_another_view() {
+        let steps: Vec<Step> = serde_json::from_value(json!([
+            {"ref":"1".repeat(64),"text":"synthetic entry"},
+            {"ref":"2".repeat(64),"desired":true},
+            {"ref":"3".repeat(64),"expect":"synthetic confirmation"}
+        ]))
+        .unwrap();
+        let digest = hash(&json!(steps).to_string());
+        let snapshot = template(
+            &digest,
+            vec![
+                anchor(&"a".repeat(64), "fill", &steps[0]),
+                anchor(&"b".repeat(64), "toggle", &steps[1]),
+                anchor(&"c".repeat(64), "invoke", &steps[2]),
+            ],
+        );
+        let wire = snapshot.to_string();
+        assert!(!wire.contains("synthetic"));
+        assert!(!wire.contains(&steps[0].id));
+        let replay = materialize(&digest, &snapshot, steps).unwrap();
+        assert_eq!(replay[0].id, "a".repeat(64));
+        assert_eq!(replay[0].text.as_deref(), Some("{input}"));
+        assert_eq!(replay[1].desired, Some(true));
+        assert_eq!(replay[2].expect.as_deref(), Some("synthetic confirmation"));
+        assert!(!json!(replay).to_string().contains("synthetic entry"));
+    }
+
+    #[test]
+    fn refuse_damaged_missing_or_misbound_template() {
+        let steps: Vec<Step> = serde_json::from_value(json!([
+            {"ref":"1".repeat(64),"expect":"Done"}
+        ]))
+        .unwrap();
+        let valid = anchor(&"a".repeat(64), "invoke", &steps[0]);
+        let mut old = template("op", vec![valid]);
+        assert!(materialize("other", &old, steps.clone()).is_err());
+        assert!(materialize("op", &Value::Null, steps.clone()).is_err());
+        let invalid = template("op", vec![anchor(&"a".repeat(64), "fill", &steps[0])]);
+        assert!(materialize("op", &invalid, steps.clone()).is_err());
+        old["anchors"][0]["selector"] = json!("b".repeat(64));
+        assert!(materialize("op", &old, steps).is_err());
+    }
 }

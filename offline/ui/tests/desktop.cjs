@@ -152,6 +152,10 @@ async function test() {
   assert.match(page(), /AI 仅可查看/);
   assert(!q(".desktop-page script"));
   assert(row("Twin").disabled);
+  await click("复制自动连接配置");
+  assert.deepEqual(JSON.parse(copied), {
+    mcpServers: { "agentos-desktop": { command: studioPath, args: ["--desktop-agent-mcp"] } },
+  });
   await click("复制 MCP 配置");
   assert.deepEqual(JSON.parse(copied), {
     mcpServers: { "agentos-desktop": { command: studioPath, args: ["--desktop-mcp"] } },

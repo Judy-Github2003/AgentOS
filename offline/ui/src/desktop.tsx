@@ -533,12 +533,22 @@ export function DesktopPage() {
       if (active()) setComparison(result);
     });
   }
+  const agentConfig = JSON.stringify({ mcpServers: { "agentos-desktop": { command: path, args: ["--desktop-agent-mcp"] } } }, null, 2);
   const config = JSON.stringify({ mcpServers: { "agentos-desktop": { command: path, args: ["--desktop-mcp"] } } }, null, 2);
   return <div className="desktop-page">
     <header className="page-head">
       <div><h1>桌面助手</h1>{!link && <p>直接输入指令，或连接一个窗口编排可重复使用的流程。</p>}</div>
       {(!link || !view) && <button className="action" disabled={locked} onClick={refresh}><RefreshCw size={16}/>{link ? "刷新连接" : "刷新窗口"}</button>}
     </header>
+    {path && <section className="panel da-card" aria-label="Codex 桌面连接">
+      <div className="da-window"><span className="da-symbol"><Monitor size={19}/></span><h2>用 Codex 操作桌面</h2></div>
+      <p className="da-hint">直接在 Codex 对话里交代任务。连接后，Codex 可以查找窗口、选择目标、操作控件和核对结果，无需另填模型密钥。</p>
+      <details className="da-details"><summary>自动选择窗口的 MCP 配置</summary>
+        <p>这个入口允许客户端自行选择窗口、申请读写连接并按需获取窗口图像。会话独立于下方的手动连接。请只接入你信任的本机客户端。</p>
+        <pre>{agentConfig}</pre>
+        <CopyAction label="复制自动连接配置" text={agentConfig}/>
+      </details>
+    </section>}
     <LivePanel/>
     <section className="panel da-card" aria-label="窗口连接">
       {link ? <>
@@ -596,8 +606,8 @@ export function DesktopPage() {
     </>}
     {(path || link) && <section className="panel da-card" aria-label="桌面助手设置">
       {path && <details className="da-details">
-        <summary>接入 AI 客户端</summary>
-        <p>将以下配置合并到客户端的 mcpServers 中。桌面助手仅开放已连接的窗口。切换页面或重启客户端后可能仍可访问，用完请停止并断开。</p>
+        <summary>手动选择窗口的 MCP 配置</summary>
+        <p>与自动连接配置二选一。此入口仅开放在这里手动连接的窗口。切换页面或重启客户端后可能仍可访问，用完请停止并断开。</p>
         <pre>{config}</pre>
         <CopyAction label="复制 MCP 配置" text={config}/>
       </details>}
