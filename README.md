@@ -1,77 +1,83 @@
-# AgentOS MCP Console · 0.3.7
+# AgentOS · 让 AI 操作 Windows 软件，并核对结果
 
-在 Codex 直接使用 [Windows 桌面 MCP](docs/studio-031.md)。通过 --desktop-agent-mcp 接入后，Codex 可发现窗口、选择目标、按控件操作、等待结果、核验并保存可复用步骤。无需另配模型密钥。原来的手选窗口入口保持独立。
+**[下载 Windows x64 预览版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)　·　[查看 0.3.7 源码](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)　·　[阅读使用手册](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/studio-031.md)　·　[查看实测记录](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/verification-037.md)**
 
-保留[实时助手](lab/live036/README.md)。在「桌面助手」打开文字指令栏，在目标软件中按 Ctrl+Shift+Space 呼出。支持本机窗口操作、按标题切换标签、快捷指令，以及可选的视觉模型与流式操作。通过 --live-check 自检运行包。
+AgentOS 是一个 Windows 控制台。它通过 MCP（模型上下文协议）把本机软件的操作能力提供给 Codex 等 AI 客户端。你可以用已有的 Codex 账户直接交代任务，无需再给桌面工具配置模型密钥。
 
-在「桌面助手」选择一个 Windows 应用窗口，用蓝框定位控件，编排步骤和填写内容，预览后执行。可暂停、继续、保存和重新定位同一应用的流程。支持专用 stdio MCP `--desktop-mcp` 和单次最多 8 个控件的条件执行。左侧「Windows 自动化」保留 Power Automate 的独立接入。详见 [桌面接口与验证](lab/desktop034/README.md)。
+**让 AI 提交一张表，点完按钮却没收到回执。再点一次，会不会多一条记录？**
 
-保留 Notion 日本区域技能包的地址兼容性，继续限制下载主机、路径、签名参数和归档大小。沿用当前 Windows 用户的本机连接。
+AgentOS 让 AI 先查看软件有哪些控件，执行前预览步骤，执行后读回结果。如果无法确认提交是否成功，它会保留操作号并标记 `UNKNOWN`。用同一操作号重发相同请求时，AgentOS 只返回已有记录，避免重复提交。
 
-[上一正式版 0.2.9](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.9) · [操作说明](docs/studio-031.md) · [独立实验工具](lab/preview029/README.md)
+## 看一次实际操作
 
-解压整个 Windows 包，双击 `AgentOS-Studio.exe`。在「系统发现」导入脱敏的 OpenAPI 或 Swagger JSON，查看可用操作、参数、认证要求和可能的影响。在「MCP 工具」测试本地连接并复制客户端配置。业务写入核验仅针对自建的隔离 Gitea 和合成数据。通用接口发现工具只读，文档声明不代表真实账号权限。
+在隔离的 Windows 环境里，我们让 Codex 的工具服务操作一张库存表单。
 
-新增 Windows 自动化页，支持微软商店版 Power Automate Desktop 的本机状态、动作搜索和 Robin 静态校验。使用 --pad-mcp 可独立提供这三种能力。共 23 项可直接调用的本机操作。使用 `AgentOS-Studio.exe --api capabilities` 查看参数和影响。Notion MCP 可选 `--manage` 模式，新增状态、连接验证和增量同步。客户端加入基础配色。本机可预览和导出 21 份仓库技能。连接 Notion 后按需增量同步，通过两个只读 MCP 工具让 AI 搜索并读取你明确开放的版本。未获授权的内容不会进入 MCP 结果。连接令牌仅填在本机 Studio。详见 [接入说明](docs/studio-031.md)。
+| 操作 | AgentOS 做了什么 | 如何确认 |
+| --- | --- | --- |
+| 找到目标 | 按进程和窗口标题定位表单，读取可操作控件 | 无法唯一定位时停止，避免选错 |
+| 填写并提交 | 预览后，一次调用依次填写商品编码、勾选、提交 | 读回勾选状态，等待回执控件出现 |
+| 重发同一请求 | 识别同一个操作号，返回上次回执 | 独立账本只出现 **1 次提交** |
+| 另测回执丢失 | 保留未知状态，停止自动重试 | 账本记录了动作，界面仍未确认 |
 
-### 构建与自检
+表单和数据均为测试专用。另用真实 Chrome 做了两轮标签切换，**12 次都由独立进程核对了窗口标题和选中项**。这两条操作流程没有用截图、OCR 或坐标点击。验证覆盖工具执行和结果读回，未评估模型自行规划的成功率。
 
-使用 Windows x64、PowerShell 7.4 及以上、Git、Rust 和 Node.js 24。构建脚本会安装前端依赖并运行测试。旧版运行时取自本仓库 0.2.8 发行包并核对固定摘要。请在独立工作树中执行，输出目录必须尚未创建。
+## 从哪里开始
 
-```powershell
-gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:TEMP
-./scripts/ci029/Build.ps1 -BaseArchive "$env:TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:TEMP/studio036-build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.3.6 -PackageDir "$env:TEMP/studio036-build/out" -ExtractTo "$env:TEMP/studio036-check"
-```
-
-解压版支持 `--verify-bundle` 离线检查清单、21 份内置技能与 6 个 MCP 服务。单独使用 `--check-updates` 只查询 GitHub 正式版。`--verify-trial` 会在本地创建一次独立的 Gitea 服务和合成记录，首次需要下载经校验的服务程序。各命令以退出码 0 表示检查通过。Windows 客户端未做 Authenticode 签名。
-
-以下保留 P0 初始实验说明。
-
-# AgentOS P0
-
-AgentOS 面向 AI Agent 的 Linux 桌面执行环境。本阶段在 **本机 Fedora 45 WSL2** 内启动受控 GTK 应用，用 AT-SPI 查询和操作控件，独立收集事件，再通过本机 stdio MCP 提供这些能力。Max、Standard 和 Nano 后续共享核心代码、MCP 契约和测试。
-
-## 在本机运行
-
-在 Windows PowerShell 进入已安装的发行版。
-
-```powershell
-wsl -d FedoraLinux-45
-```
-
-在 Fedora WSL 终端进入本仓库目录，安装项目依赖并运行实际验收。
-
-```bash
-bash scripts/install-fedora-p0.sh
-python3 scripts/verify-wsl-p0.py
-```
-
-Fedora Workstation Live ISO 可另行用于完整的 Workstation 虚拟机。这里使用 Fedora 官方 WSL 发行版，桌面由 Xvfb 提供。[Fedora WSL 镜像和其他安装介质](https://fedoraproject.org/misc/)
-
-验收在两套独立 Xvfb 桌面中启动真实 MCP 客户端，测试控件树、语义操作与事件，再分开测试坐标输入和 PNG 截图，并检查进程回收。输出位于命令打印的 `.local/p0-…` 目录，也可通过 `--output-dir` 指定一个空目录。
-
-## 手动操作一个测试桌面
-
-```bash
-bash scripts/desktop-start.sh demo
-bash scripts/desktop-status.sh demo
-bash scripts/desktop-screenshot.sh demo ./demo.png
-bash scripts/desktop-stop.sh demo
-```
-
-如需自己的 MCP 客户端，启动脚本会输出实例的 `session.json` 路径。用 `python3 mcp/agentos_server.py --state <该路径>` 作为客户端的 stdio 启动命令。在 WSL 终端内开展测试，运行目录位于 Linux 文件系统。
-
-## 项目资料
-
-| 文档 | 用途 |
+| 你想做什么 | 打开这里 |
 | --- | --- |
-| [用户原始任务书](docs/AgentOS-P0-任务书.md) | 原始双节点目标、A–H 任务和验收要求 |
-| [执行交接](HANDOFF.md) | 当前本机 WSL2 执行入口和原型任务 |
-| [执行记录](docs/EXECUTION_RECORD.md) | 双节点调查、部署尝试和路线变化 |
-| [环境基线](ENVIRONMENT_BASELINE.md) | 两台机器的已知配置、虚拟化和网络 |
-| [架构](ARCHITECTURE.md) | 隔离桌面、观察器和 MCP 运行方式 |
-| [MCP 契约](MCP_CONTRACT.md) | 12 项工具、事件字段和验收方法 |
-| [P0 验收记录](P0_ACCEPTANCE.md) | 已通过和待补的实际证据 |
-| [性能基准](BENCHMARK_BASELINE.md) | 20 次真实 MCP 采样和空闲资源 |
-| [下一阶段任务](NEXT_TASKS.md) | 本机原型后续执行顺序 |
+| 在 Windows 中选一个窗口，查看控件、编排步骤、复用流程 | **桌面助手**，也可以通过 Codex 直接调用 23 个桌面工具 |
+| 了解陌生系统有哪些接口、参数和权限声明 | **系统发现**，导入脱敏的 OpenAPI 3 或 Swagger 2 JSON，先看操作清单和写入风险 |
+| 检查本机工具能不能接入 AI | **MCP 工具**，核对程序与连接，复制客户端配置 |
+| 让 AI 查阅团队核对过的操作说明 | **Notion 技能库**，预览并开放指定版本。未接 Notion 时可先看 21 份内置技能 |
+| 检查本机 Power Automate Desktop | **Windows 自动化**，查看状态、搜索动作、静态校验 Robin 流程 |
+
+## 试一次只读查询
+
+1. 登录有仓库权限的 GitHub 账号，在[预览版下载页](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)的 **Assets** 中选择 `AgentOS-MCP-Console-0.3.7.zip`。GitHub 自动生成的 Source code 只含源码。
+2. 这是未签名的内部预览版，请用随附的 `.sha256` 核对压缩包。完整解压到一个新目录，保留 DLL 和子目录。双击 `AgentOS-Studio.exe` 即可打开控制台。
+3. 想直接从 Codex 调用时，确认已安装 Codex CLI，在解压目录打开 PowerShell，执行下列命令。手动使用控制台可跳过此步。
+
+```powershell
+codex mcp add agentos-desktop -- (Resolve-Path .\AgentOS-Studio.exe).Path --desktop-agent-mcp
+codex mcp get agentos-desktop
+```
+
+在 Chrome 打开两个没有敏感内容的标签页，保持窗口可见。然后在新的 Codex 对话里试一下。
+
+> 用 agentos-desktop 只查看 Chrome，列出能读到的标签名和当前选中项。如果有多个窗口，先让我选。不要切换，也不要截图。
+
+如果能读到标签，再让它“切换到刚才列表里的第二个标签，读回选中状态，重名就停”。首次接入后若工具未出现，重启 Codex。移除接入可执行 `codex mcp remove agentos-desktop`，并关闭已有会话。
+
+### 权限与数据
+
+- **自动选窗**使用 `--desktop-agent-mcp`。连接默认只读，受信任的客户端可以自行开启操作权限，触发真实按钮。若只想开放手选的单个窗口，请仅使用 Studio 提供的 `--desktop-mcp` 配置。
+- **控件与截图**。窗口标题和控件文字可能进入 AI 对话。显式调用截图工具会返回已连接窗口的画面。独立实时助手的云端视觉模式另有模型设置和数据传输范围。
+- **业务核验**。自绘界面、不同权限的窗口和虚拟列表可能无法完整读取。涉及订单、付款等操作，还需查业务接口或独立账本。结果未知时不要换操作号重发。
+
+## 工程入口
+
+| 目录 | 包含内容 |
+| --- | --- |
+| [offline/studio](offline/studio) · [offline/ui](offline/ui) | Rust / Tauri 客户端和 React / TypeScript 界面 |
+| [lab/desktop034](lab/desktop034/README.md) | Windows UI Automation 与 Win32 控件操作、MCP 契约和流程复用 |
+| [lab/openapi029](lab/openapi029) · [lab/notion030](lab/notion030) | API 描述解析、技能同步、版本授权与检索 |
+| [lab/live036](lab/live036/README.md) · [lab/windows033](lab/windows033/README.md) | 可选实时助手和 Power Automate Desktop 诊断 |
+| [lab/preview029](lab/preview029/README.md) · [docs/components](docs/components/README.md) | 独立实验程序与组件资料 |
+
+### 构建和自检
+
+在全新的 Windows x64 源码目录中执行。需要 PowerShell 7.4+、Rust、Windows C++ 构建工具、Node.js 24、Git 和已获仓库读取权限的 GitHub CLI。构建时会联网获取依赖，下载并校验 0.2.8 的基础运行包。每次使用新目录，避免覆盖旧产物。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$root = Join-Path $env:TEMP ("agentos-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $root | Out-Null
+gh release download agentos-v0.2.8 --repo Judy-Github2003/agentos-p0 --pattern AgentOS-MCP-Console-0.2.8.zip --dir $root
+./scripts/ci029/Build.ps1 -BaseArchive "$root/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$root/build"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.7 -PackageDir "$root/build/out" -ExtractTo "$root/check"
+```
+
+已有解压包时，直接在安装目录执行 `.\AgentOS-Studio.exe --verify-bundle` 检查内置清单。另可执行 `.\AgentOS-Studio.exe --api capabilities` 查看控制台本机 API 的参数和影响。桌面 MCP 的工具清单由 MCP 客户端单独获取。
+
+[隔离测试与结果](docs/verification-037.md) · [实时助手来源](lab/live036/THIRD_PARTY.md) · [运行时与第三方许可](lab/live036/runtime/licenses/Runtime-NOTICE.md) · [Linux P0 实验记录](docs/p0-start.md)
