@@ -1,6 +1,6 @@
 # AgentOS 0.3.7 · 桌面接入实测
 
-本机 Windows x64，2026-12-23。程序源码提交 [75df8eb](https://github.com/Judy-Github2003/agentos-p0/commit/75df8eb753ea9d15b76b84a7b0a24f6500b99c62)。本次预览沿用已经核验的 Windows 包。下面的数字来自隔离测试记录，测试只使用合成内容。
+本机 Windows x64，2026-12-23。程序源码提交 [75df8eb](https://github.com/Judy-Github2003/AgentOS/commit/75df8eb753ea9d15b76b84a7b0a24f6500b99c62)。本次预览沿用已经核验的 Windows 包。下面的数字来自隔离测试记录，测试只使用合成内容。
 
 ## 提交了几次
 
@@ -36,7 +36,7 @@ Finish
 
 ## 如何复验
 
-在 Windows x64 开发机上，完成[源码构建](../README.md#构建和自检)后，从仓库根目录运行。下面沿用构建步骤创建的 `$root`。若使用已有解压包，请另设 `$bundle`，并先构建前端。需要 PowerShell 7.4、Node.js、.NET Framework 的 C# 编译器和本机 Chrome。完整 Codex 联调还需要已安装的 Codex CLI。
+在 Windows x64 开发机上，完成[源码构建](./build.md#构建和自检)后，从仓库根目录运行。下面沿用构建步骤创建的 `$root`。若使用已有解压包，请另设 `$bundle`，并先构建前端。需要 PowerShell 7.4、Node.js、.NET Framework 的 C# 编译器和本机 Chrome。完整 Codex 联调还需要已安装的 Codex CLI。
 
 ```powershell
 $bundle = "$root/check"

@@ -60,4 +60,4 @@
 | 显示和窗口管理 | Xvfb 21.1.26，Openbox 3.6.1 |
 | 事件库依赖 | gobject-introspection 1.86.0 提供 DBus 1.0 typelib |
 
-安装入口见 [install-fedora-p0.sh](scripts/install-fedora-p0.sh)。
+安装入口见 [install-fedora-p0.sh](../../../scripts/install-fedora-p0.sh)。

@@ -37,11 +37,11 @@ bash scripts/desktop-stop.sh demo
 | 文档 | 用途 |
 | --- | --- |
 | [用户原始任务书](./AgentOS-P0-任务书.md) | 原始双节点目标、A–H 任务和验收要求 |
-| [执行交接](../HANDOFF.md) | 当前本机 WSL2 执行入口和原型任务 |
+| [执行交接](archive/linux-desktop/HANDOFF.md) | 当前本机 WSL2 执行入口和原型任务 |
 | [执行记录](./EXECUTION_RECORD.md) | 双节点调查、部署尝试和路线变化 |
-| [环境基线](../ENVIRONMENT_BASELINE.md) | 两台机器的已知配置、虚拟化和网络 |
-| [架构](../ARCHITECTURE.md) | 隔离桌面、观察器和 MCP 运行方式 |
-| [MCP 契约](../MCP_CONTRACT.md) | 12 项工具、事件字段和验收方法 |
-| [P0 验收记录](../P0_ACCEPTANCE.md) | 已通过和待补的实际证据 |
-| [性能基准](../BENCHMARK_BASELINE.md) | 20 次真实 MCP 采样和空闲资源 |
-| [下一阶段任务](../NEXT_TASKS.md) | 本机原型后续执行顺序 |
+| [环境基线](archive/linux-desktop/ENVIRONMENT_BASELINE.md) | 两台机器的已知配置、虚拟化和网络 |
+| [架构](archive/linux-desktop/ARCHITECTURE.md) | 隔离桌面、观察器和 MCP 运行方式 |
+| [MCP 契约](archive/linux-desktop/MCP_CONTRACT.md) | 12 项工具、事件字段和验收方法 |
+| [P0 验收记录](archive/linux-desktop/P0_ACCEPTANCE.md) | 已通过和待补的实际证据 |
+| [性能基准](archive/linux-desktop/BENCHMARK_BASELINE.md) | 20 次真实 MCP 采样和空闲资源 |
+| [下一阶段任务](archive/linux-desktop/NEXT_TASKS.md) | 本机原型后续执行顺序 |

@@ -1,6 +1,6 @@
 # AgentOS 0.2.9-alpha.1 · Windows 实验工具
 
-这是和 [Studio 0.2.8](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.2.8) 分开使用的开发预览。11 个 Rust 工程、13 个程序。没有更改 Studio 界面，也不会注册服务或自动写入 AI 客户端配置。仅供授权环境使用，Windows 二进制未签名。
+这是和 [Studio 0.2.8](https://github.com/Judy-Github2003/AgentOS/releases/tag/agentos-v0.2.8) 分开使用的开发预览。11 个 Rust 工程、13 个程序。没有更改 Studio 界面，也不会注册服务或自动写入 AI 客户端配置。仅供授权环境使用，Windows 二进制未签名。
 
 ## 安装与自检
 

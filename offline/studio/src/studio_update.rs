@@ -12,7 +12,7 @@ use std::{
 };
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const GH: &str = r"C:\Program Files\GitHub CLI\gh.exe";
-const REPO: &str = "Judy-Github2003/agentos-p0";
+const REPO: &str = "Judy-Github2003/AgentOS";
 const INVALID: &str = "GitHub 正式版信息不完整，请等待发布完成后再检查";
 const DISK: &str = "无法保存版本文件，请检查磁盘空间、路径及写入权限";
 const RECHECK: &str = "发布内容有变化，请重新检查更新并确认";
@@ -94,7 +94,7 @@ fn latest() -> Result<Release> {
         gh().args(["api", &format!("repos/{REPO}/releases/latest")]),
         vec![],
         35,
-        "无法读取正式版，请检查网络、gh 登录状态和私有仓库读取权限",
+        "无法读取正式版，请检查网络和 GitHub CLI 登录状态",
     )?;
     parse(&serde_json::from_slice(&data).map_err(|_| INVALID)?)
 }

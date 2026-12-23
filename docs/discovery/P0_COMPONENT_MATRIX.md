@@ -54,6 +54,6 @@
 
 ## 历史基准与本轮验收范围
 
-旧 GTK 3 样例有 20 个正式样本，读取控件树 P50 为 19.603 ms、P95 为 23.814 ms。结果适用于该样例的 Python MCP 路线。本轮浏览器实测见 [ERP 黑盒记录](P0_SYSTEM_DISCOVERY.md)与[性能记录](P0_PERFORMANCE.md)。核查版本、初始 RPM 盘点和后来安装的私有运行时分别列出。[旧原型验收](../../P0_ACCEPTANCE.md) · [既有性能基准](../../BENCHMARK_BASELINE.md)
+旧 GTK 3 样例有 20 个正式样本，读取控件树 P50 为 19.603 ms、P95 为 23.814 ms。结果适用于该样例的 Python MCP 路线。本轮浏览器实测见 [ERP 黑盒记录](P0_SYSTEM_DISCOVERY.md)与[性能记录](P0_PERFORMANCE.md)。核查版本、初始 RPM 盘点和后来安装的私有运行时分别列出。[旧原型验收](../archive/linux-desktop/P0_ACCEPTANCE.md) · [既有性能基准](../archive/linux-desktop/BENCHMARK_BASELINE.md)
 
 Linux 内核、探针与 Docker 的本机能力及组件许可见配套文件。[eBPF 能力记录](P0_EBPF_CAPABILITY.md) · [Docker 盘点](P0_DOCKER_INVENTORY.md) · [许可证核查](P0_LICENSE_AUDIT.md)

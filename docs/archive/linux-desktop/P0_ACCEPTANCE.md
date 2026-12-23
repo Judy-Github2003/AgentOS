@@ -19,6 +19,6 @@
 
 ## 实际证据
 
-- [MCP 调用全记录](docs/evidence/wsl-p0/mcp_calls.json) · [原生 AT-SPI 事件](docs/evidence/wsl-p0/events.jsonl)
-- [独立 Xvfb 桌面截图](docs/evidence/wsl-p0/desktop.png) · [桌面隔离](docs/evidence/wsl-p0/desktop-isolation.json)
-- [故障回收](docs/evidence/wsl-p0/desktop-failure-recovery.json) · [进程与资源](docs/evidence/wsl-p0/desktop-processes.json) · [基准说明](BENCHMARK_BASELINE.md)
+- [MCP 调用全记录](../../evidence/wsl-p0/mcp_calls.json) · [原生 AT-SPI 事件](../../evidence/wsl-p0/events.jsonl)
+- [独立 Xvfb 桌面截图](../../evidence/wsl-p0/desktop.png) · [桌面隔离](../../evidence/wsl-p0/desktop-isolation.json)
+- [故障回收](../../evidence/wsl-p0/desktop-failure-recovery.json) · [进程与资源](../../evidence/wsl-p0/desktop-processes.json) · [基准说明](BENCHMARK_BASELINE.md)

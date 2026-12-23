@@ -14,7 +14,7 @@
 
 | 路径 | 已核对的内容 |
 | --- | --- |
-| [MCP 服务](../../mcp/agentos_server.py) · [已有契约](../../MCP_CONTRACT.md) | Python stdio。12 个工具覆盖系统信息、截图、窗口列表、控件树/检查/坐标/语义动作/赋值、点击/键入、读事件/等事件。请求绑定桌面实例。 |
+| [MCP 服务](../../mcp/agentos_server.py) · [已有契约](../archive/linux-desktop/MCP_CONTRACT.md) | Python stdio。12 个工具覆盖系统信息、截图、窗口列表、控件树/检查/坐标/语义动作/赋值、点击/键入、读事件/等事件。请求绑定桌面实例。 |
 | [AT-SPI 后端](../../adapters/atspi_backend.py) · [GTK 样例](../../adapters/gtk_sample.py) | 同时核对样例应用名称和已知进程身份。现有目标匹配条件是专用样例，要支持 ERP 需要明确目标会话和应用范围。 |
 | [事件缓冲](../../observer/atspi_events.py) | SQLite 保留 2048 条事件。按实例和 stream_id 管理游标，支持缺口、流重置和过滤。等待超时使用单调时钟，事件记录使用 UTC 时间和 seq。跨进程、内核及浏览器关联还需要单调时间戳、时钟域、关联 ID 和来源。 |
 | [桌面监督器](../../desktop/supervisor.py) · [验收入口](../../scripts/verify-wsl-p0.py) | Xvfb、Openbox、私有 D-Bus 会话、目标应用的启动和退出；双实例隔离、跨实例拒绝、资源回收。 |

@@ -148,6 +148,6 @@ Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.va
 
 ## 检查新版
 
-在「版本更新」里点「检查更新」。客户端内检查正式版使用 Windows 标准目录中的 GitHub CLI。也可以从[发布页](https://github.com/Judy-Github2003/agentos-p0/releases)直接下载公开的 Windows 包。只有确认安装才会下载。校验依据是 GitHub 返回的 ZIP 摘要和包内的逐文件清单。它们用于检查文件一致性，不能替代发布者数字签名。
+在「版本更新」里点「检查更新」。客户端内检查正式版使用 Windows 标准目录中的 GitHub CLI。也可以从[发布页](https://github.com/Judy-Github2003/AgentOS/releases)直接下载公开的 Windows 包。只有确认安装才会下载。校验依据是 GitHub 返回的 ZIP 摘要和包内的逐文件清单。它们用于检查文件一致性，不能替代发布者数字签名。
 
 更新器只接受更高的正式版本，在本机应用数据目录中单独存放。新版验证通过后会打开一个新窗口，原窗口由你自行关闭。通过更新器安装过新版后，可启动已校验的上一版。手动解压的历史版本请从原目录启动。切换程序不会回滚业务数据或客户配置。
