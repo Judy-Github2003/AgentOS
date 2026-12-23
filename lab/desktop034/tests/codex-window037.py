@@ -25,7 +25,15 @@ for name in ["USERPROFILE","APPDATA","LOCALAPPDATA","TEMP","TMP","CODEX_HOME"]:
 assert not any(k for k in os.environ if "TOKEN" in k or "KEY" in k)
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
-assert digest(fixture) == "2ebd590617c6777ee44f37dd96b1444157debb235aa0add4345b3b66313c51ed"
+# A local consistency check, not a trust anchor for third-party binaries.
+# Only use the fresh output directory from Test-Desktop.ps1 in this checkout.
+build=json.loads((fixture.parent/"fixture-build.json").read_text(encoding="utf-8"))
+source=Path(__file__).resolve().parent
+runner=fixture.parent/"Isolated.exe"
+assert fixture.name=="Fixture.exe"
+for item in (fixture,runner,source/"Fixture.cs",source/"Isolated.cs"):
+    if digest(item) != build[item.name]:
+        raise RuntimeError("Desktop test build mismatch: "+item.name)
 
 u, k = ct.WinDLL("user32", use_last_error=True), ct.WinDLL("kernel32", use_last_error=True)
 def binding(lib,name,result,*args):
@@ -64,7 +72,7 @@ def image(pid):
         close_handle(p)
 guard()
 assert image(os.getppid()).name.lower()=="node.exe"
-assert image(int(os.environ["AOS_TEST_RUNNER"])).name.lower()=="isolated.exe"
+assert image(int(os.environ["AOS_TEST_RUNNER"]))==runner
 
 trace=root/'trace.jsonl'
 def log(event,**fields):
