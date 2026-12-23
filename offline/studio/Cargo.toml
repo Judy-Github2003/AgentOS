@@ -1,0 +1,22 @@
+[package]
+name = "agentos-studio"
+version = "0.3.7"
+edition = "2024"
+publish = false
+[[bin]]
+name = "AgentOS-Studio"
+path = "src/main.rs"
+[build-dependencies]
+tauri-build = {version = "2",features=[]}
+[dependencies]
+tauri = {version="2",features=["custom-protocol"]}
+chrono = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+hmac = "0.13"
+getrandom = "0.3"
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
+windows-sys = {version = "0.61.2", features = ["Win32_Security","Win32_System_JobObjects","Win32_System_Threading","Win32_System_SystemInformation"]}
+notion030 = { package = "agentos-notion", path = "../../lab/notion030" }
+agentos-desktop = { path = "../../lab/desktop034" }

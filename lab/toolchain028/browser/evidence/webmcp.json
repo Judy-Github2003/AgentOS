@@ -1,0 +1,56 @@
+{
+  "run": "bfd881b8-b14f-4691-b491-359ad8ff3254",
+  "at": "2026-12-13T09:44:30.696Z",
+  "fixture": "synthetic-only",
+  "title": "QA-bfd881b8",
+  "chrome": "158.0.8127.109",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/fixture"
+    },
+    {
+      "method": "GET",
+      "path": "/fixture"
+    }
+  ],
+  "defaultChrome": {
+    "isSecureContext": true,
+    "owner": null,
+    "register": "undefined",
+    "get": "undefined"
+  },
+  "semanticControl": {
+    "domClick": 1,
+    "simulatedMouseOrKeyboard": 0,
+    "value": "QA-bfd881b8"
+  },
+  "mcp": {
+    "server": {
+      "name": "Playwright",
+      "version": "1.66.0-alpha-2026-12-10"
+    },
+    "protocol": "2025-11-25",
+    "tools": 25,
+    "calls": [
+      {
+        "id": 3,
+        "name": "browser_navigate",
+        "error": false
+      },
+      {
+        "id": 5,
+        "name": "webmcp_read_fixture_task",
+        "error": false
+      },
+      {
+        "id": 6,
+        "name": "browser_close",
+        "error": false
+      }
+    ]
+  },
+  "fixtureToolListed": true,
+  "toolReturnedSameTitle": true,
+  "experimentalFlag": "--enable-features=WebMCP"
+}

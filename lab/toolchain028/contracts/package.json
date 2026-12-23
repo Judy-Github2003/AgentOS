@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@stoplight/prism-cli": "5.16.0",
+    "@stoplight/spectral-cli": "6.17.1",
+    "quicktype": "26.0.0"
+  }
+}

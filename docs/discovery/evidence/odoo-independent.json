@@ -1,0 +1,80 @@
+{
+  "verified_utc": {
+    "start": "2026-12-11T06:33:38.173+00:00",
+    "finish": "2026-12-11T06:33:38.398+00:00"
+  },
+  "frozen": {
+    "local_file": "/home/agentos/agentos-p0-browser.XsMhit/odoo_blackbox_frozen.json",
+    "sha256": "0f31d9ca1ca6f5a5203d364e2cae5c965d42b5627a7235a5fc0666b50d60b743",
+    "frozen_local": "2026-12-11T14:32:16.639526+08:00",
+    "business_key": "AgentOS P0 Vendor 20261211",
+    "expected": {
+      "active_matches_in_UI": 1,
+      "city": "P0 Harbor"
+    }
+  },
+  "identity": {
+    "local_socket": "unix:///home/agentos/.local/share/agentos-discovery-lab/run/docker.sock",
+    "data_root": "/home/agentos/.local/share/agentos-discovery-lab/engine/data",
+    "compose_project": "agentos-discovery-lab",
+    "services": {
+      "db": {
+        "container_id": "cb2220682c91f072cd32e399a36a58c969560cb9548152c0c16397ceaeb5f447",
+        "image_ref": "postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37",
+        "image_id": "sha256:76500a7555b1f245546af93974bb208366013cf537fa3038f0bdd493efe0c612"
+      },
+      "odoo": {
+        "container_id": "3345a32cb968fe74ba4013e1159311cc32c3fb70105c460ae81af0154b2b49b2",
+        "image_ref": "odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0",
+        "image_id": "sha256:1fb589af0952ae7809eed51717384d6dfea2920b0cefabd8d7e4809567bb84fc"
+      }
+    }
+  },
+  "read_only_transaction": {
+    "database": "agentos_lab",
+    "read_only": "on",
+    "server_version": "16.16 (Debian 16.16-1.pgdg12+1)"
+  },
+  "verification_sql": [
+    "BEGIN TRANSACTION READ ONLY;",
+    "SELECT json_build_object('database',current_database(),'read_only',current_setting('transaction_read_only'),'server_version',current_setting('server_version'));",
+    "SELECT json_build_object('all_exact_name_rows',count(*),'active_exact_name_rows',count(*) FILTER (WHERE active),'rows',coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'city',city,'active',active) ORDER BY id),'[]'::jsonb)) FROM public.res_partner WHERE name='AgentOS P0 Vendor 20261211';",
+    "SELECT json_build_object('supplier_rank_column_exists',EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='res_partner' AND column_name='supplier_rank'));",
+    "ROLLBACK;"
+  ],
+  "contact": {
+    "all_exact_name_rows": 1,
+    "active_exact_name_rows": 1,
+    "rows": [
+      {
+        "id": 6,
+        "city": "P0 Harbor",
+        "name": "AgentOS P0 Vendor 20261211",
+        "active": true
+      }
+    ]
+  },
+  "schema": {
+    "supplier_rank_column_exists": false
+  },
+  "business_supplier_status": "unknown",
+  "odoo_debian_package_version": "19.0.20261203",
+  "checks": {
+    "active_matches_in_UI": {
+      "frozen": 1,
+      "independent": 1,
+      "matched": true
+    },
+    "city": {
+      "frozen": "P0 Harbor",
+      "independent": "P0 Harbor",
+      "matched": true
+    }
+  },
+  "denominator": {
+    "predicted_fields": 2,
+    "matches": 2,
+    "contact_records_under_test": 1,
+    "erp_instances_under_test": 1
+  }
+}

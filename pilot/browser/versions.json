@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "agentos.runtime-lock.v1",
+  "browser-node": "24.20.0",
+  "linux-x64-node-sha256": "2f2c0da162318f0de47665410c7c8c2ed3d36c8f3105de4bbc61176c70a7cbf2",
+  "playwright": "1.57.0",
+  "chromium": "143.0.7499.4"
+}

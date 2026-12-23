@@ -1,0 +1,10 @@
+{
+  "goeasyerp": {
+    "source": "release backend /app/go.mod, frontend /app/package-lock.json",
+    "go_module": "github.com/hansjlachmann/goeasyerp",
+    "go_language": "1.26.0",
+    "go_toolchain_declared": "go1.26.11",
+    "svelte_release_lock": "5.60.1",
+    "sveltekit_release_lock": "3.4.1"
+  }
+}

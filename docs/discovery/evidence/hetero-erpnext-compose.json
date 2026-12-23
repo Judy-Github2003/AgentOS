@@ -1,0 +1,183 @@
+{
+  "project": "agentos-p0-erpnext",
+  "services": {
+    "backend": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "1153433600",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "configurator": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "367001600",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "create-site": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "1153433600",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "db": {
+      "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+      "cpus": 1.5,
+      "mem_limit": "671088640",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/var/lib/mysql"
+        ]
+      ]
+    },
+    "frontend": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "209715200",
+      "pids_limit": 160,
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "18174",
+          "protocol": "tcp"
+        }
+      ],
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "queue-long": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "471859200",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "queue-short": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "471859200",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "redis-cache": {
+      "image": "redis@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881",
+      "cpus": 1.5,
+      "mem_limit": "134217728",
+      "pids_limit": 160,
+      "mounts": []
+    },
+    "redis-queue": {
+      "image": "redis@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881",
+      "cpus": 1.5,
+      "mem_limit": "134217728",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/data"
+        ]
+      ]
+    },
+    "scheduler": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "471859200",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    },
+    "websocket": {
+      "image": "frappe/erpnext@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316",
+      "cpus": 1.5,
+      "mem_limit": "230686720",
+      "pids_limit": 160,
+      "mounts": [
+        [
+          "volume",
+          "/home/frappe/frappe-bench/sites"
+        ],
+        [
+          "volume",
+          "/home/frappe/frappe-bench/logs"
+        ]
+      ]
+    }
+  },
+  "volumes": [
+    "db-data",
+    "logs",
+    "redis-queue-data",
+    "sites"
+  ],
+  "networks": {
+    "frappe_network": "internal; all services",
+    "web_entry": "project-owned bridge; proxy frontend only; loopback 18174"
+  }
+}

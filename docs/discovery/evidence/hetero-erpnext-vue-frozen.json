@@ -1,0 +1,13 @@
+{
+  "observed_utc": "2026-12-11T07:02:44.239561+00:00",
+  "url_path": "/desk/manufacturing/bom-browser/BOM-P0-BOM-ASSY-001",
+  "document_key": "BOM-P0-BOM-ASSY-001",
+  "visible_component_item": "P0-BOM-PART",
+  "vue_app_mounts": 1,
+  "tree_request_status": 200,
+  "tree_request_path": "/api/v2/method/erpnext.manufacturing.page.bom_browser.bom_browser.get_bom_tree",
+  "matching_vue_bundles": [
+    "/assets/erpnext/dist/island/erpnext.bom_browser.island.CwVXKTB8.js"
+  ],
+  "gate": "fresh authenticated browser, loopback allowlisted, record visible"
+}

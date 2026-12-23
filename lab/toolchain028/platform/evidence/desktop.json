@@ -1,0 +1,27 @@
+{
+  "operation": "9f87c835394e4a91a1d06fd9b76df8cc",
+  "jfr": {
+    "events": 2,
+    "commits": 1,
+    "version": "24.0.2"
+  },
+  "errors": [],
+  "com": {
+    "method": "Preview",
+    "dispid": 1610743812,
+    "result": "read-only-9f87c835394e4a91a1d06fd9b76df8cc",
+    "unknown": "0x80020006"
+  },
+  "uia": {
+    "role": "button",
+    "pattern": "Invoke",
+    "after": "Previewed-9f87c835394e4a91a1d06fd9b76df8cc",
+    "invocations": 1
+  },
+  "java": {
+    "role": "push button",
+    "accessibleAction": true,
+    "name": "Preview-9f87c835394e4a91a1d06fd9b76df8cc",
+    "invocations": 0
+  }
+}

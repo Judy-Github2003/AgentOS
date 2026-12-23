@@ -1,0 +1,133 @@
+{
+  "dolibarr": {
+    "project": "agentos-p0-dolibarr",
+    "services": {
+      "db": {
+        "image": "postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37",
+        "cpus": 1,
+        "mem_limit": "536870912",
+        "pids_limit": 128,
+        "mounts": [
+          [
+            "volume",
+            "/var/lib/postgresql/data"
+          ]
+        ]
+      },
+      "web": {
+        "image": "dolibarr/dolibarr@sha256:8cb93a77d3a5b61be736e27b0161b176cd30bd7246c8a54b3ed2c324dc2baa7d",
+        "cpus": 1.5,
+        "mem_limit": "805306368",
+        "pids_limit": 160,
+        "ports": [
+          {
+            "mode": "ingress",
+            "host_ip": "127.0.0.1",
+            "target": 80,
+            "published": "18171",
+            "protocol": "tcp"
+          }
+        ],
+        "mounts": [
+          [
+            "volume",
+            "/var/www/documents"
+          ],
+          [
+            "volume",
+            "/var/www/html/custom"
+          ]
+        ]
+      }
+    },
+    "volumes": [
+      "custom",
+      "documents",
+      "pg"
+    ]
+  },
+  "ofbiz": {
+    "project": "agentos-p0-ofbiz",
+    "services": {
+      "web": {
+        "image": "ghcr.io/apache/ofbiz@sha256:2177acf1a3f7daa12e0d3c155b1ed95583b25156aa2fcea3793345c2c4ee7de0",
+        "cpus": 2,
+        "mem_limit": "2415919104",
+        "pids_limit": 256,
+        "ports": [
+          {
+            "mode": "ingress",
+            "host_ip": "127.0.0.1",
+            "target": 8443,
+            "published": "18172",
+            "protocol": "tcp"
+          }
+        ],
+        "mounts": [
+          [
+            "volume",
+            "/ofbiz/runtime"
+          ]
+        ]
+      }
+    },
+    "volumes": [
+      "runtime"
+    ]
+  },
+  "goeasyerp": {
+    "project": "agentos-p0-goeasyerp",
+    "services": {
+      "backend": {
+        "image": "ghcr.io/hansjlachmann/goeasyerp/backend@sha256:edee6cf26a9735d22ef6654ad5bf189e729fb6b97da704f27e729af437ecda63",
+        "cpus": 1.5,
+        "mem_limit": "805306368",
+        "pids_limit": 128,
+        "mounts": []
+      },
+      "db": {
+        "image": "postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37",
+        "cpus": 1,
+        "mem_limit": "536870912",
+        "pids_limit": 128,
+        "mounts": [
+          [
+            "volume",
+            "/var/lib/postgresql/data"
+          ]
+        ]
+      },
+      "frontend": {
+        "image": "ghcr.io/hansjlachmann/goeasyerp/frontend@sha256:3404eff870f9fcf1ce5540e270fd7dff27839e7d208672930fb73ea1ead9a66c",
+        "cpus": 1,
+        "mem_limit": "268435456",
+        "pids_limit": 96,
+        "mounts": []
+      },
+      "web": {
+        "image": "nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+        "cpus": 1,
+        "mem_limit": "134217728",
+        "pids_limit": 64,
+        "ports": [
+          {
+            "mode": "ingress",
+            "host_ip": "127.0.0.1",
+            "target": 80,
+            "published": "18173",
+            "protocol": "tcp"
+          }
+        ],
+        "mounts": [
+          [
+            "bind",
+            "/etc/nginx/conf.d/default.conf"
+          ]
+        ]
+      }
+    },
+    "volumes": [
+      "pg"
+    ]
+  }
+}

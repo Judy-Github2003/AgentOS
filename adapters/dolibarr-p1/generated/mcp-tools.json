@@ -1,0 +1,684 @@
+{
+  "tools": [
+    {
+      "name": "erp.capabilities",
+      "description": "Read the installed ERP version and published tools",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "supplier.search",
+      "description": "Find a supplier by exact name or code",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "supplier.get",
+      "description": "Read a supplier's business card",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "supplier.verify",
+      "description": "Verify the stored supplier classification",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "product.search",
+      "description": "Find a purchasable product by exact reference or name",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "product.get",
+      "description": "Read a purchasable product",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "purchase_order.create_draft",
+      "description": "Create a supplier-order draft with its lines in one official ERP transaction",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "supplier_id": {
+                "type": "integer"
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 25,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "product_id": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "quantity": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "unit_price": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tax_rate": {
+                      "type": "number",
+                      "enum": [
+                        0
+                      ]
+                    }
+                  },
+                  "required": [
+                    "product_id",
+                    "quantity",
+                    "unit_price",
+                    "tax_rate"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "supplier_id",
+              "lines"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "purchase_order.get",
+      "description": "Read supplier order and line items",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "purchase_order.verify",
+      "description": "Recompute zero-tax line totals and verify optional expected state and amount",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "expected_state": {
+                "type": "string"
+              },
+              "expected_total": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "purchase_order.confirm",
+      "description": "Validate and approve a draft purchase order",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "attachment.upload",
+      "description": "Upload a named order attachment and read back its bytes",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "content_base64": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id",
+              "name",
+              "content_base64"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "attachment.get",
+      "description": "Download a named order attachment",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "attachment.verify",
+      "description": "Compare a named attachment with the expected bytes",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "content_base64": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id",
+              "name",
+              "content_base64"
+            ],
+            "additionalProperties": false
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string"
+              },
+              "erp_instance_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "expected_state": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

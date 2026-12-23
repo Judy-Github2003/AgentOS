@@ -1,0 +1,14 @@
+{
+  "run": "20261213T101025947Z",
+  "separateDesktop": true,
+  "disposableProfile": true,
+  "hashes": {
+    "hurl.exe": "3CDDD64D05E0CA36B51BF5E9AC4B2468B4D823DB3241F2B897B937F36992027C",
+    "WebView2Loader.dll": "86545B66CDB0603BC26B626FB9AD610CB6E71F28D468F5EA66DF23B03DDA96D5",
+    "AgentOS-Studio.exe": "B1CFF22FE68268199800A98B1A54DD13C61D9B6009C3D93CEE4E50F0537CB8B7"
+  },
+  "testExitCode": 0,
+  "closePosted": true,
+  "normalExit": true,
+  "exited": true
+}

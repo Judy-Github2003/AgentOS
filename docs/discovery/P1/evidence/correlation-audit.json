@@ -1,0 +1,29 @@
+{
+  "sampled_utc": "2026-12-11T07:44:01.185093+00:00",
+  "scope": "Git-index plus nonignored candidate files in docs/discovery/P1, excluding this output",
+  "working_or_indexed_files": 60,
+  "indexed_files": 60,
+  "known_secret_values_tested": 16,
+  "password_key_cookie_flags": [],
+  "synthetic_login_identifier_flags": [],
+  "screenshots_checked": [
+    {
+      "path": "docs/discovery/P1/blind/approved-attachments.png",
+      "scope": "worktree",
+      "business_screen_recognized": true
+    },
+    {
+      "path": "docs/discovery/P1/blind/approved-order.png",
+      "scope": "worktree",
+      "business_screen_recognized": true
+    }
+  ],
+  "blind_manifest_sha256": "cc41191d9b2699fe8b7204cc7035b4ad03aae092efb5376da00628db14f1b054",
+  "blind_verified": [
+    "DOLIBARR_BLIND_DISCOVERY.md",
+    "approved-attachments.png",
+    "approved-order.png",
+    "field-map.json",
+    "observations.json"
+  ]
+}

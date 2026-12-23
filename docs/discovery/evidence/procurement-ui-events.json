@@ -1,0 +1,129 @@
+{
+  "clock": "Fedora monotonic ns",
+  "events": [
+    {
+      "timestamp_ns": 8944453781036,
+      "label": "install_purchase_started"
+    },
+    {
+      "timestamp_ns": 8977299915619,
+      "label": "purchase_app_open"
+    },
+    {
+      "timestamp_ns": 8981447108469,
+      "label": "order_precheck",
+      "exact_ref_matches": 0,
+      "empty_view": true
+    },
+    {
+      "timestamp_ns": 9006481904414,
+      "label": "product_precheck",
+      "match_count": 0
+    },
+    {
+      "timestamp_ns": 9012931962266,
+      "label": "product_created",
+      "product": "AgentOS P0 Purchase Item 20261211",
+      "sku": "AGOS-P0-ITEM-01",
+      "purchase_enabled": true
+    },
+    {
+      "timestamp_ns": 9040206562646,
+      "label": "rfq_saved",
+      "order_no": "P00001",
+      "status": "RFQ",
+      "vendor": "AgentOS P0 Vendor 20261211",
+      "product": "AgentOS P0 Purchase Item 20261211",
+      "vendor_ref": "AGOS-P0-PO-20261211-01",
+      "qty": 2,
+      "unit_price": "12.50"
+    },
+    {
+      "timestamp_ns": 9045761185616,
+      "label": "order_confirmed",
+      "status": "Purchase Order",
+      "vendor_link": true
+    },
+    {
+      "timestamp_ns": 9059519746948,
+      "label": "attachment_uploaded",
+      "filename": "agentos-p0-purchase-verification-20261211.txt",
+      "size": 78,
+      "sha256": "97c370a9974363087bbf921826273b8f9cd9d71d332e530558ee81c648368168"
+    },
+    {
+      "timestamp_ns": 9059669597795,
+      "label": "attachment_ui_download",
+      "name": "agentos-p0-purchase-verification-20261211.txt",
+      "identical": true
+    },
+    {
+      "timestamp_ns": 9095471861964,
+      "label": "existing_contact_vendor_filter",
+      "count": 0
+    },
+    {
+      "timestamp_ns": 9096326445184,
+      "label": "registered_supplier_precheck",
+      "matches": 0
+    },
+    {
+      "timestamp_ns": 9112382308180,
+      "label": "registered_supplier_created",
+      "name": "AgentOS P0 Registered Supplier 20261211",
+      "via": "Purchase > Orders > Vendors > New"
+    },
+    {
+      "timestamp_ns": 9112782405109,
+      "label": "registered_supplier_filtered_readback",
+      "matches": 1
+    },
+    {
+      "timestamp_ns": 9160066316368,
+      "label": "registered_order_precheck",
+      "ref": "AGOS-P0-PO-20261211-02",
+      "count": 1
+    },
+    {
+      "timestamp_ns": 9187749440037,
+      "label": "registered_order_precheck",
+      "ref": "AGOS-P0-PO-20261211-02",
+      "count": 0
+    },
+    {
+      "timestamp_ns": 9189986076947,
+      "label": "registered_rfq_saved",
+      "status": "RFQ"
+    },
+    {
+      "timestamp_ns": 9190127209732,
+      "label": "registered_order_confirmed",
+      "status": "Purchase Order"
+    },
+    {
+      "timestamp_ns": 9190204586708,
+      "label": "registered_attachment_uploaded",
+      "name": "agentos-p0-registered-po.txt"
+    },
+    {
+      "timestamp_ns": 9484010841310,
+      "label": "registered_order_precheck",
+      "ref": "AGOS-P0-PO-20261211-02",
+      "count": 1
+    },
+    {
+      "timestamp_ns": 9484467202190,
+      "label": "registered_order_complete",
+      "prior_records": 1,
+      "wrote": false,
+      "order": "P00002",
+      "attachment_bytes": 69,
+      "sha256": "42d188332f0dc8c4d61528a5e4985382f8def1a713048c5747c74f48e68e3be5",
+      "elapsed_ns": 1708540827
+    }
+  ],
+  "notes": [
+    "An early query observed stale rows prior to DOM settlement. This precheck had no write; repeat completed after render.",
+    "The add-on installation and interactive data entry timings include operator and test harness delays."
+  ]
+}

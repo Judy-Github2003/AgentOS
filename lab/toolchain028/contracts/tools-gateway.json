@@ -1,0 +1,41 @@
+{
+  "hurl": {
+    "version": "8.1.0",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\bin\\hurl.exe",
+    "status": "verified",
+    "evidence": "Prism 和本地 Rust 预览网关各通过 200、422 断言。"
+  },
+  "oasdiff": {
+    "version": "1.43.0",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\bin\\oasdiff.exe",
+    "status": "verified",
+    "evidence": "相同合约无差异，新增必填 approver 被识别为破坏性变更。"
+  },
+  "spectral": {
+    "version": "6.17.1",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\.bin\\spectral.cmd",
+    "entry": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\@stoplight\\spectral-cli\\dist\\index.js",
+    "status": "verified",
+    "evidence": "合约无告警，反例缺少 operationId 被识别。"
+  },
+  "quicktype": {
+    "version": "26.0.0",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\.bin\\quicktype.cmd",
+    "entry": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\quicktype\\dist\\index.js",
+    "status": "verified",
+    "evidence": "从合成的 200 回执生成 Rust 结构体，核对 will_write 为 bool。 已编译并解析Prism 和 Rust 预览网关的预览回执。"
+  },
+  "prism": {
+    "version": "5.16.0",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\.bin\\prism.cmd",
+    "entry": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\node_modules\\@stoplight\\prism-cli\\dist\\index.js",
+    "status": "verified",
+    "evidence": "回环地址模拟预览，Hurl 断言 200 与 422。验证结束已关闭本次模拟进程。"
+  },
+  "progenitor": {
+    "version": "0.17.1",
+    "path": "%LOCALAPPDATA%\\AgentOS-Discovery-Lab\\integration-028\\contracts\\bin\\cargo-progenitor.exe",
+    "status": "verified",
+    "evidence": "从 OpenAPI 生成 Rust 客户端，核对 preview_task 和接口路径。 已编译并调用Prism 和 Rust 预览网关。"
+  }
+}

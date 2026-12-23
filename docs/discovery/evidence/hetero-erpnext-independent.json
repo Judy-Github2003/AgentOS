@@ -1,0 +1,11 @@
+{
+  "checked_utc": "2026-12-11T07:02:44.384496+00:00",
+  "frozen_sha256": "f7cc466eb766d835dbc293e21344be6de2d038af2c1a4cd64a442c93a6cf23e1",
+  "official_resource": "/api/resource/BOM/BOM-P0-BOM-ASSY-001",
+  "name": "BOM-P0-BOM-ASSY-001",
+  "company": "AgentOS BOM Lab",
+  "item": "P0-BOM-ASSY",
+  "component": "P0-BOM-PART",
+  "qty": 4.0,
+  "agrees": true
+}

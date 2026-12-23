@@ -1,0 +1,344 @@
+{
+  "digest_encoding": "UTF-8 sorted compact JSON",
+  "repeat_identical": true,
+  "shape": {
+    "coverage": "complete",
+    "erp_instance_id": "odoo-p1",
+    "erp_version": "19.0.20261203",
+    "method": "official common.version and fields_get",
+    "models": {
+      "account.tax": {
+        "fields": {
+          "amount": {
+            "readonly": false,
+            "required": true,
+            "type": "float"
+          },
+          "amount_type": {
+            "readonly": false,
+            "required": true,
+            "type": "selection"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "name": {
+            "readonly": false,
+            "required": true,
+            "type": "char"
+          },
+          "type_tax_use": {
+            "readonly": false,
+            "required": true,
+            "type": "selection"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "ir.attachment": {
+        "fields": {
+          "checksum": {
+            "readonly": true,
+            "required": false,
+            "type": "char"
+          },
+          "create_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          },
+          "datas": {
+            "readonly": false,
+            "required": false,
+            "type": "binary"
+          },
+          "description": {
+            "readonly": false,
+            "required": false,
+            "type": "text"
+          },
+          "file_size": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "name": {
+            "readonly": false,
+            "required": true,
+            "type": "char"
+          },
+          "res_id": {
+            "readonly": false,
+            "required": false,
+            "type": "many2one_reference"
+          },
+          "res_model": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "type": {
+            "readonly": false,
+            "required": true,
+            "type": "selection"
+          },
+          "write_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "product.product": {
+        "fields": {
+          "create_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          },
+          "default_code": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "name": {
+            "readonly": false,
+            "required": true,
+            "type": "char"
+          },
+          "purchase_ok": {
+            "readonly": false,
+            "required": false,
+            "type": "boolean"
+          },
+          "type": {
+            "readonly": false,
+            "required": true,
+            "type": "selection"
+          },
+          "uom_id": {
+            "readonly": false,
+            "relation": "uom.uom",
+            "required": true,
+            "type": "many2one"
+          },
+          "write_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "purchase.order": {
+        "fields": {
+          "amount_tax": {
+            "readonly": true,
+            "required": false,
+            "type": "monetary"
+          },
+          "amount_total": {
+            "readonly": true,
+            "required": false,
+            "type": "monetary"
+          },
+          "amount_untaxed": {
+            "readonly": true,
+            "required": false,
+            "type": "monetary"
+          },
+          "create_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          },
+          "currency_id": {
+            "readonly": false,
+            "relation": "res.currency",
+            "required": true,
+            "type": "many2one"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "name": {
+            "readonly": false,
+            "required": true,
+            "type": "char"
+          },
+          "order_line": {
+            "readonly": false,
+            "relation": "purchase.order.line",
+            "required": false,
+            "type": "one2many"
+          },
+          "origin": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "partner_id": {
+            "readonly": false,
+            "relation": "res.partner",
+            "required": true,
+            "type": "many2one"
+          },
+          "partner_ref": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "state": {
+            "readonly": true,
+            "required": false,
+            "type": "selection"
+          },
+          "write_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "purchase.order.line": {
+        "fields": {
+          "create_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "order_id": {
+            "readonly": false,
+            "relation": "purchase.order",
+            "required": true,
+            "type": "many2one"
+          },
+          "price_subtotal": {
+            "readonly": true,
+            "required": false,
+            "type": "monetary"
+          },
+          "price_total": {
+            "readonly": true,
+            "required": false,
+            "type": "monetary"
+          },
+          "price_unit": {
+            "readonly": false,
+            "required": true,
+            "type": "float"
+          },
+          "product_id": {
+            "readonly": false,
+            "relation": "product.product",
+            "required": false,
+            "type": "many2one"
+          },
+          "product_qty": {
+            "readonly": false,
+            "required": true,
+            "type": "float"
+          },
+          "product_uom_id": {
+            "readonly": false,
+            "relation": "uom.uom",
+            "required": false,
+            "type": "many2one"
+          },
+          "tax_ids": {
+            "readonly": false,
+            "relation": "account.tax",
+            "required": false,
+            "type": "many2many"
+          },
+          "write_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "res.partner": {
+        "fields": {
+          "city": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "create_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          },
+          "customer_rank": {
+            "readonly": false,
+            "required": false,
+            "type": "integer"
+          },
+          "id": {
+            "readonly": true,
+            "required": false,
+            "type": "integer"
+          },
+          "is_company": {
+            "readonly": false,
+            "required": false,
+            "type": "boolean"
+          },
+          "name": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "ref": {
+            "readonly": false,
+            "required": false,
+            "type": "char"
+          },
+          "supplier_rank": {
+            "readonly": false,
+            "required": false,
+            "type": "integer"
+          },
+          "write_date": {
+            "readonly": true,
+            "required": false,
+            "type": "datetime"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      }
+    },
+    "schema": "agentos.p1.business-shape.v1"
+  },
+  "shape_sha256": "a8c3b9175bf5303daa832b00d83eee6ec862c1fd93ef54c54b3e6ab2d50cd335",
+  "utc": "2026-12-11T07:36:50.560573+00:00"
+}

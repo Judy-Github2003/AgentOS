@@ -1,0 +1,17 @@
+{
+  "sample_time": "2026-12-11T14:47:09.0368867+08:00",
+  "context": "desktop-linux",
+  "local_pipe": "npipe:////./pipe/dockerDesktopLinuxEngine",
+  "engine": "\"29.9.2\" \"Docker Desktop\" \"6.18.58.1-microsoft-standard-WSL2\" 0 0",
+  "containers": [],
+  "images": [],
+  "compose_projects": [],
+  "networks": [
+    "bridge",
+    "host",
+    "none"
+  ],
+  "volumes": [],
+  "prior_state": "Offline. WSL2 selected, data-location override absent in checked settings, no docker-desktop distribution or default data disk found.",
+  "scope": "The live snapshot verifies the current store, not a previously deleted or moved historical store."
+}

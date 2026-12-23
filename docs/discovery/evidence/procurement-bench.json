@@ -1,0 +1,430 @@
+{
+  "quantile": "nearest rank",
+  "flow": "fresh authentication, lookup AGOS-P0-PO-20261211-02, validate status vendor SKU qty unit subtotal total, download and verify 69 fixture bytes. Recovery enters deliberate nonexistent business key and verifies zero matches first.",
+  "B": "new Chromium context on existing browser process per sample, GUI with deterministic 650 ms settle after each list navigation",
+  "D": "Odoo JSON-RPC authenticate per sample then search_read, content validation. API bypasses browser render.",
+  "client_cpu_included": false,
+  "resource_method": "cgroup v2 memory.current and cpu.stat usage_usec of identical test Odoo and PostgreSQL containers around each route with 0.5 s samples, rounded outwards; includes services background workload",
+  "runs": {
+    "B": {
+      "normal": {
+        "attempts": 10,
+        "successes": 10,
+        "p50_ms": 2813.56,
+        "p95_ms": 3409.48
+      },
+      "miss_then_recover": {
+        "attempts": 10,
+        "successes": 10,
+        "p50_ms": 3882.45,
+        "p95_ms": 4511.17
+      },
+      "container_resources": {
+        "window_seconds": 69.103,
+        "samples": 139,
+        "components": {
+          "odoo": {
+            "mean_cpu_cores": 0.2511,
+            "peak_memory_current_mib": 388.77
+          },
+          "db": {
+            "mean_cpu_cores": 0.0683,
+            "peak_memory_current_mib": 211.35
+          }
+        }
+      },
+      "raw": [
+        {
+          "elapsed_ns": 2530281892,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9484467391804,
+          "finished_ns": 9486997679497
+        },
+        {
+          "elapsed_ns": 3653690581,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9486997718085,
+          "finished_ns": 9490651414904
+        },
+        {
+          "elapsed_ns": 2544015754,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9490651457744,
+          "finished_ns": 9493195478515
+        },
+        {
+          "elapsed_ns": 3841727359,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9493195529868,
+          "finished_ns": 9497037263066
+        },
+        {
+          "elapsed_ns": 2813563578,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9497037305695,
+          "finished_ns": 9499850874699
+        },
+        {
+          "elapsed_ns": 3830349393,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9499850942968,
+          "finished_ns": 9503681297104
+        },
+        {
+          "elapsed_ns": 3409482793,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9503681344669,
+          "finished_ns": 9507090832404
+        },
+        {
+          "elapsed_ns": 3856448584,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9507090885932,
+          "finished_ns": 9510947340082
+        },
+        {
+          "elapsed_ns": 2748763318,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9510947383622,
+          "finished_ns": 9513696151904
+        },
+        {
+          "elapsed_ns": 3983645054,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9513696182215,
+          "finished_ns": 9517679831538
+        },
+        {
+          "elapsed_ns": 2701467122,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9517679861114,
+          "finished_ns": 9520381332622
+        },
+        {
+          "elapsed_ns": 3882447301,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9520381362924,
+          "finished_ns": 9524263814871
+        },
+        {
+          "elapsed_ns": 2865677913,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9524263862173,
+          "finished_ns": 9527129545546
+        },
+        {
+          "elapsed_ns": 4101181741,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9527129611656,
+          "finished_ns": 9531230799304
+        },
+        {
+          "elapsed_ns": 3236653125,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9531230838114,
+          "finished_ns": 9534467495903
+        },
+        {
+          "elapsed_ns": 4027631698,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9534467549902,
+          "finished_ns": 9538495186347
+        },
+        {
+          "elapsed_ns": 2887733472,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9538495215771,
+          "finished_ns": 9541382954772
+        },
+        {
+          "elapsed_ns": 4511171519,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9541382998514,
+          "finished_ns": 9545894176237
+        },
+        {
+          "elapsed_ns": 3105695263,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "start_ns": 9545894213159,
+          "finished_ns": 9548999912932
+        },
+        {
+          "elapsed_ns": 3961922128,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "start_ns": 9548999961994,
+          "finished_ns": 9552961887923
+        }
+      ]
+    },
+    "D": {
+      "normal": {
+        "attempts": 10,
+        "successes": 10,
+        "p50_ms": 422.52,
+        "p95_ms": 529.0
+      },
+      "miss_then_recover": {
+        "attempts": 10,
+        "successes": 10,
+        "p50_ms": 421.63,
+        "p95_ms": 466.61
+      },
+      "container_resources": {
+        "window_seconds": 9.008,
+        "samples": 19,
+        "components": {
+          "odoo": {
+            "mean_cpu_cores": 0.9694,
+            "peak_memory_current_mib": 408.12
+          },
+          "db": {
+            "mean_cpu_cores": 0.0986,
+            "peak_memory_current_mib": 207.08
+          }
+        }
+      },
+      "raw": [
+        {
+          "start_ns": 9557066375465,
+          "elapsed_ns": 398232379,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9557464609332
+        },
+        {
+          "start_ns": 9557464667768,
+          "elapsed_ns": 400433516,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9557865103221
+        },
+        {
+          "start_ns": 9557865151395,
+          "elapsed_ns": 412594887,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9558277747708
+        },
+        {
+          "start_ns": 9558277790951,
+          "elapsed_ns": 392102980,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9558669895297
+        },
+        {
+          "start_ns": 9558669949038,
+          "elapsed_ns": 405791248,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9559075741664
+        },
+        {
+          "start_ns": 9559075827919,
+          "elapsed_ns": 400863960,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9559476693120
+        },
+        {
+          "start_ns": 9559476740246,
+          "elapsed_ns": 375826126,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9559852567661
+        },
+        {
+          "start_ns": 9559852610697,
+          "elapsed_ns": 401139627,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9560253751873
+        },
+        {
+          "start_ns": 9560253795667,
+          "elapsed_ns": 528995021,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9560782792070
+        },
+        {
+          "start_ns": 9560782844319,
+          "elapsed_ns": 466614123,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9561249459956
+        },
+        {
+          "start_ns": 9561265216212,
+          "elapsed_ns": 463055299,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9561728272894
+        },
+        {
+          "start_ns": 9561728322811,
+          "elapsed_ns": 447647152,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9562175971875
+        },
+        {
+          "start_ns": 9562176174320,
+          "elapsed_ns": 446937029,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9562623112847
+        },
+        {
+          "start_ns": 9562623160277,
+          "elapsed_ns": 440910338,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9563064072067
+        },
+        {
+          "start_ns": 9563064120983,
+          "elapsed_ns": 437441391,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9563501563677
+        },
+        {
+          "start_ns": 9563501609547,
+          "elapsed_ns": 457869363,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9563959480436
+        },
+        {
+          "start_ns": 9563959560895,
+          "elapsed_ns": 441743360,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9564401305406
+        },
+        {
+          "start_ns": 9564401348599,
+          "elapsed_ns": 458232804,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9564859582787
+        },
+        {
+          "start_ns": 9564859625247,
+          "elapsed_ns": 422522532,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": false,
+          "success": true,
+          "finished_ns": 9565282149248
+        },
+        {
+          "start_ns": 9565282195605,
+          "elapsed_ns": 421633649,
+          "order": "P00002",
+          "attachment_bytes": 69,
+          "recovery": true,
+          "success": true,
+          "finished_ns": 9565703830836
+        }
+      ]
+    }
+  }
+}

@@ -40,3 +40,13 @@
 目前可勾选 **本机 Fedora 环境可用** 和 **能通过已有授权进入美国节点的 Windows 桌面**。完整部署脚本、运行时源码、独立桌面截图、AT-SPI 事件日志、真实 MCP 调用记录和性能基线仍缺实测交付。项目级 `README.md`、`ARCHITECTURE.md`、`MCP_CONTRACT.md`、`BENCHMARK_BASELINE.md` 和 `NEXT_TASKS.md` 的最终内容应随源码和验收结果核对。在两个节点上分别复核同一仓库提交后，再认定双节点同步通过。
 
 美国节点的后续执行入口是 **该机器上的 ChatGPT**。先在云机内检查终端和文件权限，再按 [交接任务](../HANDOFF.md) 完成可运行的 Fedora 环境、桌面与 MCP 验收。回传内容应包含实际运行命令、退出码、关键输出和仓库内证据路径；若只能使用普通聊天功能，记录缺少的本机能力及需要用户完成的最小接入动作。
+
+## 2026-12-11｜本机 WSL2 桌面控制
+
+用户反馈美国云机缺少嵌套虚拟化能力，指定先在本机 Fedora WSL2 实施。复用 FedoraLinux-45 并在发行版内安装 GTK、AT-SPI2、Xvfb、Openbox 和官方 MCP Python SDK。Fedora 的 DBus 1.0 typelib 由 gobject-introspection 提供，加入安装脚本后，脚本可重复执行。
+
+第一轮观察器启动超时。定位到 GTK 子控件查询在禁用 libatspi 缓存后阻塞，恢复缓存策略并改用有界子节点枚举后，观察器进入就绪。GTK 样例的动态按钮经容器的 add/remove 接口操作后，真实监听器收到原生 children-changed 新增和删除事件。
+
+本机最终复跑成功。两个独立实例完成 52 次真实 MCP 调用，20 次基准采样，正常停止与注入故障回收均验证。远程双节点结果仍待实施。
+
+[本机验收](../P0_ACCEPTANCE.md) · [实测指标](../BENCHMARK_BASELINE.md)

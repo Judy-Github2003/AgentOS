@@ -1,0 +1,27 @@
+   Compiling agentos-studio v0.2.8 (~\.codex\worktrees\agentos-0.2.8-tool-center\agentos\offline\studio)
+    Finished `release` profile [optimized] target(s) in 5.96s
+     Running unittests src\main.rs (~/AppData/Local/AgentOS-Discovery-Lab/integration-028/studio-build\release\build\agentos-studio/d53f11f586ebebba\out\AgentOS_Studio-d53f11f586ebebba.exe)
+
+running 18 tests
+test environment::diagnostics::ce_lab::tests::exercise_files_are_verified_before_reuse ... ok
+test environment::diagnostics::ce_lab::tests::holdout_must_match_the_same_slot ... ok
+test environment::diagnostics::ce_lab::tests::rejects_extra_duplicate_or_unexpected_receipts ... ok
+test environment::diagnostics::tests::failed_runner_preserves_license_gates ... ok
+test environment::diagnostics::tests::rejects_missing_repeated_and_malformed_results ... ok
+test environment::tests::browser_catalog_and_package_lock_agree ... ok
+test environment::tests::maven_resolves_java_once_before_itself ... ok
+test environment::tool_center::tests::authorization_and_completeness_are_independent ... ok
+test environment::tool_center::tests::isolated_checks ... ignored, requires the dedicated Windows Kanboard fixture
+test environment::tool_center::tests::rejects_unknown_action_and_arbitrary_commands ... ok
+test installer::linux::tests::apt_pins_new_signed_packages_and_rejects_upgrade_or_untrusted_origin ... ok
+test installer::linux::tests::dnf_pins_new_packages_and_refuses_forbidden_transactions ... ok
+test installer::live_acceptance::nonroot_approved_transaction ... ignored, installs binutils only in the independent AgentOS-Env-Debian025 UID1000 fixture
+test installer::process::tests::mixed_wsl_host_and_guest_output_preserves_both_encodings ... ok
+test installer::tests::managed_plan_is_deduplicated_and_topologically_ordered ... ok
+test installer::windows::tests::windows_device_paths_and_alternate_streams_are_invalid ... ok
+test snapshots::tests::diff_keeps_absence_and_probe_status_distinct ... ok
+test snapshots::tests::snapshot_comparison_uses_scope_and_ignores_check_time ... ok
+
+test result: ok. 16 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

@@ -1,0 +1,30 @@
+{
+  "time_utc": "2026-12-11T06:53:00.689605+00:00",
+  "source": "fresh authenticated sandboxed Chromium contexts; loopback only",
+  "observations": {
+    "dolibarr": {
+      "path": "/societe/card.php?socid=1",
+      "title": "AgentOS Lab Customer - Card",
+      "code": "CU2612-00001",
+      "name": "AgentOS Lab Customer",
+      "ui_version": "24.0.4",
+      "jquery_runtime": "3.6.4"
+    },
+    "ofbiz": {
+      "path": "/partymgr/control/viewprofile?partyId=DemoCustomer",
+      "title": "OFBiz: Party Manager: View Party Profile",
+      "id": "DemoCustomer",
+      "name": "Demo Customer",
+      "release": "24.09.09",
+      "java_runtime": "Temurin-17.0.21+9"
+    },
+    "goeasyerp": {
+      "view": "Chart of Accounts",
+      "company": "AgentOSGoLab",
+      "number": "91001",
+      "name": "AgentOS lab clearing",
+      "ui_version": "v0.1.219",
+      "loaded_entry_bundle": true
+    }
+  }
+}

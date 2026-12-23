@@ -1,0 +1,15 @@
+{
+  "operation": "9f87c835394e4a91a1d06fd9b76df8cc",
+  "origin": "JFR decisions converted to OTLP JSON by lab script",
+  "collector": "otelcol version 0.167.0",
+  "mode": "collector-jaeger",
+  "jaeger": "jaeger version v2.13.0",
+  "services": 200,
+  "healthy": 200,
+  "stopped": "unreachable",
+  "recovered": 200,
+  "post": 200,
+  "fileSpans": 2,
+  "unrelated": 404,
+  "queried": 2
+}

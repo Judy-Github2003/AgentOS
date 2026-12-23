@@ -1,0 +1,69 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "9f87c835394e4a91a1d06fd9b76df8cc",
+              "spanId": "ba170db500ff424b",
+              "name": "agentos.synthetic.Decision",
+              "kind": 1,
+              "startTimeUnixNano": "1797155452323730500",
+              "endTimeUnixNano": "1797155452323731500",
+              "attributes": [
+                {
+                  "key": "lab.request",
+                  "value": {
+                    "stringValue": "request-0"
+                  }
+                },
+                {
+                  "key": "lab.result",
+                  "value": {
+                    "stringValue": "accepted"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "9f87c835394e4a91a1d06fd9b76df8cc",
+              "spanId": "9e2a907f9d884eed",
+              "name": "agentos.synthetic.Decision",
+              "kind": 1,
+              "startTimeUnixNano": "1797155452323854200",
+              "endTimeUnixNano": "1797155452323855200",
+              "attributes": [
+                {
+                  "key": "lab.request",
+                  "value": {
+                    "stringValue": "request-1"
+                  }
+                },
+                {
+                  "key": "lab.result",
+                  "value": {
+                    "stringValue": "duplicate"
+                  }
+                }
+              ]
+            }
+          ],
+          "scope": {
+            "name": "agentos.lab.jfr"
+          }
+        }
+      ],
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "agentos-synthetic"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

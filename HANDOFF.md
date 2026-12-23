@@ -1,15 +1,13 @@
 # AgentOS P0 独立桌面控制任务
 
-请在你当前所在的美国云机上，直接完成一个能让 AI **读取桌面控件、操作控件、接收变化事件**的最小原型，并用真实程序和真实 MCP 客户端验收。所有执行都从这台机器的本机终端或已授权的本机工具发起。MCP 使用本机 `stdio`。
+请在本机 Windows 的 Fedora 45 WSL2 中开发和验收这个 Linux 桌面控制原型。目标是让 AI 查询和操作受控 GTK 控件、取得变化事件，并用真实 MCP 客户端复测。所有桌面操作限于专用虚拟显示，MCP 使用本机 stdio。
 
-## 当前机器与第一步
+## 当前执行入口
 
-- 上次实查这台机器是 Windows Server 2025 Datacenter、x86_64、KVM 虚拟机，16 个逻辑处理器、16 GB 内存，C 盘约 50 GB，D 盘约 100 GB。请先复核。美国节点上的 Fedora、WSL2 和嵌套虚拟化尚待实测。
-- 先确认你当前是否具备这台机器的终端和文件操作能力。如果需要用户接入能操作本机文件和终端的工具，明确报出这一个阻塞以及最少需要用户完成的动作。环境检测和验收以实际命令输出为准。
-- 在 Windows 上，先只读检查 `wsl --version`、`wsl --list --online`、`wsl -l -v` 和虚拟化能力。优先复用能正常启动的 Fedora 45；有条件安装完整桌面时，优先选择 Fedora 45 Workstation，在独立虚拟机里保留现有 Windows。使用 Fedora WSL2 时，以真实启动和 `wsl -l -v` 显示版本 2 为证据。需要更改 Windows 虚拟化功能并重启时，请先向用户说明恢复方式并取得重启授权。若嵌套能力或 Linux 启动失败，记录实际错误，再评估可用的隔离环境。
-- 使用 Fedora 官方稳定仓库安装实现所需的少量依赖，优先用已有工具。Fedora 内再确认系统版本、架构和仓库可达性。独立 Xvfb 测试桌面的交付优先于完整 GNOME 桌面。
+用户反馈美国云机不支持嵌套虚拟化，当前由本机承担桌面控制研发。已安装的 FedoraLinux-45 已实际通过 WSL2 启动。Workstation Live ISO 作为后续完整桌面 VM 的介质，当前原型沿用 Fedora WSL2。
 
-参考 [Fedora Workstation 下载](https://fedoraproject.org/workstation/download/) · [Fedora WSL 镜像](https://fedoraproject.org/misc/) · [微软 WSL2 虚拟机要求](https://learn.microsoft.com/en-us/windows/wsl/faq#can-i-run-wsl-2-in-a-virtual-machine)。
+进入 Fedora WSL 终端后，从本仓库运行 README 的安装、验收和桌面管理入口。执行记录、测试产物和示例仅使用合成测试数据。
+
 
 ## 1. 创建独立的 Linux 测试桌面
 

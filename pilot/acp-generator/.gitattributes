@@ -1,0 +1,2 @@
+templates/*.rs text eol=lf
+examples/inventory-evidence/** -text

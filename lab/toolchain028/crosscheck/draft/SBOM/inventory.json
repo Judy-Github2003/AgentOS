@@ -1,0 +1,25 @@
+{
+  "format": "agentos-acp-inventory-v1",
+  "generatedAdapter": {
+    "directDependencies": [],
+    "language": "rust",
+    "version": "0.2.8"
+  },
+  "generator": {
+    "name": "agentos-acp-generator",
+    "version": "0.2.5"
+  },
+  "referenceComponents": [
+    {
+      "component": "agentos-kanboard",
+      "identifier": "NOASSERTION",
+      "source": "adapters/kanboard-028/Cargo.toml and Cargo.lock"
+    },
+    {
+      "component": "Kanboard",
+      "identifier": "NOASSERTION",
+      "source": "Local Kanboard 1.2.58 test target, not redistributed here."
+    }
+  ],
+  "scope": "Generated draft and declared reference components; no target dependency resolution"
+}

@@ -1,0 +1,5 @@
+version = 4
+
+[[package]]
+name = "generated-acp-adapter"
+version = "0.2.8"

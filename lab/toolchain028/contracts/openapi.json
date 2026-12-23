@@ -1,0 +1,168 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AgentOS Kanboard lab preview",
+    "version": "0.2.8",
+    "description": "Local Rust adapter for a synthetic project. This preview describes the task creation policy without writing to Kanboard.",
+    "contact": {
+      "name": "AgentOS lab"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18286"
+    }
+  ],
+  "tags": [
+    {
+      "name": "preview",
+      "description": "Read-only task planning."
+    }
+  ],
+  "paths": {
+    "/preview": {
+      "post": {
+        "operationId": "previewTask",
+        "summary": "Preview one synthetic task",
+        "description": "Echo the requested operation and title. Report required membership, target and effect of a later explicit create operation. No proof of authorization or commit is returned.",
+        "tags": [
+          "preview"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              },
+              "example": {
+                "operationId": "contract-028",
+                "title": "Synthetic queue audit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposed effect only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewResponse"
+                },
+                "example": {
+                  "operationId": "contract-028",
+                  "title": "Synthetic queue audit",
+                  "action": "createTask",
+                  "projectId": 1,
+                  "requires": "project_member",
+                  "effect": "insert_one_task",
+                  "willWrite": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid preview arguments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                },
+                "example": {
+                  "error": "Invalid preview request"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PreviewRequest": {
+        "type": "object",
+        "required": [
+          "operationId",
+          "title"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Caller-supplied operation identifier."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "PreviewResponse": {
+        "type": "object",
+        "required": [
+          "operationId",
+          "title",
+          "action",
+          "projectId",
+          "requires",
+          "effect",
+          "willWrite"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Caller-supplied operation identifier."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "createTask"
+            ]
+          },
+          "projectId": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "requires": {
+            "type": "string",
+            "enum": [
+              "project_member"
+            ]
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "insert_one_task"
+            ]
+          },
+          "willWrite": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        }
+      },
+      "InvalidRequest": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

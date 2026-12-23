@@ -1,0 +1,726 @@
+{
+  "phase": "P0 round 1 black box FROZEN",
+  "frozen_local": "2026-12-11T14:32:16.639526+08:00",
+  "scope": "only browser UI of own Odoo at 127.0.0.1:18069",
+  "database": "agentos_lab",
+  "business_key": "AgentOS P0 Vendor 20261211",
+  "expected": {
+    "active_matches_in_UI": 1,
+    "city": "P0 Harbor"
+  },
+  "app_setup": "Contacts activated through normal Apps UI; no demo data selected",
+  "original_write": {
+    "origin": "http://127.0.0.1:18069",
+    "database": "agentos_lab",
+    "key": "AgentOS P0 Vendor 20261211",
+    "city": "P0 Harbor",
+    "clock": "CLOCK_MONOTONIC via time.monotonic_ns",
+    "start_wall": "2026-12-11T14:30:26.899305+08:00",
+    "steps": [
+      {
+        "label": "desktop_login",
+        "start_ns": 8085931984929,
+        "end_ns": 8087107490050,
+        "path": "/odoo/contacts",
+        "role": "button: New"
+      },
+      {
+        "label": "desktop_precheck",
+        "start_ns": 8087107687007,
+        "end_ns": 8087236054443,
+        "exact_key_cards": 0,
+        "empty_state": true,
+        "role": "searchbox + Search Name"
+      },
+      {
+        "label": "desktop_create",
+        "start_ns": 8087236267142,
+        "end_ns": 8087537746159,
+        "key": "AgentOS P0 Vendor 20261211",
+        "role": "New / name / Save manually",
+        "write_response": 200
+      },
+      {
+        "label": "desktop_city",
+        "start_ns": 8087538016503,
+        "end_ns": 8087693380032,
+        "previous_empty": true,
+        "changed": true,
+        "name_matches": true,
+        "city_matches": true
+      }
+    ]
+  },
+  "retry_and_read": {
+    "origin": "http://127.0.0.1:18069",
+    "database": "agentos_lab",
+    "key": "AgentOS P0 Vendor 20261211",
+    "city": "P0 Harbor",
+    "clock": "CLOCK_MONOTONIC via time.monotonic_ns",
+    "start_wall": "2026-12-11T14:30:57.183434+08:00",
+    "steps": [
+      {
+        "label": "desktop_login",
+        "start_ns": 8116210455262,
+        "end_ns": 8117530404535,
+        "path": "/odoo/contacts",
+        "role": "button: New"
+      },
+      {
+        "label": "desktop_precheck",
+        "start_ns": 8117531192773,
+        "end_ns": 8117667047545,
+        "exact_key_cards": 1,
+        "empty_state": false,
+        "role": "searchbox + Search Name"
+      },
+      {
+        "label": "desktop_city",
+        "start_ns": 8117707649211,
+        "end_ns": 8117813224717,
+        "previous_empty": false,
+        "changed": false,
+        "name_matches": true,
+        "city_matches": true
+      },
+      {
+        "label": "fresh_desktop_login_search",
+        "start_ns": 8117821040780,
+        "end_ns": 8119394847741,
+        "exact_key_cards": 1,
+        "name_matches": true,
+        "city_matches": true,
+        "fresh_context": true
+      },
+      {
+        "label": "fresh_mobile_login_search",
+        "start_ns": 8119400213616,
+        "end_ns": 8126627921014,
+        "passed": false,
+        "error": "TimeoutError",
+        "path": "/odoo/contacts",
+        "layout_css_width": 390,
+        "touch_points": 1
+      }
+    ]
+  },
+  "adapted_mobile_read": {
+    "start_ns": 8152339221048,
+    "end_ns": 8154193940575,
+    "role": "button containing visible search icon, searchbox, Search Name, card tap",
+    "exact_key_rows": 1,
+    "name_matches": true,
+    "city_matches": true,
+    "touch_points": 1,
+    "layout_css_width": 390,
+    "fresh_context": true
+  },
+  "bench_read": {
+    "route": "B",
+    "task": "reload existing contact detail and confirm name,city",
+    "mode": "desktop",
+    "start_ns": 8166634242953,
+    "end_ns": 8176256942253,
+    "n": 30,
+    "p50_ns": 308034651,
+    "p95_ns": 382775254,
+    "samples_ns": [
+      295212651,
+      312910248,
+      284694095,
+      363696840,
+      381025900,
+      277798644,
+      357348796,
+      412837147,
+      308034651,
+      277571050,
+      288960303,
+      282341340,
+      302087717,
+      316713900,
+      285382676,
+      304967683,
+      325928053,
+      382397601,
+      303088805,
+      308447499,
+      344888778,
+      285156692,
+      382775254,
+      320699406,
+      376735093,
+      369436763,
+      289609075,
+      329050641,
+      272591973,
+      280160598
+    ]
+  },
+  "claims": [
+    "Role-based UI search initially yielded 0 matching contacts; New and Save manually created a contact and another save changed the city.",
+    "Repeated workflow found exactly one matching row and skipped creation and city write. New desktop context reauthenticated, reopened the contact and verified name and city.",
+    "Fresh 390 CSS-pixel touch context read the same contact after opening the unnamed mobile search icon. Desktop Search button locator alone timed out.",
+    "Normal UI HTTP metadata includes separate periodic or lifecycle requests, search/read and save. No supported API or backend language determination from these alone."
+  ],
+  "missing": [
+    "ERP source/database/API/docs not read in round 1",
+    "No actual smartphone",
+    "No order, product, attachment or supplier accounting status measured",
+    "No eBPF/function/file tracing in these samples"
+  ],
+  "http_metadata": [
+    {
+      "timestamp_ns": 7943062643920,
+      "method": "POST",
+      "path": "/web/database/create",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 7943168326117,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 7943203400667,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8085959049305,
+      "method": "GET",
+      "path": "/web/login",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8085991191751,
+      "method": "GET",
+      "path": "/web/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086115210679,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086575998266,
+      "method": "POST",
+      "path": "/web/login",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 8086595347539,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086611662547,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086797951088,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086809026807,
+      "method": "GET",
+      "path": "/odoo/contacts",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8086869785012,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087020376298,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087058752384,
+      "method": "POST",
+      "path": "/web/action/load",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087065417055,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087100466913,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087136638961,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087204941483,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087366184076,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/onchange",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087422372303,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087484930399,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/onchange",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087527028343,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_save",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087568387251,
+      "method": "POST",
+      "path": "/mail/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087572781059,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087653048865,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_save",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087681742338,
+      "method": "POST",
+      "path": "/mail/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8087687459129,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8116242642796,
+      "method": "GET",
+      "path": "/web/login",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8116281807298,
+      "method": "GET",
+      "path": "/web/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8116429825573,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8116930495174,
+      "method": "POST",
+      "path": "/web/login",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 8116969127825,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8116995177198,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117192871806,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117213270123,
+      "method": "GET",
+      "path": "/odoo/contacts",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117269280087,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117424190200,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117450910023,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117480312774,
+      "method": "POST",
+      "path": "/web/action/load",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117520652399,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117564108414,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117655268994,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117771507006,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117876905689,
+      "method": "GET",
+      "path": "/web/login",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8117916061364,
+      "method": "GET",
+      "path": "/web/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118047722565,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118510744650,
+      "method": "POST",
+      "path": "/web/login",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 8118531839854,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118548226637,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118741538475,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118754264886,
+      "method": "GET",
+      "path": "/odoo/contacts",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118822726998,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118971119030,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8118991116455,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119019761117,
+      "method": "POST",
+      "path": "/web/action/load",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119058246974,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119096724850,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119240863704,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119370417453,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119445120609,
+      "method": "GET",
+      "path": "/web/login",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119478487356,
+      "method": "GET",
+      "path": "/web/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8119589851254,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120061834601,
+      "method": "POST",
+      "path": "/web/login",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 8120079497198,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120099970011,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120293917667,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120303605570,
+      "method": "GET",
+      "path": "/odoo/contacts",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120366717481,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120517070246,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120554551057,
+      "method": "POST",
+      "path": "/web/action/load",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120560405061,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120601990488,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8120654357398,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8152388305162,
+      "method": "GET",
+      "path": "/web/login",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8152425306671,
+      "method": "GET",
+      "path": "/web/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8152547323132,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153037250347,
+      "method": "POST",
+      "path": "/web/login",
+      "status": 303
+    },
+    {
+      "timestamp_ns": 8153056833105,
+      "method": "GET",
+      "path": "/odoo",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153075170352,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153263369317,
+      "method": "GET",
+      "path": "/web/webclient/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153276175129,
+      "method": "GET",
+      "path": "/odoo/contacts",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153340265977,
+      "method": "GET",
+      "path": "/web/webclient/load_menus",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153498799411,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153536374483,
+      "method": "POST",
+      "path": "/web/action/load",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153541395362,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153572875875,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153619838524,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153815056177,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_search_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8153987562454,
+      "method": "POST",
+      "path": "/web/dataset/call_kw/res.partner/web_read",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8154032689468,
+      "method": "POST",
+      "path": "/mail/{route}/{route}",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8154036667977,
+      "method": "POST",
+      "path": "/mail/data",
+      "status": 200
+    },
+    {
+      "timestamp_ns": 8154084837802,
+      "method": "GET",
+      "path": "/web/bundle/{resource}",
+      "status": 200
+    }
+  ]
+}

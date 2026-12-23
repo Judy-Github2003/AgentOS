@@ -1,0 +1,122 @@
+{
+  "instances": {
+    "p0-primary": {
+      "supervisor": {
+        "pid": 6072,
+        "starttime": "58670",
+        "rss_kib": 21164,
+        "cpu_ticks": 3,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "xvfb": {
+        "pid": 6078,
+        "starttime": "58686",
+        "rss_kib": 21512,
+        "cpu_ticks": 2,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "dbus": {
+        "pid": 6082,
+        "starttime": "58696",
+        "rss_kib": 5312,
+        "cpu_ticks": 0,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "atspi_launcher": {
+        "pid": 6087,
+        "starttime": "58697",
+        "rss_kib": 7752,
+        "cpu_ticks": 0,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "openbox": {
+        "pid": 6109,
+        "starttime": "58698",
+        "rss_kib": 18984,
+        "cpu_ticks": 1,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "gtk": {
+        "pid": 6121,
+        "starttime": "58730",
+        "rss_kib": 142276,
+        "cpu_ticks": 21,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "observer": {
+        "pid": 6122,
+        "starttime": "58730",
+        "rss_kib": 37468,
+        "cpu_ticks": 10,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      }
+    },
+    "p0-isolation": {
+      "supervisor": {
+        "pid": 6233,
+        "starttime": "58839",
+        "rss_kib": 21276,
+        "cpu_ticks": 6,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "xvfb": {
+        "pid": 6235,
+        "starttime": "58862",
+        "rss_kib": 21292,
+        "cpu_ticks": 3,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "dbus": {
+        "pid": 6239,
+        "starttime": "58873",
+        "rss_kib": 5256,
+        "cpu_ticks": 0,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "atspi_launcher": {
+        "pid": 6244,
+        "starttime": "58874",
+        "rss_kib": 7732,
+        "cpu_ticks": 0,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "openbox": {
+        "pid": 6266,
+        "starttime": "58876",
+        "rss_kib": 18944,
+        "cpu_ticks": 3,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "gtk": {
+        "pid": 6274,
+        "starttime": "58920",
+        "rss_kib": 142612,
+        "cpu_ticks": 23,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      },
+      "observer": {
+        "pid": 6275,
+        "starttime": "58920",
+        "rss_kib": 37448,
+        "cpu_ticks": 10,
+        "idle_cpu_percent_of_one_core": 0.0,
+        "reclaimed": true
+      }
+    }
+  },
+  "idle_interval_s": 2.0,
+  "cleanup_errors": []
+}

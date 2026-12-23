@@ -1,0 +1,17 @@
+*.sh text eol=lf
+*.py text eol=lf
+docs/discovery/evidence/*.json text eol=lf
+probes/** text eol=lf
+adapters/odoo-lab/** text eol=lf
+docs/discovery/P1/**/*.json text eol=lf
+docs/discovery/P1/*.md text eol=lf
+docs/discovery/P1/**/*.md text eol=lf
+docs/discovery/P1/blind/*.txt text eol=lf
+docs/discovery/P1/blind/*.png binary
+adapters/dolibarr-p1/** text eol=lf
+adapters/odoo-p1/** text eol=lf
+runtime/** text eol=lf
+correlation/** text eol=lf
+observers/p1/** text eol=lf
+lab/p1-dolibarr/** text eol=lf
+sdk/python/** text eol=lf

@@ -1,0 +1,385 @@
+{
+  "schema": "agentos.p1.field-experiment.v1",
+  "run": "field-20a567347b06",
+  "started_utc": "2026-12-11T07:27:44.250552+00:00",
+  "erp_instance_id": "odoo-p1",
+  "entity": "Supplier",
+  "native_id": 37,
+  "standard_id": "urn:agentos:lab:odoo-p1:Supplier:37",
+  "changed_field": "city",
+  "control_fields": [
+    "id",
+    "name",
+    "supplier_rank"
+  ],
+  "writer": "buyer via official XML-RPC",
+  "observer": "separate reader via XML-RPC and Chromium plus read-only SQL",
+  "scope": "Only this generated local record; automatic ERP audit fields may also change.",
+  "erp_file_events": {
+    "status": "unavailable",
+    "reason": "No filesystem event observer was attached."
+  },
+  "steps": [
+    {
+      "experiment_id": "field-20a567347b06-1",
+      "before": {
+        "utc": "2026-12-11T07:27:47.140771+00:00",
+        "experiment_id": "field-20a567347b06-1",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Anchor"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-1",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Anchor"
+            }
+          ]
+        }
+      },
+      "single_field_write": {
+        "model": "res.partner",
+        "id": 37,
+        "values": {
+          "city": "P1 Delta One"
+        }
+      },
+      "issued_utc": "2026-12-11T07:27:47.140799+00:00",
+      "after": {
+        "utc": "2026-12-11T07:27:47.839806+00:00",
+        "experiment_id": "field-20a567347b06-1",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta One",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta One",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Delta One"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-1",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Delta One"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "field-20a567347b06-2",
+      "before": {
+        "utc": "2026-12-11T07:27:48.506228+00:00",
+        "experiment_id": "field-20a567347b06-2",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta One",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta One",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Delta One"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-2",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Delta One"
+            }
+          ]
+        }
+      },
+      "single_field_write": {
+        "model": "res.partner",
+        "id": 37,
+        "values": {
+          "city": "P1 Anchor"
+        }
+      },
+      "issued_utc": "2026-12-11T07:27:48.506242+00:00",
+      "after": {
+        "utc": "2026-12-11T07:27:49.238989+00:00",
+        "experiment_id": "field-20a567347b06-2",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Anchor"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-2",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Anchor"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "field-20a567347b06-3",
+      "before": {
+        "utc": "2026-12-11T07:27:49.906729+00:00",
+        "experiment_id": "field-20a567347b06-3",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Anchor"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-3",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Anchor"
+            }
+          ]
+        }
+      },
+      "single_field_write": {
+        "model": "res.partner",
+        "id": 37,
+        "values": {
+          "city": "P1 Delta Two"
+        }
+      },
+      "issued_utc": "2026-12-11T07:27:49.906743+00:00",
+      "after": {
+        "utc": "2026-12-11T07:27:50.567034+00:00",
+        "experiment_id": "field-20a567347b06-3",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta Two",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta Two",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Delta Two"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-3",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Delta Two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "field-20a567347b06-4",
+      "before": {
+        "utc": "2026-12-11T07:27:51.194590+00:00",
+        "experiment_id": "field-20a567347b06-4",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta Two",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Delta Two",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Delta Two"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-4",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Delta Two"
+            }
+          ]
+        }
+      },
+      "single_field_write": {
+        "model": "res.partner",
+        "id": 37,
+        "values": {
+          "city": "P1 Anchor"
+        }
+      },
+      "issued_utc": "2026-12-11T07:27:51.194602+00:00",
+      "after": {
+        "utc": "2026-12-11T07:27:51.898284+00:00",
+        "experiment_id": "field-20a567347b06-4",
+        "official_api": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "sql_readonly": {
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor",
+          "supplier_rank": 1
+        },
+        "browser": {
+          "page_path": "/odoo/res.partner/37",
+          "dom": {
+            "name": "P1 Field field-20a567347b06",
+            "city": "P1 Anchor"
+          },
+          "business_responses": [
+            {
+              "method": "POST",
+              "path": "/web/dataset/call_kw/res.partner/web_read",
+              "http_status": 200,
+              "experiment_header": "field-20a567347b06-4",
+              "rpc_request_id": 2,
+              "id": 37,
+              "name": "P1 Field field-20a567347b06",
+              "city": "P1 Anchor"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "baseline": {
+    "utc": "2026-12-11T07:27:46.464138+00:00",
+    "experiment_id": "field-20a567347b06-baseline",
+    "official_api": {
+      "id": 37,
+      "name": "P1 Field field-20a567347b06",
+      "city": "P1 Anchor",
+      "supplier_rank": 1
+    },
+    "sql_readonly": {
+      "id": 37,
+      "name": "P1 Field field-20a567347b06",
+      "city": "P1 Anchor",
+      "supplier_rank": 1
+    },
+    "browser": {
+      "page_path": "/odoo/res.partner/37",
+      "dom": {
+        "name": "P1 Field field-20a567347b06",
+        "city": "P1 Anchor"
+      },
+      "business_responses": [
+        {
+          "method": "POST",
+          "path": "/web/dataset/call_kw/res.partner/web_read",
+          "http_status": 200,
+          "experiment_header": "field-20a567347b06-baseline",
+          "rpc_request_id": 2,
+          "id": 37,
+          "name": "P1 Field field-20a567347b06",
+          "city": "P1 Anchor"
+        }
+      ]
+    }
+  },
+  "restored": true,
+  "finished_utc": "2026-12-11T07:27:51.932878+00:00"
+}

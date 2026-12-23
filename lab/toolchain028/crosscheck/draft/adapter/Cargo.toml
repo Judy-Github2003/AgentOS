@@ -1,0 +1,5 @@
+[package]
+name = "generated-acp-adapter"
+version = "0.2.8"
+edition = "2024"
+publish = false

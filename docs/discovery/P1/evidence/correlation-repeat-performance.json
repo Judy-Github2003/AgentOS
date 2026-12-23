@@ -1,0 +1,182 @@
+{
+  "sha256_raw": "a1c87f63f3aa98d26d4f3b7b70b172b2cf6342a948dc34aa3c463a87db5dd30b",
+  "case": "P00001 read",
+  "modes": {
+    "baseline": {
+      "n": 200,
+      "target_us": {
+        "p50": 48.843,
+        "p95": 124.482
+      },
+      "event_delivery_us": {
+        "p50": null,
+        "p95": null
+      },
+      "handler_us": {
+        "p50": null,
+        "p95": null
+      },
+      "producer_to_store_us": {
+        "p50": null,
+        "p95": null
+      },
+      "expected": 0,
+      "received": 0,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 81.6113,
+      "target_peak_rss_kib": 3296,
+      "observer_mean_cpu_seconds_per_session": null,
+      "observer_peak_rss_kib": null,
+      "kernel_counters": {},
+      "negative_operations": 10
+    },
+    "ebpf": {
+      "n": 200,
+      "target_us": {
+        "p50": 37.399,
+        "p95": 77.362
+      },
+      "event_delivery_us": {
+        "p50": 39.161,
+        "p95": 108.204
+      },
+      "handler_us": {
+        "p50": 1.957,
+        "p95": 5.404
+      },
+      "producer_to_store_us": {
+        "p50": 41.446,
+        "p95": 114.513
+      },
+      "expected": 400,
+      "received": 400,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 61.243715,
+      "target_peak_rss_kib": 3248,
+      "observer_mean_cpu_seconds_per_session": 0.32911599999999996,
+      "observer_peak_rss_kib": 187104,
+      "kernel_counters": {
+        "file": 200,
+        "net": 200
+      },
+      "negative_operations": 10
+    },
+    "uprobe": {
+      "n": 200,
+      "target_us": {
+        "p50": 81.446,
+        "p95": 316.602
+      },
+      "event_delivery_us": {
+        "p50": 59.517,
+        "p95": 180.237
+      },
+      "handler_us": {
+        "p50": 3.643,
+        "p95": 11.134
+      },
+      "producer_to_store_us": {
+        "p50": 64.194,
+        "p95": 188.378
+      },
+      "expected": 400,
+      "received": 400,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 128.707095,
+      "target_peak_rss_kib": 3468,
+      "observer_mean_cpu_seconds_per_session": 0.3695545,
+      "observer_peak_rss_kib": 187944,
+      "kernel_counters": {
+        "entry": 200,
+        "exit": 200
+      },
+      "negative_operations": 10
+    },
+    "ld": {
+      "n": 200,
+      "target_us": {
+        "p50": 54.565,
+        "p95": 152.95
+      },
+      "event_delivery_us": {
+        "p50": 28.013,
+        "p95": 65.727
+      },
+      "handler_us": {
+        "p50": 2.083,
+        "p95": 5.076
+      },
+      "producer_to_store_us": {
+        "p50": 30.389,
+        "p95": 68.687
+      },
+      "expected": 200,
+      "received": 200,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 82.133375,
+      "target_peak_rss_kib": 3524,
+      "observer_mean_cpu_seconds_per_session": null,
+      "observer_peak_rss_kib": null,
+      "kernel_counters": {},
+      "negative_operations": 10
+    },
+    "multi": {
+      "n": 200,
+      "target_us": {
+        "p50": 85.253,
+        "p95": 161.193
+      },
+      "event_delivery_us": {
+        "p50": 47.348,
+        "p95": 134.323
+      },
+      "handler_us": {
+        "p50": 2.192,
+        "p95": 6.747
+      },
+      "producer_to_store_us": {
+        "p50": 49.741,
+        "p95": 138.002
+      },
+      "expected": 1000,
+      "received": 1000,
+      "missing": 0,
+      "duplicates": 0,
+      "unexpected": 0,
+      "wrong_process": 0,
+      "target_cpu_us_per_op": 106.712355,
+      "target_peak_rss_kib": 3544,
+      "observer_mean_cpu_seconds_per_session": 0.394381,
+      "observer_peak_rss_kib": 190028,
+      "kernel_counters": {
+        "file": 200,
+        "net": 200,
+        "entry": 200,
+        "exit": 200
+      },
+      "negative_operations": 10
+    }
+  },
+  "joint_total_ms": {
+    "p50": 60.984926,
+    "p95": 79.488782
+  },
+  "cdp_http_ms": {
+    "p50": 16.838999999890802,
+    "p95": 25.314000002254033
+  },
+  "server_receipts": 100,
+  "kernel_diagnostics": []
+}

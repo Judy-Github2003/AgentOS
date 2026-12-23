@@ -1,0 +1,72 @@
+{
+  "sampled_utc": "2026-12-11T06:51:06.732992+00:00",
+  "component": "Frida Gum 17.31.1, embedded official linux-x86_64 devkit",
+  "source_sha256": "4f4a49a7db59d1434c713497b225c787b1c4fc7c1e9794c827a3124774240d2c",
+  "exe_sha256": "5983f2fa98a016805b63190caaddd93b5356593ac72349f805eba10c6f4ed8c0",
+  "uid": 1000,
+  "pid_input": false,
+  "external_process_attachment": false,
+  "unknown_arg_rejected": true,
+  "samples": [
+    {
+      "modules": 6,
+      "own_module": true,
+      "entries": 3,
+      "returns": [
+        7,
+        13,
+        22
+      ],
+      "known_bytes": 24,
+      "detach_verified": true
+    },
+    {
+      "modules": 6,
+      "own_module": true,
+      "entries": 3,
+      "returns": [
+        7,
+        13,
+        22
+      ],
+      "known_bytes": 24,
+      "detach_verified": true
+    },
+    {
+      "modules": 6,
+      "own_module": true,
+      "entries": 3,
+      "returns": [
+        7,
+        13,
+        22
+      ],
+      "known_bytes": 24,
+      "detach_verified": true
+    },
+    {
+      "modules": 6,
+      "own_module": true,
+      "entries": 3,
+      "returns": [
+        7,
+        13,
+        22
+      ],
+      "known_bytes": 24,
+      "detach_verified": true
+    },
+    {
+      "modules": 6,
+      "own_module": true,
+      "entries": 3,
+      "returns": [
+        7,
+        13,
+        22
+      ],
+      "known_bytes": 24,
+      "detach_verified": true
+    }
+  ]
+}

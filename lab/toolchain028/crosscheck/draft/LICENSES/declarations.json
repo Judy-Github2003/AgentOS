@@ -1,0 +1,12 @@
+[
+  {
+    "component": "agentos-kanboard",
+    "identifier": "NOASSERTION",
+    "source": "adapters/kanboard-028/Cargo.toml and Cargo.lock"
+  },
+  {
+    "component": "Kanboard",
+    "identifier": "NOASSERTION",
+    "source": "Local Kanboard 1.2.58 test target, not redistributed here."
+  }
+]

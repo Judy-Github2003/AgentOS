@@ -1,0 +1,9 @@
+[package]
+name = "agentos-online-stock"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.157"
+sha2 = "0.10"

@@ -1,0 +1,4 @@
+    Blocking waiting for file lock on build directory
+   Compiling agentos-studio v0.2.8 (~\.codex\worktrees\agentos-0.2.8-tool-center\agentos\offline\studio)
+    Finished `release` profile [optimized] target(s) in 25.08s
+

@@ -1,0 +1,9 @@
+{
+  "manifest_version":3,
+  "version":"0.2.8",
+  "name":"AgentOS · Kanboard 隔离只读实验",
+  "permissions":["storage"],
+  "host_permissions":["http://127.0.0.1/*"],
+  "background":{"service_worker":"worker.js"},
+  "content_scripts":[{"matches":["http://127.0.0.1/*"],"js":["scope.js","reader.js"],"all_frames":false,"run_at":"document_idle"}]
+}

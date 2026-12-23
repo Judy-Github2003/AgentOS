@@ -1,0 +1,16 @@
+[package]
+name="agentos-windows-host"
+version="0.2.0"
+edition="2024"
+publish=false
+[dependencies]
+serde_json="1"
+sha2="0.10"
+ed25519-dalek="2"
+hex="0.4"
+[[bin]]
+name="agentos"
+path="src/cli.rs"
+[[bin]]
+name="agentosd"
+path="src/daemon.rs"

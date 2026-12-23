@@ -1,0 +1,62 @@
+{
+  "mcp": {
+    "protocol_version": "2025-11-25",
+    "tool_names": [
+      "system.info",
+      "desktop.screenshot",
+      "window.list",
+      "element.tree",
+      "element.inspect",
+      "element.position",
+      "element.invoke",
+      "element.set_value",
+      "input.click",
+      "input.type",
+      "event.read",
+      "event.wait"
+    ],
+    "server": "agentos-p0"
+  },
+  "contract_version": "agentos.p0.v1",
+  "observed_info_keys": [
+    "arch",
+    "backend",
+    "capabilities",
+    "contract_version",
+    "display_height",
+    "display_width",
+    "kernel_release",
+    "limits",
+    "os_id",
+    "os_version",
+    "stream_id"
+  ],
+  "verified_display": {
+    "width": 1280,
+    "height": 800
+  },
+  "calls": [
+    "initialize",
+    "tools/list",
+    "system.info"
+  ],
+  "private_xvfb": true,
+  "instance_id": "p1-compat",
+  "call_elapsed_us": 5582,
+  "cleanup": {
+    "phase": "stopped",
+    "running": false,
+    "live_private_processes": 0
+  },
+  "utc": "2026-12-11T07:34:11.242484+00:00",
+  "source": "P0 mcp/agentos_server.py and tests/mcp_smoke.py open_probe",
+  "mutating_mcp_calls": 0,
+  "independent_repeat": {
+    "observed_width": 1280,
+    "observed_height": 800,
+    "contract": "agentos.p0.v1",
+    "elapsed_us": 4655,
+    "live_private_processes_after_stop": 0,
+    "utc": "2026-12-11T07:37:33.165643+00:00"
+  }
+}

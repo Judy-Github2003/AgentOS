@@ -1,0 +1,8 @@
+[package]
+name = "agentos-ebpf-user-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rbpf = {version = "=0.4.3", default-features = false}

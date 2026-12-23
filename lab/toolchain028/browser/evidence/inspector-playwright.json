@@ -1,0 +1,22 @@
+{
+  "run": "1bde0a2a-b855-49cf-b131-c28a499de590",
+  "at": "2026-12-13T09:49:14.234Z",
+  "node": "24.20.0",
+  "inspector": {
+    "path": "inspect\\node_modules\\@modelcontextprotocol\\inspector\\clients\\launcher\\build\\index.js",
+    "version": "2.13.0",
+    "sha256": "aa1a138e2ea9da44f00965a19eb36eabe8f1f37470fc8b65c076d91411fd21e0"
+  },
+  "playwright": {
+    "path": "fast\\node_modules\\@playwright\\mcp\\cli.js",
+    "version": "Version 0.0.87",
+    "sha256": "70dab09ab9a5bc1943fb78e2655f00af7349f9931073833919f19c5d7d786ad6"
+  },
+  "server": "Playwright MCP, isolated profile",
+  "count": 25,
+  "methods": [
+    "tools/list",
+    "tools/call browser_tabs action=list"
+  ],
+  "onlyBlankOrEmpty": true
+}

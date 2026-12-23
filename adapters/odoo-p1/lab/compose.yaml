@@ -1,0 +1,53 @@
+name: agentos-p1-odoo
+services:
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    restart: "no"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap
+    secrets: [bootstrap, odoo_db]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-lab.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    networks: [dbnet]
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 128
+  odoo:
+    image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
+    restart: "no"
+    environment:
+      HOST: db
+      PORT: "5432"
+      USER: odoo
+      PASSWORD_FILE: /run/secrets/odoo_db
+    secrets: [odoo_db]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:18189:8069"]
+    command: ["odoo", "-d", "agentos_p1", "--db-filter=^agentos_p1$$", "--no-database-list", "--max-cron-threads=0"]
+    volumes: [odoo_data:/var/lib/odoo]
+    networks: [dbnet, entry]
+    mem_limit: 1900m
+    cpus: 2
+    pids_limit: 200
+volumes:
+  pgdata: {}
+  odoo_data: {}
+networks:
+  dbnet:
+    internal: true
+  entry: {}
+secrets:
+  bootstrap:
+    file: ./private/pg-bootstrap
+  odoo_db:
+    file: ./private/odoo-db

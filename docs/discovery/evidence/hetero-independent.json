@@ -1,0 +1,23 @@
+{
+  "compared_at_utc": "2026-12-11T06:53:00.981893+00:00",
+  "frozen_sha256": "4856120e82dae24c28d5b2f044ed661c1c76f1ec1a9f5310d91aefbfab5916a5",
+  "all_match": true,
+  "fresh_independent_reads": {
+    "dolibarr": {
+      "source": "dedicated PostgreSQL llx_societe",
+      "php_runtime": "8.5.13",
+      "code": "CU2612-00001",
+      "name": "AgentOS Lab Customer"
+    },
+    "ofbiz": {
+      "source": "release image /ofbiz/applications/datamodel/data/demo/OrderDemoData.xml (upstream seeded ground truth)",
+      "id": "DemoCustomer",
+      "name": "Demo Customer"
+    },
+    "goeasyerp": {
+      "source": "dedicated PostgreSQL AgentOSGoLab$G_L_Account",
+      "number": "91001",
+      "name": "AgentOS lab clearing"
+    }
+  }
+}

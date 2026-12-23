@@ -1,0 +1,56 @@
+{
+  "utc": "2026-12-11T07:36:11.522348+00:00",
+  "fixture": "isolated offline counting mock",
+  "role": "buyer",
+  "erp_connection": false,
+  "runtime_sha256": "5c9a268085ab996923b5c9fe7be1b6997d1b5aef0f5e17f7315b09a17d361555",
+  "same_key_different_operation": {
+    "code": "operation_conflict",
+    "foreign_result_returned": false,
+    "original_replay_equals_receipt": true,
+    "local_writes": 1
+  },
+  "malformed_or_failed_child": [
+    {
+      "case": "incomplete-ok",
+      "initial_state": "UNKNOWN",
+      "replayed_state": "UNKNOWN",
+      "persisted_state": "UNKNOWN",
+      "local_write_dispatches": 1
+    },
+    {
+      "case": "missing-id",
+      "initial_state": "UNKNOWN",
+      "replayed_state": "UNKNOWN",
+      "persisted_state": "UNKNOWN",
+      "local_write_dispatches": 1
+    },
+    {
+      "case": "nonzero-after-stdout",
+      "initial_state": "UNKNOWN",
+      "replayed_state": "UNKNOWN",
+      "persisted_state": "UNKNOWN",
+      "local_write_dispatches": 1
+    }
+  ],
+  "rejections": {
+    "business_refusal_state": "FAILED",
+    "local_writes_after_business_refusal": 0,
+    "same_key_repeat_extra_dispatches": 0,
+    "gateway_codes": [
+      "forbidden",
+      "unsupported",
+      "invalid_arguments",
+      "operation_conflict"
+    ],
+    "gateway_rejection_dispatches": 0
+  },
+  "persisted_counts": {
+    "CONFIRMED": 1,
+    "FAILED": 1,
+    "UNKNOWN": 3
+  },
+  "simulated_dispatches": 5,
+  "simulated_writes": 4,
+  "passed": true
+}

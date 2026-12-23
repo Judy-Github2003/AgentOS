@@ -1,0 +1,2747 @@
+{
+  "generated_utc": "2026-12-11T07:02:52.386923+00:00",
+  "target": {
+    "origin": "loopback:18069",
+    "database": "agentos_lab",
+    "id": 6,
+    "name": "AgentOS P0 Vendor 20261211",
+    "city": "P0 Harbor"
+  },
+  "iterations_per_route": 20,
+  "order": "ABCD rotated per round",
+  "quantile": "nearest rank",
+  "timing": "ns monotonic, cumulative milestones since per-route I/O start excluding worker imports; wall_launch_to_exit_ns includes full harness worker",
+  "results": {
+    "A": {
+      "arms": {
+        "\u6b63\u5e38": {
+          "n": 10,
+          "correct": 0,
+          "attempt_p50_p95_ms": [
+            4505.55,
+            11677.82
+          ],
+          "success_p50_p95_ms": null,
+          "whole_worker_p50_p95_ms": [
+            4670.77,
+            11795.87
+          ]
+        },
+        "\u7ea0\u9519": {
+          "n": 10,
+          "correct": 0,
+          "attempt_p50_p95_ms": [
+            4582.48,
+            12036.82
+          ],
+          "success_p50_p95_ms": null,
+          "whole_worker_p50_p95_ms": [
+            4753.38,
+            12164.98
+          ]
+        }
+      },
+      "stages_ms": {
+        "launch": [
+          314.65,
+          387.22
+        ],
+        "authenticate": [
+          1447.26,
+          1637.4
+        ],
+        "list_ready": [
+          1402.42,
+          1541.0
+        ],
+        "find": [
+          985.03,
+          1105.64
+        ],
+        "click": [
+          16.32,
+          22.18
+        ],
+        "detail": [
+          130.8,
+          176.6
+        ],
+        "finish": [
+          249.98,
+          305.54
+        ]
+      },
+      "recovery_interval_ms": [
+        1132.92,
+        1238.28
+      ],
+      "container": {
+        "odoo": {
+          "mean_cpu_cores": 0.1425,
+          "peak_mib": 411.52
+        },
+        "db": {
+          "mean_cpu_cores": 0.0406,
+          "peak_mib": 217.3
+        }
+      }
+    },
+    "B": {
+      "arms": {
+        "\u6b63\u5e38": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            2265.92,
+            2408.52
+          ],
+          "success_p50_p95_ms": [
+            2265.92,
+            2408.52
+          ],
+          "whole_worker_p50_p95_ms": [
+            2434.6,
+            2594.1
+          ]
+        },
+        "\u7ea0\u9519": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            2196.32,
+            2513.43
+          ],
+          "success_p50_p95_ms": [
+            2196.32,
+            2513.43
+          ],
+          "whole_worker_p50_p95_ms": [
+            2349.03,
+            2706.87
+          ]
+        }
+      },
+      "stages_ms": {
+        "launch": [
+          317.91,
+          367.83
+        ],
+        "authenticate": [
+          1061.09,
+          1151.35
+        ],
+        "list_ready": [
+          479.36,
+          530.15
+        ],
+        "find": [
+          120.67,
+          164.63
+        ],
+        "click": [
+          59.58,
+          105.81
+        ],
+        "detail": [
+          213.98,
+          265.21
+        ],
+        "finish": [
+          0.03,
+          0.04
+        ]
+      },
+      "recovery_interval_ms": [
+        366.1,
+        476.78
+      ],
+      "container": {
+        "odoo": {
+          "mean_cpu_cores": 0.3231,
+          "peak_mib": 411.95
+        },
+        "db": {
+          "mean_cpu_cores": 0.0798,
+          "peak_mib": 215.8
+        }
+      }
+    },
+    "C": {
+      "arms": {
+        "\u6b63\u5e38": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            395.49,
+            838.56
+          ],
+          "success_p50_p95_ms": [
+            395.49,
+            838.56
+          ],
+          "whole_worker_p50_p95_ms": [
+            827.91,
+            1302.08
+          ]
+        },
+        "\u7ea0\u9519": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            399.02,
+            462.7
+          ],
+          "success_p50_p95_ms": [
+            399.02,
+            462.7
+          ],
+          "whole_worker_p50_p95_ms": [
+            825.22,
+            1018.53
+          ]
+        }
+      },
+      "stages_ms": {
+        "authenticate": [
+          378.38,
+          434.09
+        ],
+        "list_ready": [
+          1.11,
+          1.37
+        ],
+        "query_verify": [
+          18.04,
+          356.01
+        ]
+      },
+      "recovery_interval_ms": [
+        18.09,
+        27.12
+      ],
+      "container": {
+        "odoo": {
+          "mean_cpu_cores": 0.4695,
+          "peak_mib": 410.03
+        },
+        "db": {
+          "mean_cpu_cores": 0.0256,
+          "peak_mib": 212.73
+        }
+      }
+    },
+    "D": {
+      "arms": {
+        "\u6b63\u5e38": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            389.85,
+            452.44
+          ],
+          "success_p50_p95_ms": [
+            389.85,
+            452.44
+          ],
+          "whole_worker_p50_p95_ms": [
+            459.97,
+            530.18
+          ]
+        },
+        "\u7ea0\u9519": {
+          "n": 10,
+          "correct": 10,
+          "attempt_p50_p95_ms": [
+            398.32,
+            463.68
+          ],
+          "success_p50_p95_ms": [
+            398.32,
+            463.68
+          ],
+          "whole_worker_p50_p95_ms": [
+            468.27,
+            549.52
+          ]
+        }
+      },
+      "stages_ms": {
+        "authenticate": [
+          375.76,
+          430.98
+        ],
+        "query_verify": [
+          16.61,
+          34.18
+        ]
+      },
+      "recovery_interval_ms": [
+        28.91,
+        36.44
+      ],
+      "container": {
+        "odoo": {
+          "mean_cpu_cores": 0.7967,
+          "peak_mib": 410.36
+        },
+        "db": {
+          "mean_cpu_cores": 0.0561,
+          "peak_mib": 212.84
+        }
+      }
+    }
+  },
+  "component_timing_ms": {
+    "aria_snapshot_ns": [
+      7.28,
+      8.43
+    ],
+    "city_locator_and_read_ns": [
+      1.53,
+      1.84
+    ],
+    "screenshot_ns": [
+      33.67,
+      40.55
+    ],
+    "tesseract_and_validate_ns": [
+      175.49,
+      190.31
+    ]
+  },
+  "raw": [
+    {
+      "browser_ready": 376045606,
+      "authenticated": 1890237953,
+      "view_ready": 3356024085,
+      "row_found": 4328974369,
+      "row_clicked": 4345115592,
+      "detail_ready": 4465777438,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4711266830,
+      "route": "A",
+      "iteration": 0,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4918499813,
+      "service_cgroup": {
+        "duration_s": 4.918874663,
+        "sample_count": 21,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 849067,
+            "peak_memory_current_bytes": 429338624
+          },
+          "db": {
+            "cpu_usec_delta": 265194,
+            "peak_memory_current_bytes": 222474240
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 324913982,
+      "authenticated": 1426180403,
+      "view_ready": 1904718938,
+      "row_found": 2059166158,
+      "row_clicked": 2164030855,
+      "detail_ready": 2408499183,
+      "ok": true,
+      "total_ns": 2408524933,
+      "route": "B",
+      "iteration": 0,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2566261325,
+      "service_cgroup": {
+        "duration_s": 2.566336112,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 856779,
+            "peak_memory_current_bytes": 430665728
+          },
+          "db": {
+            "cpu_usec_delta": 173582,
+            "peak_memory_current_bytes": 218877952
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 387974957,
+      "view_ready": 389267544,
+      "total_ns": 745282481,
+      "ok": true,
+      "route": "C",
+      "iteration": 0,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 1213887551,
+      "service_cgroup": {
+        "duration_s": 1.213983376,
+        "sample_count": 6,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 700796,
+            "peak_memory_current_bytes": 429080576
+          },
+          "db": {
+            "cpu_usec_delta": 13716,
+            "peak_memory_current_bytes": 215687168
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 364402082,
+      "total_ns": 379965710,
+      "ok": true,
+      "route": "D",
+      "iteration": 0,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 450692479,
+      "service_cgroup": {
+        "duration_s": 0.450748676,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 362108,
+            "peak_memory_current_bytes": 430071808
+          },
+          "db": {
+            "cpu_usec_delta": 72430,
+            "peak_memory_current_bytes": 217128960
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 317910054,
+      "authenticated": 1415465476,
+      "view_ready": 1955201040,
+      "row_found": 2075867831,
+      "row_clicked": 2184017739,
+      "detail_ready": 2428497632,
+      "recovery": 473322680,
+      "ok": true,
+      "total_ns": 2428525672,
+      "route": "B",
+      "iteration": 1,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2584356161,
+      "service_cgroup": {
+        "duration_s": 2.584402989,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 812878,
+            "peak_memory_current_bytes": 430845952
+          },
+          "db": {
+            "cpu_usec_delta": 180708,
+            "peak_memory_current_bytes": 218161152
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 418054769,
+      "view_ready": 419100213,
+      "total_ns": 442440018,
+      "ok": true,
+      "recovery": 23340419,
+      "route": "C",
+      "iteration": 1,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 909105740,
+      "service_cgroup": {
+        "duration_s": 0.909175135,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 411253,
+            "peak_memory_current_bytes": 428486656
+          },
+          "db": {
+            "cpu_usec_delta": 14687,
+            "peak_memory_current_bytes": 215666688
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 397731507,
+      "total_ns": 431912663,
+      "ok": true,
+      "recovery": 34181599,
+      "route": "D",
+      "iteration": 1,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 518399648,
+      "service_cgroup": {
+        "duration_s": 0.518763654,
+        "sample_count": 4,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 402326,
+            "peak_memory_current_bytes": 429572096
+          },
+          "db": {
+            "cpu_usec_delta": 23281,
+            "peak_memory_current_bytes": 217161728
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 358918921,
+      "authenticated": 1857036064,
+      "view_ready": 2999279917,
+      "row_found": 3980680848,
+      "row_clicked": 3996145930,
+      "recovery": 1118364782,
+      "detail_ready": 4117647564,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4367629514,
+      "route": "A",
+      "iteration": 1,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4539755191,
+      "service_cgroup": {
+        "duration_s": 4.539735228,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 812914,
+            "peak_memory_current_bytes": 430288896
+          },
+          "db": {
+            "cpu_usec_delta": 245587,
+            "peak_memory_current_bytes": 217366528
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 382327713,
+      "view_ready": 383335823,
+      "total_ns": 403742566,
+      "ok": true,
+      "route": "C",
+      "iteration": 2,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 844125568,
+      "service_cgroup": {
+        "duration_s": 0.844235256,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 373410,
+            "peak_memory_current_bytes": 428290048
+          },
+          "db": {
+            "cpu_usec_delta": 14469,
+            "peak_memory_current_bytes": 215109632
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 375929348,
+      "total_ns": 391510608,
+      "ok": true,
+      "route": "D",
+      "iteration": 2,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 467332621,
+      "service_cgroup": {
+        "duration_s": 0.467416521,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 371285,
+            "peak_memory_current_bytes": 428777472
+          },
+          "db": {
+            "cpu_usec_delta": 73872,
+            "peak_memory_current_bytes": 216367104
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 340369843,
+      "authenticated": 1857625418,
+      "view_ready": 3297536088,
+      "row_found": 4249515227,
+      "row_clicked": 4266918455,
+      "detail_ready": 4392308117,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4631874979,
+      "route": "A",
+      "iteration": 2,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4801277417,
+      "service_cgroup": {
+        "duration_s": 4.801376049,
+        "sample_count": 21,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 831535,
+            "peak_memory_current_bytes": 430333952
+          },
+          "db": {
+            "cpu_usec_delta": 179994,
+            "peak_memory_current_bytes": 218378240
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 339488250,
+      "authenticated": 1400580732,
+      "view_ready": 1918511319,
+      "row_found": 2037193024,
+      "row_clicked": 2091738362,
+      "detail_ready": 2356949740,
+      "ok": true,
+      "total_ns": 2356983055,
+      "route": "B",
+      "iteration": 2,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2535867356,
+      "service_cgroup": {
+        "duration_s": 2.535975949,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 834254,
+            "peak_memory_current_bytes": 430624768
+          },
+          "db": {
+            "cpu_usec_delta": 245824,
+            "peak_memory_current_bytes": 219217920
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 369406351,
+      "total_ns": 398316841,
+      "ok": true,
+      "recovery": 28910774,
+      "route": "D",
+      "iteration": 3,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 468273691,
+      "service_cgroup": {
+        "duration_s": 0.468349442,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 375240,
+            "peak_memory_current_bytes": 428834816
+          },
+          "db": {
+            "cpu_usec_delta": 18706,
+            "peak_memory_current_bytes": 215810048
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 303079383,
+      "authenticated": 1498575077,
+      "view_ready": 2886046614,
+      "row_found": 3892470673,
+      "row_clicked": 3909723102,
+      "recovery": 1165803790,
+      "detail_ready": 4051853097,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4308899632,
+      "route": "A",
+      "iteration": 3,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4498982738,
+      "service_cgroup": {
+        "duration_s": 4.498983511,
+        "sample_count": 19,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 810720,
+            "peak_memory_current_bytes": 430051328
+          },
+          "db": {
+            "cpu_usec_delta": 238913,
+            "peak_memory_current_bytes": 217948160
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 302142962,
+      "authenticated": 1335908085,
+      "view_ready": 1743699963,
+      "row_found": 1916630817,
+      "row_clicked": 1958523571,
+      "detail_ready": 2174786604,
+      "recovery": 431118162,
+      "ok": true,
+      "total_ns": 2174820604,
+      "route": "B",
+      "iteration": 3,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2349032029,
+      "service_cgroup": {
+        "duration_s": 2.349126304,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 770144,
+            "peak_memory_current_bytes": 430759936
+          },
+          "db": {
+            "cpu_usec_delta": 165180,
+            "peak_memory_current_bytes": 218386432
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 434094285,
+      "view_ready": 435577271,
+      "total_ns": 462699282,
+      "ok": true,
+      "recovery": 27122218,
+      "route": "C",
+      "iteration": 3,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 896814551,
+      "service_cgroup": {
+        "duration_s": 0.896648789,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 430378,
+            "peak_memory_current_bytes": 428867584
+          },
+          "db": {
+            "cpu_usec_delta": 76122,
+            "peak_memory_current_bytes": 218890240
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 360399120,
+      "authenticated": 1997798106,
+      "view_ready": 3493233925,
+      "row_found": 4512253653,
+      "row_clicked": 4533840733,
+      "detail_ready": 4707211739,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 5005192303,
+      "route": "A",
+      "iteration": 4,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 5198461681,
+      "service_cgroup": {
+        "duration_s": 5.19854808,
+        "sample_count": 22,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 1962282,
+            "peak_memory_current_bytes": 431054848
+          },
+          "db": {
+            "cpu_usec_delta": 548831,
+            "peak_memory_current_bytes": 222420992
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 348888322,
+      "authenticated": 1465539392,
+      "view_ready": 1942196740,
+      "row_found": 2090897347,
+      "row_clicked": 2146861489,
+      "detail_ready": 2379694890,
+      "ok": true,
+      "total_ns": 2379707575,
+      "route": "B",
+      "iteration": 4,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2566464569,
+      "service_cgroup": {
+        "duration_s": 2.566586569,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 835677,
+            "peak_memory_current_bytes": 429944832
+          },
+          "db": {
+            "cpu_usec_delta": 179940,
+            "peak_memory_current_bytes": 223358976
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 379358224,
+      "view_ready": 380727355,
+      "total_ns": 838559553,
+      "ok": true,
+      "route": "C",
+      "iteration": 4,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 1302079573,
+      "service_cgroup": {
+        "duration_s": 1.302141017,
+        "sample_count": 7,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 808056,
+            "peak_memory_current_bytes": 429170688
+          },
+          "db": {
+            "cpu_usec_delta": 15150,
+            "peak_memory_current_bytes": 221872128
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 381314851,
+      "total_ns": 397373029,
+      "ok": true,
+      "route": "D",
+      "iteration": 4,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 477761881,
+      "service_cgroup": {
+        "duration_s": 0.477827088,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 377663,
+            "peak_memory_current_bytes": 428425216
+          },
+          "db": {
+            "cpu_usec_delta": 14112,
+            "peak_memory_current_bytes": 220643328
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 367831346,
+      "authenticated": 1519183829,
+      "view_ready": 2036651068,
+      "row_found": 2174431692,
+      "row_clicked": 2236577763,
+      "detail_ready": 2513405345,
+      "recovery": 476778065,
+      "ok": true,
+      "total_ns": 2513432959,
+      "route": "B",
+      "iteration": 5,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2706871253,
+      "service_cgroup": {
+        "duration_s": 2.706893098,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 907429,
+            "peak_memory_current_bytes": 430804992
+          },
+          "db": {
+            "cpu_usec_delta": 266321,
+            "peak_memory_current_bytes": 226279424
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 439631432,
+      "view_ready": 440892226,
+      "total_ns": 461945420,
+      "ok": true,
+      "recovery": 21053582,
+      "route": "C",
+      "iteration": 5,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 1018527381,
+      "service_cgroup": {
+        "duration_s": 1.018604892,
+        "sample_count": 6,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 428983,
+            "peak_memory_current_bytes": 428388352
+          },
+          "db": {
+            "cpu_usec_delta": 15472,
+            "peak_memory_current_bytes": 220790784
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 430984357,
+      "total_ns": 463684909,
+      "ok": true,
+      "recovery": 32701173,
+      "route": "D",
+      "iteration": 5,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 549523093,
+      "service_cgroup": {
+        "duration_s": 0.549916144,
+        "sample_count": 4,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 435918,
+            "peak_memory_current_bytes": 429379584
+          },
+          "db": {
+            "cpu_usec_delta": 22700,
+            "peak_memory_current_bytes": 221114368
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 357238865,
+      "authenticated": 1789944866,
+      "view_ready": 3330946851,
+      "row_found": 4370450955,
+      "row_clicked": 4392635841,
+      "recovery": 1238281725,
+      "detail_ready": 4569231800,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4874771348,
+      "route": "A",
+      "iteration": 5,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 5064533837,
+      "service_cgroup": {
+        "duration_s": 5.064477092,
+        "sample_count": 22,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 891846,
+            "peak_memory_current_bytes": 430616576
+          },
+          "db": {
+            "cpu_usec_delta": 263672,
+            "peak_memory_current_bytes": 225923072
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 373378605,
+      "view_ready": 374655999,
+      "total_ns": 392694728,
+      "ok": true,
+      "route": "C",
+      "iteration": 6,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 864712781,
+      "service_cgroup": {
+        "duration_s": 0.864842362,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 364541,
+            "peak_memory_current_bytes": 428437504
+          },
+          "db": {
+            "cpu_usec_delta": 14045,
+            "peak_memory_current_bytes": 221163520
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 385372522,
+      "total_ns": 401987222,
+      "ok": true,
+      "route": "D",
+      "iteration": 6,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 473714892,
+      "service_cgroup": {
+        "duration_s": 0.473756274,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 383816,
+            "peak_memory_current_bytes": 428941312
+          },
+          "db": {
+            "cpu_usec_delta": 81128,
+            "peak_memory_current_bytes": 222212096
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 328096248,
+      "authenticated": 1880243402,
+      "view_ready": 3362784210,
+      "row_found": 3948706082,
+      "row_clicked": 3965025817,
+      "detail_ready": 4095824455,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4323376309,
+      "route": "A",
+      "iteration": 6,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4521150223,
+      "service_cgroup": {
+        "duration_s": 4.521216927,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 917428,
+            "peak_memory_current_bytes": 430714880
+          },
+          "db": {
+            "cpu_usec_delta": 194314,
+            "peak_memory_current_bytes": 223068160
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 343850112,
+      "authenticated": 1431050658,
+      "view_ready": 1926889240,
+      "row_found": 2044565602,
+      "row_clicked": 2140149547,
+      "detail_ready": 2388198656,
+      "ok": true,
+      "total_ns": 2388228502,
+      "route": "B",
+      "iteration": 6,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2594102169,
+      "service_cgroup": {
+        "duration_s": 2.594148234,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 820106,
+            "peak_memory_current_bytes": 430800896
+          },
+          "db": {
+            "cpu_usec_delta": 233616,
+            "peak_memory_current_bytes": 226242560
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 406704108,
+      "total_ns": 443144232,
+      "ok": true,
+      "recovery": 36441412,
+      "route": "D",
+      "iteration": 7,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 525159590,
+      "service_cgroup": {
+        "duration_s": 0.525490479,
+        "sample_count": 4,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 414675,
+            "peak_memory_current_bytes": 428990464
+          },
+          "db": {
+            "cpu_usec_delta": 24325,
+            "peak_memory_current_bytes": 222060544
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 387215611,
+      "authenticated": 1930736255,
+      "view_ready": 3145073155,
+      "row_found": 4127262284,
+      "row_clicked": 4144503756,
+      "recovery": 1128892079,
+      "detail_ready": 4273969840,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4530040517,
+      "route": "A",
+      "iteration": 7,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4705201313,
+      "service_cgroup": {
+        "duration_s": 4.705286715,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 860039,
+            "peak_memory_current_bytes": 431226880
+          },
+          "db": {
+            "cpu_usec_delta": 254135,
+            "peak_memory_current_bytes": 223875072
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 310527821,
+      "authenticated": 1363133102,
+      "view_ready": 1873521649,
+      "row_found": 1993141444,
+      "row_clicked": 2035557079,
+      "detail_ready": 2269997513,
+      "recovery": 396489114,
+      "ok": true,
+      "total_ns": 2270013382,
+      "route": "B",
+      "iteration": 7,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2450027912,
+      "service_cgroup": {
+        "duration_s": 2.450126804,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 786087,
+            "peak_memory_current_bytes": 431251456
+          },
+          "db": {
+            "cpu_usec_delta": 158838,
+            "peak_memory_current_bytes": 223543296
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 375378100,
+      "view_ready": 376484438,
+      "total_ns": 395959596,
+      "ok": true,
+      "recovery": 19476107,
+      "route": "C",
+      "iteration": 7,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 806156528,
+      "service_cgroup": {
+        "duration_s": 0.806212327,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 365947,
+            "peak_memory_current_bytes": 429916160
+          },
+          "db": {
+            "cpu_usec_delta": 72485,
+            "peak_memory_current_bytes": 222253056
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 305016132,
+      "authenticated": 1743121630,
+      "view_ready": 2928450463,
+      "row_found": 4034087502,
+      "row_clicked": 4053627430,
+      "detail_ready": 4216970718,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4446555684,
+      "route": "A",
+      "iteration": 8,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4628119995,
+      "service_cgroup": {
+        "duration_s": 4.628183216,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 810244,
+            "peak_memory_current_bytes": 430530560
+          },
+          "db": {
+            "cpu_usec_delta": 249064,
+            "peak_memory_current_bytes": 223719424
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 331720357,
+      "authenticated": 1416685564,
+      "view_ready": 1941304338,
+      "row_found": 2061644117,
+      "row_clicked": 2165580389,
+      "detail_ready": 2332915395,
+      "ok": true,
+      "total_ns": 2332944408,
+      "route": "B",
+      "iteration": 8,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2487038999,
+      "service_cgroup": {
+        "duration_s": 2.487523207,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 793100,
+            "peak_memory_current_bytes": 430993408
+          },
+          "db": {
+            "cpu_usec_delta": 168209,
+            "peak_memory_current_bytes": 223330304
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 393854632,
+      "view_ready": 395036065,
+      "total_ns": 414427487,
+      "ok": true,
+      "route": "C",
+      "iteration": 8,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 827912138,
+      "service_cgroup": {
+        "duration_s": 0.827958866,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 385548,
+            "peak_memory_current_bytes": 429019136
+          },
+          "db": {
+            "cpu_usec_delta": 13486,
+            "peak_memory_current_bytes": 222769152
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 435898092,
+      "total_ns": 452436400,
+      "ok": true,
+      "route": "D",
+      "iteration": 8,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 530177723,
+      "service_cgroup": {
+        "duration_s": 0.530235292,
+        "sample_count": 4,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 421916,
+            "peak_memory_current_bytes": 429277184
+          },
+          "db": {
+            "cpu_usec_delta": 13635,
+            "peak_memory_current_bytes": 221462528
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 383372363,
+      "authenticated": 1558355597,
+      "view_ready": 2037711870,
+      "row_found": 2189094702,
+      "row_clicked": 2236596921,
+      "detail_ready": 2403782855,
+      "recovery": 366096916,
+      "ok": true,
+      "total_ns": 2403811235,
+      "route": "B",
+      "iteration": 9,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2577690282,
+      "service_cgroup": {
+        "duration_s": 2.577709399,
+        "sample_count": 12,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 839371,
+            "peak_memory_current_bytes": 431316992
+          },
+          "db": {
+            "cpu_usec_delta": 237959,
+            "peak_memory_current_bytes": 223612928
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 369275098,
+      "view_ready": 370337384,
+      "total_ns": 389067055,
+      "ok": true,
+      "recovery": 18729938,
+      "route": "C",
+      "iteration": 9,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 820728157,
+      "service_cgroup": {
+        "duration_s": 0.820783739,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 359351,
+            "peak_memory_current_bytes": 429031424
+          },
+          "db": {
+            "cpu_usec_delta": 12504,
+            "peak_memory_current_bytes": 221089792
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 360262347,
+      "total_ns": 388857179,
+      "ok": true,
+      "recovery": 28595499,
+      "route": "D",
+      "iteration": 9,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 454392908,
+      "service_cgroup": {
+        "duration_s": 0.454492084,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 364331,
+            "peak_memory_current_bytes": 429031424
+          },
+          "db": {
+            "cpu_usec_delta": 18357,
+            "peak_memory_current_bytes": 222552064
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 308660087,
+      "authenticated": 1683387450,
+      "view_ready": 2861123434,
+      "row_found": 3858919580,
+      "row_clicked": 3873612980,
+      "recovery": 1147238909,
+      "detail_ready": 4008365308,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4253854519,
+      "route": "A",
+      "iteration": 9,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4430603981,
+      "service_cgroup": {
+        "duration_s": 4.430741195,
+        "sample_count": 19,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 778259,
+            "peak_memory_current_bytes": 430989312
+          },
+          "db": {
+            "cpu_usec_delta": 237850,
+            "peak_memory_current_bytes": 225169408
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 361472060,
+      "view_ready": 362670602,
+      "total_ns": 379601528,
+      "ok": true,
+      "route": "C",
+      "iteration": 10,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 778355675,
+      "service_cgroup": {
+        "duration_s": 0.778470922,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 352922,
+            "peak_memory_current_bytes": 429817856
+          },
+          "db": {
+            "cpu_usec_delta": 12287,
+            "peak_memory_current_bytes": 222736384
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 358726025,
+      "total_ns": 373221479,
+      "ok": true,
+      "route": "D",
+      "iteration": 10,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 438472883,
+      "service_cgroup": {
+        "duration_s": 0.438549967,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 353706,
+            "peak_memory_current_bytes": 430288896
+          },
+          "db": {
+            "cpu_usec_delta": 12502,
+            "peak_memory_current_bytes": 221589504
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 293102852,
+      "authenticated": 1649033443,
+      "view_ready": 2993617955,
+      "row_found": 4016184818,
+      "row_clicked": 4032765272,
+      "detail_ready": 4179600139,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4451185953,
+      "route": "A",
+      "iteration": 10,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4627174713,
+      "service_cgroup": {
+        "duration_s": 4.627222337,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 771981,
+            "peak_memory_current_bytes": 430485504
+          },
+          "db": {
+            "cpu_usec_delta": 216025,
+            "peak_memory_current_bytes": 223256576
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 317042343,
+      "authenticated": 1337481657,
+      "view_ready": 1784672725,
+      "row_found": 1898999633,
+      "row_clicked": 1940143979,
+      "detail_ready": 2154119725,
+      "ok": true,
+      "total_ns": 2154183270,
+      "route": "B",
+      "iteration": 10,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2322565184,
+      "service_cgroup": {
+        "duration_s": 2.322662238,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 743965,
+            "peak_memory_current_bytes": 431566848
+          },
+          "db": {
+            "cpu_usec_delta": 209752,
+            "peak_memory_current_bytes": 223367168
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 360618674,
+      "total_ns": 393349437,
+      "ok": true,
+      "recovery": 32731142,
+      "route": "D",
+      "iteration": 11,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 460808830,
+      "service_cgroup": {
+        "duration_s": 0.460922741,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 367085,
+            "peak_memory_current_bytes": 429862912
+          },
+          "db": {
+            "cpu_usec_delta": 20008,
+            "peak_memory_current_bytes": 221810688
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 309096479,
+      "authenticated": 1820410316,
+      "view_ready": 3296359977,
+      "row_found": 4236549308,
+      "row_clicked": 4252728748,
+      "recovery": 1085324476,
+      "detail_ready": 4381687668,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4590754772,
+      "route": "A",
+      "iteration": 11,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4753380199,
+      "service_cgroup": {
+        "duration_s": 4.753513088,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 2191278,
+            "peak_memory_current_bytes": 431329280
+          },
+          "db": {
+            "cpu_usec_delta": 316531,
+            "peak_memory_current_bytes": 224669696
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 292273081,
+      "authenticated": 1298448229,
+      "view_ready": 1797880123,
+      "row_found": 1889611182,
+      "row_clicked": 1931434026,
+      "detail_ready": 2072041015,
+      "recovery": 274178170,
+      "ok": true,
+      "total_ns": 2072060658,
+      "route": "B",
+      "iteration": 11,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2228704551,
+      "service_cgroup": {
+        "duration_s": 2.228748549,
+        "sample_count": 10,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 765221,
+            "peak_memory_current_bytes": 431005696
+          },
+          "db": {
+            "cpu_usec_delta": 155448,
+            "peak_memory_current_bytes": 224481280
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 409807737,
+      "view_ready": 410927096,
+      "total_ns": 428350233,
+      "ok": true,
+      "recovery": 17423505,
+      "route": "C",
+      "iteration": 11,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 825224406,
+      "service_cgroup": {
+        "duration_s": 0.82523927,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 400611,
+            "peak_memory_current_bytes": 429043712
+          },
+          "db": {
+            "cpu_usec_delta": 12541,
+            "peak_memory_current_bytes": 223059968
+          }
+        }
+      }
+    },
+    {
+      "ok": false,
+      "total_ns": 11589348862,
+      "error": "TimeoutError",
+      "route": "A",
+      "iteration": 12,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 11720422234,
+      "service_cgroup": {
+        "duration_s": 11.720449713,
+        "sample_count": 48,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 704535,
+            "peak_memory_current_bytes": 430895104
+          },
+          "db": {
+            "cpu_usec_delta": 286409,
+            "peak_memory_current_bytes": 225366016
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 320397316,
+      "authenticated": 1410760400,
+      "view_ready": 1891538959,
+      "row_found": 2014584580,
+      "row_clicked": 2079284874,
+      "detail_ready": 2217417869,
+      "ok": true,
+      "total_ns": 2217432727,
+      "route": "B",
+      "iteration": 12,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2410472534,
+      "service_cgroup": {
+        "duration_s": 2.410577884,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 750373,
+            "peak_memory_current_bytes": 430333952
+          },
+          "db": {
+            "cpu_usec_delta": 198556,
+            "peak_memory_current_bytes": 225366016
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 378383420,
+      "view_ready": 379474939,
+      "total_ns": 396581004,
+      "ok": true,
+      "route": "C",
+      "iteration": 12,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 805253376,
+      "service_cgroup": {
+        "duration_s": 0.805366263,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 357189,
+            "peak_memory_current_bytes": 428810240
+          },
+          "db": {
+            "cpu_usec_delta": 12145,
+            "peak_memory_current_bytes": 221339648
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 370457448,
+      "total_ns": 384457927,
+      "ok": true,
+      "route": "D",
+      "iteration": 12,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 463320429,
+      "service_cgroup": {
+        "duration_s": 0.463377551,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 362919,
+            "peak_memory_current_bytes": 429502464
+          },
+          "db": {
+            "cpu_usec_delta": 12329,
+            "peak_memory_current_bytes": 221941760
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 314444858,
+      "authenticated": 1379209833,
+      "view_ready": 1854936863,
+      "row_found": 1966715846,
+      "row_clicked": 2019007946,
+      "detail_ready": 2158685524,
+      "recovery": 303771073,
+      "ok": true,
+      "total_ns": 2158710568,
+      "route": "B",
+      "iteration": 13,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2328073327,
+      "service_cgroup": {
+        "duration_s": 2.328115531,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 739543,
+            "peak_memory_current_bytes": 431509504
+          },
+          "db": {
+            "cpu_usec_delta": 206071,
+            "peak_memory_current_bytes": 224546816
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 396690086,
+      "view_ready": 397798104,
+      "total_ns": 414349632,
+      "ok": true,
+      "recovery": 16551653,
+      "route": "C",
+      "iteration": 13,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 827627483,
+      "service_cgroup": {
+        "duration_s": 0.827711173,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 373737,
+            "peak_memory_current_bytes": 429101056
+          },
+          "db": {
+            "cpu_usec_delta": 12601,
+            "peak_memory_current_bytes": 222056448
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 391535208,
+      "total_ns": 418946876,
+      "ok": true,
+      "recovery": 27412212,
+      "route": "D",
+      "iteration": 13,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 488627534,
+      "service_cgroup": {
+        "duration_s": 0.488672975,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 389298,
+            "peak_memory_current_bytes": 429617152
+          },
+          "db": {
+            "cpu_usec_delta": 23195,
+            "peak_memory_current_bytes": 222777344
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 304863795,
+      "authenticated": 1752122211,
+      "view_ready": 3196718162,
+      "row_found": 4191071033,
+      "row_clicked": 4206144905,
+      "recovery": 1132916468,
+      "detail_ready": 4329637831,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4582482406,
+      "route": "A",
+      "iteration": 13,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 4762953538,
+      "service_cgroup": {
+        "duration_s": 4.763010218,
+        "sample_count": 21,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 789483,
+            "peak_memory_current_bytes": 430333952
+          },
+          "db": {
+            "cpu_usec_delta": 233394,
+            "peak_memory_current_bytes": 223752192
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 377945542,
+      "view_ready": 379201537,
+      "total_ns": 395494347,
+      "ok": true,
+      "route": "C",
+      "iteration": 14,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 801700449,
+      "service_cgroup": {
+        "duration_s": 0.80177696,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 355078,
+            "peak_memory_current_bytes": 428810240
+          },
+          "db": {
+            "cpu_usec_delta": 11900,
+            "peak_memory_current_bytes": 221888512
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 384755190,
+      "total_ns": 399161881,
+      "ok": true,
+      "route": "D",
+      "iteration": 14,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 459973544,
+      "service_cgroup": {
+        "duration_s": 0.460055288,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 367523,
+            "peak_memory_current_bytes": 429064192
+          },
+          "db": {
+            "cpu_usec_delta": 12962,
+            "peak_memory_current_bytes": 222466048
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 302050474,
+      "authenticated": 1702848478,
+      "view_ready": 3105268466,
+      "row_found": 4090299330,
+      "row_clicked": 4106004863,
+      "detail_ready": 4239805777,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 4505545945,
+      "route": "A",
+      "iteration": 14,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 4670769463,
+      "service_cgroup": {
+        "duration_s": 4.670858759,
+        "sample_count": 20,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 767833,
+            "peak_memory_current_bytes": 430514176
+          },
+          "db": {
+            "cpu_usec_delta": 222648,
+            "peak_memory_current_bytes": 224395264
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 318395317,
+      "authenticated": 1406031807,
+      "view_ready": 1879644001,
+      "row_found": 1998273007,
+      "row_clicked": 2057849406,
+      "detail_ready": 2265895948,
+      "ok": true,
+      "total_ns": 2265922077,
+      "route": "B",
+      "iteration": 14,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2434601242,
+      "service_cgroup": {
+        "duration_s": 2.434655076,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 783853,
+            "peak_memory_current_bytes": 431161344
+          },
+          "db": {
+            "cpu_usec_delta": 211313,
+            "peak_memory_current_bytes": 225652736
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 381722458,
+      "total_ns": 410526815,
+      "ok": true,
+      "recovery": 28804181,
+      "route": "D",
+      "iteration": 15,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 483059288,
+      "service_cgroup": {
+        "duration_s": 0.483154934,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 386851,
+            "peak_memory_current_bytes": 429088768
+          },
+          "db": {
+            "cpu_usec_delta": 18409,
+            "peak_memory_current_bytes": 222289920
+          }
+        }
+      }
+    },
+    {
+      "ok": false,
+      "total_ns": 12036821834,
+      "error": "TimeoutError",
+      "route": "A",
+      "iteration": 15,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 12164978940,
+      "service_cgroup": {
+        "duration_s": 12.165031261,
+        "sample_count": 50,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 763717,
+            "peak_memory_current_bytes": 430899200
+          },
+          "db": {
+            "cpu_usec_delta": 269850,
+            "peak_memory_current_bytes": 227852288
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 281348458,
+      "authenticated": 1314757657,
+      "view_ready": 1777245850,
+      "row_found": 1920011866,
+      "row_clicked": 1980377015,
+      "detail_ready": 2115590502,
+      "recovery": 338371339,
+      "ok": true,
+      "total_ns": 2115620281,
+      "route": "B",
+      "iteration": 15,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2298564731,
+      "service_cgroup": {
+        "duration_s": 2.298618633,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 759654,
+            "peak_memory_current_bytes": 430604288
+          },
+          "db": {
+            "cpu_usec_delta": 152250,
+            "peak_memory_current_bytes": 224710656
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 379946569,
+      "view_ready": 380938000,
+      "total_ns": 399024941,
+      "ok": true,
+      "recovery": 18087346,
+      "route": "C",
+      "iteration": 15,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 824200058,
+      "service_cgroup": {
+        "duration_s": 0.82429158,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 375252,
+            "peak_memory_current_bytes": 429948928
+          },
+          "db": {
+            "cpu_usec_delta": 74097,
+            "peak_memory_current_bytes": 222633984
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 314651742,
+      "authenticated": 1702683419,
+      "view_ready": 2841321520,
+      "row_found": 3446681409,
+      "row_clicked": 3462821708,
+      "detail_ready": 3585139869,
+      "ocr": {
+        "key": false,
+        "city": false,
+        "anchors_present": true,
+        "name_zero_as_letter_o": true,
+        "city_zero_as_letter_o": true
+      },
+      "ok": false,
+      "total_ns": 3813542797,
+      "route": "A",
+      "iteration": 16,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 3990725380,
+      "service_cgroup": {
+        "duration_s": 3.990777158,
+        "sample_count": 17,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 779181,
+            "peak_memory_current_bytes": 431226880
+          },
+          "db": {
+            "cpu_usec_delta": 173779,
+            "peak_memory_current_bytes": 224026624
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 306577113,
+      "authenticated": 1335228161,
+      "view_ready": 1794718900,
+      "row_found": 1908593190,
+      "row_clicked": 1970246029,
+      "detail_ready": 2174003499,
+      "ok": true,
+      "total_ns": 2174039323,
+      "route": "B",
+      "iteration": 16,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2352601354,
+      "service_cgroup": {
+        "duration_s": 2.352078628,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 745219,
+            "peak_memory_current_bytes": 431669248
+          },
+          "db": {
+            "cpu_usec_delta": 219655,
+            "peak_memory_current_bytes": 224366592
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 365775747,
+      "view_ready": 366830440,
+      "total_ns": 383349798,
+      "ok": true,
+      "route": "C",
+      "iteration": 16,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 829752320,
+      "service_cgroup": {
+        "duration_s": 0.830397406,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 355074,
+            "peak_memory_current_bytes": 429162496
+          },
+          "db": {
+            "cpu_usec_delta": 12270,
+            "peak_memory_current_bytes": 221982720
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 375764599,
+      "total_ns": 389850970,
+      "ok": true,
+      "route": "D",
+      "iteration": 16,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 455473486,
+      "service_cgroup": {
+        "duration_s": 0.455614452,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 364702,
+            "peak_memory_current_bytes": 429895680
+          },
+          "db": {
+            "cpu_usec_delta": 20943,
+            "peak_memory_current_bytes": 222904320
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 334028567,
+      "authenticated": 1390708993,
+      "view_ready": 1920858635,
+      "row_found": 2056665920,
+      "row_clicked": 2100844314,
+      "detail_ready": 2260093227,
+      "recovery": 339248949,
+      "ok": true,
+      "total_ns": 2260110655,
+      "route": "B",
+      "iteration": 17,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2443325267,
+      "service_cgroup": {
+        "duration_s": 2.443361942,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 803258,
+            "peak_memory_current_bytes": 430989312
+          },
+          "db": {
+            "cpu_usec_delta": 241924,
+            "peak_memory_current_bytes": 224825344
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 369165607,
+      "view_ready": 370275083,
+      "total_ns": 387542271,
+      "ok": true,
+      "recovery": 17267552,
+      "route": "C",
+      "iteration": 17,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 826388996,
+      "service_cgroup": {
+        "duration_s": 0.826523091,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 356580,
+            "peak_memory_current_bytes": 428908544
+          },
+          "db": {
+            "cpu_usec_delta": 13672,
+            "peak_memory_current_bytes": 222253056
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 357697241,
+      "total_ns": 387556878,
+      "ok": true,
+      "recovery": 29861219,
+      "route": "D",
+      "iteration": 17,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 454059874,
+      "service_cgroup": {
+        "duration_s": 0.454072764,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 362179,
+            "peak_memory_current_bytes": 429932544
+          },
+          "db": {
+            "cpu_usec_delta": 19606,
+            "peak_memory_current_bytes": 223174656
+          }
+        }
+      }
+    },
+    {
+      "ok": false,
+      "total_ns": 11824670459,
+      "error": "TimeoutError",
+      "route": "A",
+      "iteration": 17,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 11936195564,
+      "service_cgroup": {
+        "duration_s": 11.936584387,
+        "sample_count": 49,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 758001,
+            "peak_memory_current_bytes": 431505408
+          },
+          "db": {
+            "cpu_usec_delta": 254377,
+            "peak_memory_current_bytes": 224100352
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 339500389,
+      "view_ready": 340521234,
+      "total_ns": 356423586,
+      "ok": true,
+      "route": "C",
+      "iteration": 18,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 752567867,
+      "service_cgroup": {
+        "duration_s": 0.752723962,
+        "sample_count": 5,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 329469,
+            "peak_memory_current_bytes": 428904448
+          },
+          "db": {
+            "cpu_usec_delta": 11996,
+            "peak_memory_current_bytes": 222056448
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 340390551,
+      "total_ns": 353502437,
+      "ok": true,
+      "route": "D",
+      "iteration": 18,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 417992612,
+      "service_cgroup": {
+        "duration_s": 0.418005651,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 335627,
+            "peak_memory_current_bytes": 429383680
+          },
+          "db": {
+            "cpu_usec_delta": 11403,
+            "peak_memory_current_bytes": 222056448
+          }
+        }
+      }
+    },
+    {
+      "ok": false,
+      "total_ns": 11677821846,
+      "error": "TimeoutError",
+      "route": "A",
+      "iteration": 18,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 11795868208,
+      "service_cgroup": {
+        "duration_s": 11.795952706,
+        "sample_count": 49,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 702505,
+            "peak_memory_current_bytes": 431194112
+          },
+          "db": {
+            "cpu_usec_delta": 298029,
+            "peak_memory_current_bytes": 224354304
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 266791542,
+      "authenticated": 1244498934,
+      "view_ready": 1616077690,
+      "row_found": 1780703046,
+      "row_clicked": 1886509194,
+      "detail_ready": 2110201172,
+      "ok": true,
+      "total_ns": 2110237476,
+      "route": "B",
+      "iteration": 18,
+      "recovery_injected": false,
+      "wall_launch_to_exit_ns": 2253416400,
+      "service_cgroup": {
+        "duration_s": 2.253491206,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 711346,
+            "peak_memory_current_bytes": 431423488
+          },
+          "db": {
+            "cpu_usec_delta": 145468,
+            "peak_memory_current_bytes": 224837632
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 329557864,
+      "total_ns": 354385705,
+      "ok": true,
+      "recovery": 24828170,
+      "route": "D",
+      "iteration": 19,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 413998200,
+      "service_cgroup": {
+        "duration_s": 0.414029815,
+        "sample_count": 3,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 332652,
+            "peak_memory_current_bytes": 429694976
+          },
+          "db": {
+            "cpu_usec_delta": 16431,
+            "peak_memory_current_bytes": 222404608
+          }
+        }
+      }
+    },
+    {
+      "ok": false,
+      "total_ns": 11588356136,
+      "error": "TimeoutError",
+      "route": "A",
+      "iteration": 19,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 11696005802,
+      "service_cgroup": {
+        "duration_s": 11.69601988,
+        "sample_count": 48,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 695812,
+            "peak_memory_current_bytes": 430948352
+          },
+          "db": {
+            "cpu_usec_delta": 309853,
+            "peak_memory_current_bytes": 224862208
+          }
+        }
+      }
+    },
+    {
+      "browser_ready": 273971070,
+      "authenticated": 1249789357,
+      "view_ready": 1741151447,
+      "row_found": 1865243534,
+      "row_clicked": 1970155576,
+      "detail_ready": 2196291089,
+      "recovery": 455166124,
+      "ok": true,
+      "total_ns": 2196321313,
+      "route": "B",
+      "iteration": 19,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 2348818879,
+      "service_cgroup": {
+        "duration_s": 2.348913652,
+        "sample_count": 11,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 723649,
+            "peak_memory_current_bytes": 431960064
+          },
+          "db": {
+            "cpu_usec_delta": 149180,
+            "peak_memory_current_bytes": 224153600
+          }
+        }
+      }
+    },
+    {
+      "authenticated": 340659085,
+      "view_ready": 341663489,
+      "total_ns": 358011137,
+      "ok": true,
+      "recovery": 16347650,
+      "route": "C",
+      "iteration": 19,
+      "recovery_injected": true,
+      "wall_launch_to_exit_ns": 721411173,
+      "service_cgroup": {
+        "duration_s": 0.721442228,
+        "sample_count": 4,
+        "components": {
+          "odoo": {
+            "cpu_usec_delta": 331873,
+            "peak_memory_current_bytes": 429727744
+          },
+          "db": {
+            "cpu_usec_delta": 12551,
+            "peak_memory_current_bytes": 222330880
+          }
+        }
+      }
+    }
+  ],
+  "component_raw": [
+    {
+      "iteration": 0,
+      "aria_snapshot_ns": 9325846,
+      "city_locator_and_read_ns": 1802906,
+      "screenshot_ns": 67343393,
+      "tesseract_and_validate_ns": 171468523,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 1,
+      "aria_snapshot_ns": 8343567,
+      "city_locator_and_read_ns": 1505268,
+      "screenshot_ns": 34214543,
+      "tesseract_and_validate_ns": 172062523,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 2,
+      "aria_snapshot_ns": 8276518,
+      "city_locator_and_read_ns": 1515396,
+      "screenshot_ns": 33919288,
+      "tesseract_and_validate_ns": 170928973,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 3,
+      "aria_snapshot_ns": 7820079,
+      "city_locator_and_read_ns": 1543001,
+      "screenshot_ns": 37692977,
+      "tesseract_and_validate_ns": 167832403,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 4,
+      "aria_snapshot_ns": 7394638,
+      "city_locator_and_read_ns": 2713313,
+      "screenshot_ns": 37445076,
+      "tesseract_and_validate_ns": 171188640,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 5,
+      "aria_snapshot_ns": 6440307,
+      "city_locator_and_read_ns": 1345639,
+      "screenshot_ns": 37021279,
+      "tesseract_and_validate_ns": 171901942,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 6,
+      "aria_snapshot_ns": 7337324,
+      "city_locator_and_read_ns": 1601085,
+      "screenshot_ns": 36611113,
+      "tesseract_and_validate_ns": 171263121,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 7,
+      "aria_snapshot_ns": 6449744,
+      "city_locator_and_read_ns": 1477371,
+      "screenshot_ns": 38354845,
+      "tesseract_and_validate_ns": 175489062,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 8,
+      "aria_snapshot_ns": 6716753,
+      "city_locator_and_read_ns": 1511497,
+      "screenshot_ns": 32993779,
+      "tesseract_and_validate_ns": 174930476,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 9,
+      "aria_snapshot_ns": 7163319,
+      "city_locator_and_read_ns": 1551551,
+      "screenshot_ns": 31905459,
+      "tesseract_and_validate_ns": 181102784,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 10,
+      "aria_snapshot_ns": 7282916,
+      "city_locator_and_read_ns": 1528893,
+      "screenshot_ns": 26696099,
+      "tesseract_and_validate_ns": 181359537,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 11,
+      "aria_snapshot_ns": 6938205,
+      "city_locator_and_read_ns": 1488889,
+      "screenshot_ns": 28017789,
+      "tesseract_and_validate_ns": 176849194,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 12,
+      "aria_snapshot_ns": 7142220,
+      "city_locator_and_read_ns": 1357793,
+      "screenshot_ns": 30656173,
+      "tesseract_and_validate_ns": 175510224,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 13,
+      "aria_snapshot_ns": 7469931,
+      "city_locator_and_read_ns": 1738297,
+      "screenshot_ns": 33703750,
+      "tesseract_and_validate_ns": 177212672,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 14,
+      "aria_snapshot_ns": 6841585,
+      "city_locator_and_read_ns": 1309696,
+      "screenshot_ns": 30166538,
+      "tesseract_and_validate_ns": 182616158,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 15,
+      "aria_snapshot_ns": 8427604,
+      "city_locator_and_read_ns": 1836454,
+      "screenshot_ns": 40549795,
+      "tesseract_and_validate_ns": 195554496,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 16,
+      "aria_snapshot_ns": 7377318,
+      "city_locator_and_read_ns": 1579551,
+      "screenshot_ns": 28594206,
+      "tesseract_and_validate_ns": 179296938,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 17,
+      "aria_snapshot_ns": 7041021,
+      "city_locator_and_read_ns": 1530366,
+      "screenshot_ns": 28807357,
+      "tesseract_and_validate_ns": 190314646,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 18,
+      "aria_snapshot_ns": 7132531,
+      "city_locator_and_read_ns": 1580425,
+      "screenshot_ns": 33670760,
+      "tesseract_and_validate_ns": 178910854,
+      "exact_browser": true,
+      "exact_ocr": false
+    },
+    {
+      "iteration": 19,
+      "aria_snapshot_ns": 7582684,
+      "city_locator_and_read_ns": 1618858,
+      "screenshot_ns": 26695918,
+      "tesseract_and_validate_ns": 171147746,
+      "exact_browser": true,
+      "exact_ocr": false
+    }
+  ],
+  "client_resource_raw": [
+    {
+      "route": "A",
+      "recovery": false,
+      "ok": false,
+      "total_wall_ns": 4446941265,
+      "cpu_user_seconds": 2.120869,
+      "cpu_system_seconds": 0.583043,
+      "max_process_rss_kib": 134668
+    },
+    {
+      "route": "B",
+      "recovery": false,
+      "ok": true,
+      "total_wall_ns": 2223310838,
+      "cpu_user_seconds": 0.8811979999999999,
+      "cpu_system_seconds": 0.323148,
+      "max_process_rss_kib": 136896
+    },
+    {
+      "route": "C",
+      "recovery": false,
+      "ok": true,
+      "total_wall_ns": 756458094,
+      "cpu_user_seconds": 0.380057,
+      "cpu_system_seconds": 0.027932,
+      "max_process_rss_kib": 60168
+    },
+    {
+      "route": "D",
+      "recovery": false,
+      "ok": true,
+      "total_wall_ns": 414839906,
+      "cpu_user_seconds": 0.058427,
+      "cpu_system_seconds": 0.003895,
+      "max_process_rss_kib": 27764
+    },
+    {
+      "route": "D",
+      "recovery": true,
+      "ok": true,
+      "total_wall_ns": 429740629,
+      "cpu_user_seconds": 0.055050999999999996,
+      "cpu_system_seconds": 0.007864,
+      "max_process_rss_kib": 27656
+    },
+    {
+      "route": "C",
+      "recovery": true,
+      "ok": true,
+      "total_wall_ns": 738665240,
+      "cpu_user_seconds": 0.36927299999999996,
+      "cpu_system_seconds": 0.019763,
+      "max_process_rss_kib": 60308
+    },
+    {
+      "route": "B",
+      "recovery": true,
+      "ok": true,
+      "total_wall_ns": 2219803696,
+      "cpu_user_seconds": 0.903832,
+      "cpu_system_seconds": 0.28936,
+      "max_process_rss_kib": 135584
+    },
+    {
+      "route": "A",
+      "recovery": true,
+      "ok": false,
+      "total_wall_ns": 4238581718,
+      "cpu_user_seconds": 2.14841,
+      "cpu_system_seconds": 0.49473999999999996,
+      "max_process_rss_kib": 133412
+    }
+  ]
+}

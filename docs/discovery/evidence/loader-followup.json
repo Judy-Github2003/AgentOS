@@ -1,0 +1,1514 @@
+{
+  "platform": "Fedora Linux 45 (WSL) x86_64",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "glibc": "glibc 2.44",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "gcc": "16.2.1",
+  "uid": 1000,
+  "cap_eff": "0000000000000000",
+  "clock": "monotonic",
+  "private_exports": [
+    "connect@AGENTOS_OWNED_P0",
+    "openat@AGENTOS_OWNED_P0",
+    "read@AGENTOS_OWNED_P0",
+    "write@AGENTOS_OWNED_P0"
+  ],
+  "main_imports": [
+    "read@GLIBC_2.2.5 (3)",
+    "connect@GLIBC_2.2.5 (3)",
+    "write@GLIBC_2.2.5 (3)",
+    "openat@GLIBC_2.4 (9)",
+    "openat@AGENTOS_OWNED_P0 (28)",
+    "read@AGENTOS_OWNED_P0 (28)",
+    "write@AGENTOS_OWNED_P0 (28)",
+    "connect@AGENTOS_OWNED_P0 (28)"
+  ],
+  "dso_mandatory_fixture_imports": [
+    "agentos_owned_real_connect",
+    "agentos_owned_real_write",
+    "agentos_owned_real_read",
+    "agentos_owned_real_open",
+    "agentos_owned_loader_count",
+    "agentos_owned_loader_cookie"
+  ],
+  "negative_source": "fn main() { assert_eq!(std::env::args_os().count(), 1); println!(\"owned-negative-entered-main\"); }",
+  "negative_process_control": {
+    "clean": [
+      0,
+      "owned-negative-entered-main",
+      ""
+    ],
+    "preload": [
+      127,
+      "",
+      "[fixture-dir]/negative: symbol lookup error: [fixture-dir]/libowned_count.so: undefined symbol: agentos_owned_loader_count"
+    ],
+    "restore": [
+      0,
+      "owned-negative-entered-main",
+      ""
+    ]
+  },
+  "sha256": {
+    "fixture.map": "96020791051c57f5aa6907b316c26e5fe68e9779b66d6de27a1f45a409782cd3",
+    "fixture.rs": "53711b3cc55605c2446439a4d66bc47c07d50abac29f7775994a3473604e577d",
+    "fixture_abi.c": "f6eee316e99bd2ecf0d33cf70e5f6a8020a535f753094e484fdac9ab6e5fe893",
+    "fixture_dso.c": "415479a4745d54fcb6334a02c4860c6a6c74bb854b2aae24b0dc243f811c346f",
+    "fixture": "85d94b5e486f49d216f1f0562c058188157d2d1b765880cc08a09d3d29385de1",
+    "libowned_base.so": "f1ef5f52802942016cecbb82c766af57a722f7b53caf4ad96abf269d8cf779b7",
+    "libowned_count.so": "059eed0ccf246056b69dff1f661b32fd23dcb991b2dbab01cd5d4cad4e06ad02",
+    "negative": "cd0988752c95a581e995a0ea0d5fc11544b7eb5512963406f48515d4ae5a831e"
+  },
+  "counts_order": [
+    "openat",
+    "read",
+    "write",
+    "connect"
+  ],
+  "fixed_assertions_per_round": [
+    "openat creates with mode 0600",
+    "3-byte write",
+    "openat existing without mode",
+    "read equals synthesized data",
+    "openat missing ENOENT (2)",
+    "invalid read EBADF (9)",
+    "invalid write EBADF (9)",
+    "TCP connect to own loopback listener; accepted loopback peer",
+    "invalid connect EBADF (9)",
+    "thread-specific errno sentinel on successes"
+  ],
+  "functional_sequence": {
+    "baseline": {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1055396,
+      "wall_ns": 1935976
+    },
+    "enabled": {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 709747,
+      "wall_ns": 1488627
+    },
+    "restored": {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 798518,
+      "wall_ns": 1531388
+    }
+  },
+  "benchmark_warmup_per_arm": 3,
+  "benchmark_n_per_arm": 30,
+  "benchmark_rotation": "cyclically rotate baseline,enabled,restored by block",
+  "summary": {
+    "baseline": {
+      "elapsed_ns": {
+        "n": 30,
+        "median": 761331.0,
+        "p95": 1054160
+      },
+      "wall_ns": {
+        "n": 30,
+        "median": 1444114.5,
+        "p95": 1770773
+      }
+    },
+    "enabled": {
+      "elapsed_ns": {
+        "n": 30,
+        "median": 744444.5,
+        "p95": 1091372
+      },
+      "wall_ns": {
+        "n": 30,
+        "median": 1505798.5,
+        "p95": 1825933
+      }
+    },
+    "restored": {
+      "elapsed_ns": {
+        "n": 30,
+        "median": 740577.5,
+        "p95": 1166174
+      },
+      "wall_ns": {
+        "n": 30,
+        "median": 1446305.0,
+        "p95": 1932958
+      }
+    }
+  },
+  "samples": [
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 923211,
+      "wall_ns": 1655589,
+      "block": 1,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 739776,
+      "wall_ns": 1511796,
+      "block": 1,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 695709,
+      "wall_ns": 1384441,
+      "block": 1,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 1046941,
+      "wall_ns": 1777056,
+      "block": 2,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 823756,
+      "wall_ns": 1639297,
+      "block": 2,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1168348,
+      "wall_ns": 1948060,
+      "block": 2,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1034653,
+      "wall_ns": 1932958,
+      "block": 3,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 801179,
+      "wall_ns": 1674808,
+      "block": 3,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 706802,
+      "wall_ns": 1458332,
+      "block": 3,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 703790,
+      "wall_ns": 1385759,
+      "block": 4,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 904816,
+      "wall_ns": 1641985,
+      "block": 4,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 725728,
+      "wall_ns": 1510419,
+      "block": 4,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 643010,
+      "wall_ns": 1415587,
+      "block": 5,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 643698,
+      "wall_ns": 1339200,
+      "block": 5,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 734700,
+      "wall_ns": 1440757,
+      "block": 5,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 526375,
+      "wall_ns": 1367300,
+      "block": 6,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 739357,
+      "wall_ns": 1411687,
+      "block": 6,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 633596,
+      "wall_ns": 1344288,
+      "block": 6,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 732267,
+      "wall_ns": 1402023,
+      "block": 7,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 658585,
+      "wall_ns": 1362851,
+      "block": 7,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 817429,
+      "wall_ns": 1561947,
+      "block": 7,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 864693,
+      "wall_ns": 1613256,
+      "block": 8,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 813491,
+      "wall_ns": 1520301,
+      "block": 8,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 884808,
+      "wall_ns": 1770773,
+      "block": 8,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1166174,
+      "wall_ns": 1858583,
+      "block": 9,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 983711,
+      "wall_ns": 1760333,
+      "block": 9,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 728622,
+      "wall_ns": 1460257,
+      "block": 9,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 853668,
+      "wall_ns": 1536189,
+      "block": 10,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 1613735,
+      "wall_ns": 2371617,
+      "block": 10,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 778446,
+      "wall_ns": 1496061,
+      "block": 10,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 686398,
+      "wall_ns": 1424911,
+      "block": 11,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 835528,
+      "wall_ns": 1544956,
+      "block": 11,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 766279,
+      "wall_ns": 1447472,
+      "block": 11,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 687220,
+      "wall_ns": 1347362,
+      "block": 12,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 821514,
+      "wall_ns": 1468992,
+      "block": 12,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 835061,
+      "wall_ns": 1574120,
+      "block": 12,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 667718,
+      "wall_ns": 1329664,
+      "block": 13,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 1091372,
+      "wall_ns": 1825933,
+      "block": 13,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 667810,
+      "wall_ns": 1422544,
+      "block": 13,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 839230,
+      "wall_ns": 1685376,
+      "block": 14,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1016032,
+      "wall_ns": 1708174,
+      "block": 14,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 757246,
+      "wall_ns": 1481063,
+      "block": 14,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 697950,
+      "wall_ns": 1428598,
+      "block": 15,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 846524,
+      "wall_ns": 1586097,
+      "block": 15,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 730930,
+      "wall_ns": 1453895,
+      "block": 15,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 939430,
+      "wall_ns": 1619353,
+      "block": 16,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 682811,
+      "wall_ns": 1397100,
+      "block": 16,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 738905,
+      "wall_ns": 1460095,
+      "block": 16,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 980409,
+      "wall_ns": 1709669,
+      "block": 17,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 819465,
+      "wall_ns": 1587419,
+      "block": 17,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 711820,
+      "wall_ns": 1399200,
+      "block": 17,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 650634,
+      "wall_ns": 1321533,
+      "block": 18,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 865385,
+      "wall_ns": 1681893,
+      "block": 18,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 818396,
+      "wall_ns": 1555073,
+      "block": 18,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 783607,
+      "wall_ns": 1520485,
+      "block": 19,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 637117,
+      "wall_ns": 1343930,
+      "block": 19,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 740332,
+      "wall_ns": 1432515,
+      "block": 19,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 697232,
+      "wall_ns": 1417249,
+      "block": 20,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 764028,
+      "wall_ns": 1416570,
+      "block": 20,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 765416,
+      "wall_ns": 1429979,
+      "block": 20,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 662352,
+      "wall_ns": 1317333,
+      "block": 21,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 632077,
+      "wall_ns": 1316968,
+      "block": 21,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 926571,
+      "wall_ns": 1730347,
+      "block": 21,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 731860,
+      "wall_ns": 1395134,
+      "block": 22,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 844358,
+      "wall_ns": 1532798,
+      "block": 22,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 740823,
+      "wall_ns": 1409776,
+      "block": 22,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 643159,
+      "wall_ns": 1354062,
+      "block": 23,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1510815,
+      "wall_ns": 2336654,
+      "block": 23,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 712631,
+      "wall_ns": 1425228,
+      "block": 23,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 986717,
+      "wall_ns": 1670260,
+      "block": 24,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 608128,
+      "wall_ns": 1290947,
+      "block": 24,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 689702,
+      "wall_ns": 1389427,
+      "block": 24,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 613740,
+      "wall_ns": 1284614,
+      "block": 25,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 987033,
+      "wall_ns": 1691753,
+      "block": 25,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 721940,
+      "wall_ns": 1417737,
+      "block": 25,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 830616,
+      "wall_ns": 1520398,
+      "block": 26,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 813890,
+      "wall_ns": 1490282,
+      "block": 26,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 710338,
+      "wall_ns": 1421485,
+      "block": 26,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 713012,
+      "wall_ns": 1403354,
+      "block": 27,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 696157,
+      "wall_ns": 1383939,
+      "block": 27,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 826951,
+      "wall_ns": 1524738,
+      "block": 27,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 981599,
+      "wall_ns": 1655581,
+      "block": 28,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 606724,
+      "wall_ns": 1316561,
+      "block": 28,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 515287,
+      "wall_ns": 1215918,
+      "block": 28,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 749113,
+      "wall_ns": 1499801,
+      "block": 29,
+      "arm": "enabled"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 745037,
+      "wall_ns": 1460919,
+      "block": 29,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 699433,
+      "wall_ns": 1343060,
+      "block": 29,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 709982,
+      "wall_ns": 1361775,
+      "block": 30,
+      "arm": "restored"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_ns": 1054160,
+      "wall_ns": 1708611,
+      "block": 30,
+      "arm": "baseline"
+    },
+    {
+      "workers": 4,
+      "rounds": 32,
+      "result": "ok",
+      "counts": [
+        96,
+        64,
+        64,
+        64
+      ],
+      "elapsed_ns": 601913,
+      "wall_ns": 1290961,
+      "block": 30,
+      "arm": "enabled"
+    }
+  ]
+}

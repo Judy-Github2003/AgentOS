@@ -1,0 +1,67 @@
+name: agentos-discovery-lab
+
+services:
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    restart: "no"
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 192
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_bootstrap
+    secrets:
+      - pg_bootstrap
+      - odoo_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-agentos.sql:ro
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  odoo:
+    image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
+    restart: "no"
+    cpus: 2.0
+    mem_limit: 2g
+    pids_limit: 256
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      PORT: "5432"
+      USER: odoo
+      PASSWORD_FILE: /run/secrets/odoo_db
+    command: ["odoo", "--db-filter=^agentos_lab$$"]
+    secrets:
+      - odoo_db
+    ports:
+      - "127.0.0.1:18069:8069"
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - addons:/mnt/extra-addons
+    networks:
+      - frontend
+      - database
+
+networks:
+  frontend: {}
+  database:
+    internal: true
+
+volumes:
+  pgdata: {}
+  odoo_data: {}
+  addons: {}
+
+secrets:
+  pg_bootstrap:
+    file: ../.local/discovery-secrets/pg_bootstrap
+  odoo_db:
+    file: ../.local/discovery-secrets/odoo_db

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "agentos.fixture.inventory",
+  "version": "1.0.0",
+  "target": {
+    "product": "Synthetic inventory fixture",
+    "productVersionRange": "=1.0.0",
+    "testedBuilds": [
+      {
+        "component": "inventory-fixture",
+        "revision": "fixture-1"
+      }
+    ],
+    "requiredModules": [
+      "inventory read model"
+    ],
+    "knownLimitations": [
+      "Only a read-only synthetic example is defined."
+    ],
+    "migrationNotes": [
+      "Keep the item identity stable across adapters."
+    ]
+  },
+  "freeze": {
+    "manifest": "SHA256SUMS.txt",
+    "manifestSha256": "5ca1b1d68aa3bef62f3ab8e4d1d8f8277cfde2d7d5798199b78eb96604cb4a6c",
+    "redactionReviewed": true,
+    "observations": [
+      {
+        "id": "stock-row",
+        "kind": "browserReport",
+        "path": "stock-readback.md",
+        "observation": "The test item displays four units available."
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "stock-item",
+      "meaning": "A read-only stock-keeping unit",
+      "identityFields": [
+        "sku"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "read-stock",
+      "description": "Look up the fixture item quantity",
+      "steps": [
+        "stock.read"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "stock.read",
+      "status": "OBSERVED",
+      "tool": {
+        "name": "inventory.stock.read",
+        "description": "Read a stock count for a synthetic inventory SKU.",
+        "mutating": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sku": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sku"
+          ]
+        }
+      },
+      "candidateInterface": null,
+      "observations": [
+        "stock-row"
+      ],
+      "transitions": [
+        "sku-known",
+        "availability-observed"
+      ],
+      "permissions": "Fixture reader",
+      "idempotency": "Repeatable read",
+      "verification": "Use the independent inventory fixture snapshot.",
+      "example": {
+        "sku": "FIXTURE-SKU-01"
+      }
+    }
+  ],
+  "independentVerifier": {
+    "oracle": "An independently acquired snapshot of the synthetic inventory fixture",
+    "trustBoundary": "The reader compares values against a snapshot supplied independently of the adapter output.",
+    "checks": [
+      "Exact SKU",
+      "Four available units"
+    ]
+  },
+  "licenses": [
+    {
+      "component": "inventory-fixture",
+      "identifier": "NOASSERTION",
+      "source": "User-curated synthetic fixture in this repository"
+    }
+  ]
+}

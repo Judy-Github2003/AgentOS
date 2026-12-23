@@ -1,0 +1,14 @@
+{
+  "old_tools": [
+    "odoo_lab_read_contact"
+  ],
+  "old_result": {
+    "city": "P0 Harbor",
+    "id": 6,
+    "name": "AgentOS P0 Vendor 20261211",
+    "verified": true
+  },
+  "passed": true,
+  "transport": "MCP stdio",
+  "scope": "P0 Odoo only"
+}

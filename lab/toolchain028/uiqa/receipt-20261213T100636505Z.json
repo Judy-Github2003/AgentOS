@@ -1,0 +1,19 @@
+{
+  "scope": "Copied release EXE, dedicated Windows desktop, fresh WebView2 profile",
+  "startedUTC": "2026-12-13T10:06:38.316Z",
+  "status": "PASS",
+  "milestones": [
+    "WebView2 profile and private DevTools endpoint matched",
+    "Bound to own tauri.localhost page",
+    "Cold start complete"
+  ],
+  "actions": [],
+  "mode": "cold-start-only",
+  "protocol": {
+    "Runtime.evaluate": 2
+  },
+  "layouts": [],
+  "browserVersion": "158.0.4370.61",
+  "studio": "Studio 0.2.8",
+  "endedUTC": "2026-12-13T10:06:39.018Z"
+}

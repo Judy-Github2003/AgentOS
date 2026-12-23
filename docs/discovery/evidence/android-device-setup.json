@@ -1,0 +1,35 @@
+{
+  "archive_url": "https://storage.googleapis.com/chromium-browser-snapshots/Android/1769483/chrome-android.zip",
+  "archive_bytes": 277395401,
+  "member": "chrome-android/apks/SystemWebViewShell.apk",
+  "bytes": 4952570,
+  "revision": "1769483",
+  "sha256": "10076b0875ad66370c1add16a77f91aa526aa0b2ad031524fff16f854e667a5f",
+  "origin_docs": "https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/docs/webview-shell.md",
+  "apk_name": "SystemWebViewShell.apk",
+  "shell_package": "org.chromium.webview_shell",
+  "shell_activity": ".WebViewBrowserActivity",
+  "shell_version_name": "9999.0.9999.9999",
+  "shell_version_code": 1,
+  "device_model": "MLY-AN00",
+  "android": "17",
+  "api": 37,
+  "abi": "arm64-v8a",
+  "adb_initial_state": "device",
+  "initial_shell_package_present": false,
+  "install_result": "Success",
+  "provider_before": {
+    "package": "com.google.android.webview",
+    "version": "160.0.8195.6"
+  },
+  "reverse": {
+    "new": true,
+    "device_port": 18069,
+    "host_port": 18069,
+    "bind_source": "usb"
+  },
+  "host_health_status": 200,
+  "automatic_launch_result": "Tool approval rejected the ADB operation that starts the dedicated Activity with the loopback URL",
+  "shell_process_at_last_check": "not running",
+  "observed_at_utc": "2026-12-11T06:54:12.437499+00:00"
+}

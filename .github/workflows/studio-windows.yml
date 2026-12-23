@@ -1,0 +1,109 @@
+name: Studio Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/agentos-0.2.9-studio', 'codex/agentos-0.3.0-notion']
+    # 0.2.9 is released manually. Preview tags never create releases.
+    tags: ['agentos-v[0-9]+.[0-9]+.[0-9]+', '!agentos-v0.2.9']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
+    runs-on: windows-2025
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      sha256: ${{ steps.check.outputs.sha256 }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the existing 0.2.8 runtime bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download agentos-v0.2.8 --repo $env:GITHUB_REPOSITORY --pattern AgentOS-MCP-Console-0.2.8.zip --dir $env:RUNNER_TEMP
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build and test UI, Studio, OpenAPI, Notion and preview tools
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.1-x86_64-pc-windows-msvc
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+          ./scripts/ci029/Build.ps1 -BaseArchive "$env:RUNNER_TEMP/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$env:RUNNER_TEMP/studio"
+      - name: Verify the final ZIP and run its offline self-test
+        id: check
+        run: |
+          $version = (Get-Content -Raw offline/studio/tauri.conf.json | ConvertFrom-Json).version
+          $hash = ./scripts/ci029/Check-Bundle.ps1 -Version $version -PackageDir "$env:RUNNER_TEMP/studio/out" -ExtractTo "$env:RUNNER_TEMP/check"
+          $built = Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/studio/target/release/agentos-notion-mcp.exe"
+          $packaged = Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/check/labs/notion/agentos-notion-mcp.exe"
+          if ($packaged.Hash -ne $built.Hash) { throw 'The ZIP does not contain the tested Notion MCP executable.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: studio-windows-x64-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/studio/out/AgentOS-MCP-Console-${{ steps.check.outputs.version }}.zip
+            ${{ runner.temp }}/studio/out/AgentOS-MCP-Console-${{ steps.check.outputs.version }}.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: >-
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.created && !github.event.forced && !github.event.deleted &&
+      github.ref_name != 'agentos-v0.2.9' &&
+      github.ref_name == format('agentos-v{0}', needs.build.outputs.version)
+    permissions:
+      contents: write
+    concurrency: studio-release-${{ github.ref }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      # This job never checks out repository code or runs the compiled product.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: package
+          digest-mismatch: error
+      - name: Create a release only for a new matching stable tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = $env:VERSION
+          $tag = $env:GITHUB_REF_NAME
+          if ($version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' -or
+              [version]$version -le [version]'0.2.9' -or $tag -cne "agentos-v$version") {
+            throw 'Only new stable versions after 0.2.9 can be released.'
+          }
+          $name = "AgentOS-MCP-Console-$version.zip"
+          $zip = "package/$name"
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -cne $env:EXPECTED_SHA256 -or
+              (Get-Content -LiteralPath "$zip.sha256" -Raw).TrimEnd() -cne "$hash  $name") {
+            throw 'Downloaded release assets do not match the tested package.'
+          }
+          $repo = $env:GITHUB_REPOSITORY
+          $commit = gh api "repos/$repo/commits/refs%2Ftags%2F$tag" --jq .sha
+          if ($commit -cne $env:GITHUB_SHA) { throw 'Release tag moved since the build.' }
+          $existing = gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[].tag_name'
+          if ($existing -contains $tag) { throw "A release or draft for $tag already exists." }
+          gh release create $tag $zip "$zip.sha256" --repo $repo --verify-tag --title "AgentOS MCP Console $version" --notes "Windows x64 · 未签名。提交 $commit。SHA-256 $hash"

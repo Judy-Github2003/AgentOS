@@ -1,0 +1,256 @@
+{
+  "utc": "2026-12-11T07:33:01.098291+00:00",
+  "run": "20261211-073232-768f24",
+  "instance": "odoo-p1",
+  "single_submissions": 30,
+  "retries": 0,
+  "unique_operation_keys": 30,
+  "sql_transaction_read_only": true,
+  "unique_result_count_per_key": 1,
+  "drafts_with_matching_supplier_product_state_total_and_line": 10,
+  "p50_ms": 712.122,
+  "p95_ms": 1058.434,
+  "timing_scope": "Fresh JSONL runtime process per write, before independent API and SQL verification.",
+  "cases": [
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-0",
+      "id": 39,
+      "api_matching_records": 1,
+      "elapsed_ms": 1026.671,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-0",
+      "id": 30,
+      "api_matching_records": 1,
+      "elapsed_ms": 1144.268,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-0",
+      "id": 15,
+      "api_matching_records": 1,
+      "elapsed_ms": 752.286,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-1",
+      "id": 40,
+      "api_matching_records": 1,
+      "elapsed_ms": 586.349,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-1",
+      "id": 31,
+      "api_matching_records": 1,
+      "elapsed_ms": 945.664,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-1",
+      "id": 16,
+      "api_matching_records": 1,
+      "elapsed_ms": 713.338,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-2",
+      "id": 41,
+      "api_matching_records": 1,
+      "elapsed_ms": 595.548,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-2",
+      "id": 32,
+      "api_matching_records": 1,
+      "elapsed_ms": 1058.434,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-2",
+      "id": 17,
+      "api_matching_records": 1,
+      "elapsed_ms": 649.785,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-3",
+      "id": 42,
+      "api_matching_records": 1,
+      "elapsed_ms": 572.246,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-3",
+      "id": 33,
+      "api_matching_records": 1,
+      "elapsed_ms": 915.169,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-3",
+      "id": 18,
+      "api_matching_records": 1,
+      "elapsed_ms": 648.458,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-4",
+      "id": 43,
+      "api_matching_records": 1,
+      "elapsed_ms": 549.39,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-4",
+      "id": 34,
+      "api_matching_records": 1,
+      "elapsed_ms": 941.966,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-4",
+      "id": 19,
+      "api_matching_records": 1,
+      "elapsed_ms": 660.026,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-5",
+      "id": 45,
+      "api_matching_records": 1,
+      "elapsed_ms": 1006.393,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-5",
+      "id": 36,
+      "api_matching_records": 1,
+      "elapsed_ms": 936.309,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-5",
+      "id": 20,
+      "api_matching_records": 1,
+      "elapsed_ms": 710.906,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-6",
+      "id": 46,
+      "api_matching_records": 1,
+      "elapsed_ms": 582.583,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-6",
+      "id": 37,
+      "api_matching_records": 1,
+      "elapsed_ms": 941.278,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-6",
+      "id": 22,
+      "api_matching_records": 1,
+      "elapsed_ms": 755.039,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-7",
+      "id": 47,
+      "api_matching_records": 1,
+      "elapsed_ms": 549.929,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-7",
+      "id": 38,
+      "api_matching_records": 1,
+      "elapsed_ms": 920.554,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-7",
+      "id": 23,
+      "api_matching_records": 1,
+      "elapsed_ms": 667.61,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-8",
+      "id": 48,
+      "api_matching_records": 1,
+      "elapsed_ms": 560.974,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-8",
+      "id": 39,
+      "api_matching_records": 1,
+      "elapsed_ms": 890.294,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-8",
+      "id": 24,
+      "api_matching_records": 1,
+      "elapsed_ms": 648.004,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "supplier.create",
+      "operation_id": "20261211-073232-768f24-sup-9",
+      "id": 49,
+      "api_matching_records": 1,
+      "elapsed_ms": 565.807,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "product.create",
+      "operation_id": "20261211-073232-768f24-sku-9",
+      "id": 40,
+      "api_matching_records": 1,
+      "elapsed_ms": 990.605,
+      "sql_matching_records": 1
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "operation_id": "20261211-073232-768f24-po-9",
+      "id": 25,
+      "api_matching_records": 1,
+      "elapsed_ms": 684.642,
+      "sql_matching_records": 1
+    }
+  ]
+}

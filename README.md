@@ -1,6 +1,6 @@
 # AgentOS · 让 AI 操作 Windows 软件，并核对结果
 
-**[下载 Windows x64 预览版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)　·　[查看 0.3.7 源码](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)　·　[阅读使用手册](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/studio-031.md)　·　[查看实测记录](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/verification-037.md)**
+**[一页项目介绍](docs/AgentOS-0.3.7-Overview.pdf)　·　[下载 Windows x64 预览版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)　·　[查看 0.3.7 源码](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)　·　[阅读使用手册](docs/studio-031.md)　·　[查看实测记录](docs/verification-037.md)**
 
 AgentOS 是一个 Windows 控制台。它通过 MCP（模型上下文协议）把本机软件的操作能力提供给 Codex 等 AI 客户端。你可以用已有的 Codex 账户直接交代任务，无需再给桌面工具配置模型密钥。
 
@@ -33,8 +33,8 @@ AgentOS 让 AI 先查看软件有哪些控件，执行前预览步骤，执行�
 
 ## 试一次只读查询
 
-1. 登录有仓库权限的 GitHub 账号，在[预览版下载页](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)的 **Assets** 中选择 `AgentOS-MCP-Console-0.3.7.zip`。GitHub 自动生成的 Source code 只含源码。
-2. 这是未签名的内部预览版，请用随附的 `.sha256` 核对压缩包。完整解压到一个新目录，保留 DLL 和子目录。双击 `AgentOS-Studio.exe` 即可打开控制台。
+1. 在[预览版下载页](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)的 **Assets** 中选择 `AgentOS-MCP-Console-0.3.7.zip`。GitHub 自动生成的 Source code 只含源码。
+2. 这是未签名的 Windows x64 预览版，请用随附的 `.sha256` 核对压缩包。完整解压到一个新目录，保留 DLL 和子目录。双击 `AgentOS-Studio.exe` 即可打开控制台。
 3. 想直接从 Codex 调用时，确认已安装 Codex CLI，在解压目录打开 PowerShell，执行下列命令。手动使用控制台可跳过此步。
 
 ```powershell
@@ -54,12 +54,34 @@ codex mcp get agentos-desktop
 - **控件与截图**。窗口标题和控件文字可能进入 AI 对话。显式调用截图工具会返回已连接窗口的画面。独立实时助手的云端视觉模式另有模型设置和数据传输范围。
 - **业务核验**。自绘界面、不同权限的窗口和虚拟列表可能无法完整读取。涉及订单、付款等操作，还需查业务接口或独立账本。结果未知时不要换操作号重发。
 
-## 找到对应版本
+## 工程入口
 
-本仓库按版本分支保存源码。`main` 保留最初的 Linux P0 资料，Windows 工程在 [0.3.7 源码树](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)。要复现这次预览，可用有仓库权限的 GitHub 账号克隆对应标签。
+默认分支 `main` 包含完整的 0.3.7 工程。若要对照下载包，请查看[对应版本标签](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)。当前提供 0.3.7 预览包，客户端的正式更新通道仍指向 0.2.9。
+
+| 目录 | 包含内容 |
+| --- | --- |
+| [offline/studio](offline/studio) · [offline/ui](offline/ui) | Rust / Tauri 客户端和 React / TypeScript 界面 |
+| [lab/desktop034](lab/desktop034/README.md) | Windows UI Automation 与 Win32 控件操作、MCP 契约和流程复用 |
+| [lab/openapi029](lab/openapi029) · [lab/notion030](lab/notion030) | API 描述解析、技能同步、版本授权与检索 |
+| [lab/live036](lab/live036/README.md) · [lab/windows033](lab/windows033/README.md) | 可选实时助手和 Power Automate Desktop 诊断 |
+| [lab/preview029](lab/preview029/README.md) · [docs/components](docs/components/README.md) | 独立实验程序与组件资料 |
+
+### 构建和自检
+
+在装有 Windows x64 的开发机上打开 PowerShell，克隆仓库后进入项目目录。需要 PowerShell 7.4+、Rust、Windows C++ 构建工具、Node.js 24 和 Git。构建时会联网获取依赖，下载并校验 0.2.8 的基础运行包。每次使用新目录，避免覆盖旧产物。
 
 ```powershell
-git clone --branch agentos-v0.3.7-preview.1 --single-branch https://github.com/Judy-Github2003/agentos-p0.git agentos-0.3.7
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+git clone https://github.com/Judy-Github2003/agentos-p0.git agentos
+Set-Location agentos
+$root = Join-Path $env:TEMP ("agentos-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $root | Out-Null
+Invoke-WebRequest -Uri "https://github.com/Judy-Github2003/agentos-p0/releases/download/agentos-v0.2.8/AgentOS-MCP-Console-0.2.8.zip" -OutFile "$root/AgentOS-MCP-Console-0.2.8.zip"
+./scripts/ci029/Build.ps1 -BaseArchive "$root/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$root/build"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.3.7 -PackageDir "$root/build/out" -ExtractTo "$root/check"
 ```
 
-[构建步骤与源码目录](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1#工程入口) · [桌面 MCP 接口](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/lab/desktop034/README.md) · [早期 P0 交接与验收](https://github.com/Judy-Github2003/agentos-p0/blob/b63f3548e2bf9bec61fb92c33613796c98c6172b/README.md)
+已有解压包时，直接在安装目录执行 `.\AgentOS-Studio.exe --verify-bundle` 检查内置清单。另可执行 `.\AgentOS-Studio.exe --api capabilities` 查看控制台本机 API 的参数和影响。桌面 MCP 的工具清单由 MCP 客户端单独获取。
+
+[隔离测试与结果](docs/verification-037.md) · [实时助手来源](lab/live036/THIRD_PARTY.md) · [运行时与第三方许可](lab/live036/runtime/licenses/Runtime-NOTICE.md) · [Linux P0 实验记录](docs/p0-start.md)

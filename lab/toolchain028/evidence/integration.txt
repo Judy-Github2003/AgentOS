@@ -1,0 +1,43 @@
+   Compiling agentos-studio v0.2.8 (~\.codex\worktrees\agentos-0.2.8-tool-center\agentos\offline\studio)
+    Finished `release` profile [optimized] target(s) in 6.12s
+     Running unittests src\main.rs (~/AppData/Local/AgentOS-Discovery-Lab/integration-028/studio-build\release\build\agentos-studio/d53f11f586ebebba\out\AgentOS_Studio-d53f11f586ebebba.exe)
+
+running 1 test
+test environment::tool_center::tests::isolated_checks ... oleview "—" "不适用" "不适用" "未验证"
+insights "—" "不适用" "不适用" "未验证"
+hours "未知" "未验证" "未实调" "部分核验"
+missing "—" "未验证" "不适用" "未验证"
+readonly-config null null null null
+kanboard "PHP 8.3.37 · Kanboard 1.2.58" "已连接" "不适用" "已通过"
+adapter "0.2.8" "已连接" "已通过" "已通过"
+inspector "2.13.0" "已连接" "已通过" "已通过"
+cemcp "0.1.0" "未连接" "已通过" "仅夹具"
+duckdb "2.0.1" "可调用" "不适用" "已通过"
+hurl "8.1.0" "可调用" "不适用" "仅夹具"
+oasdiff "1.43.0" "可调用" "不适用" "仅夹具"
+progenitor "0.17.1" "可调用" "不适用" "仅夹具"
+spectral "6.17.1" "可调用" "不适用" "仅夹具"
+quicktype "26.0.0" "可调用" "不适用" "仅夹具"
+prism "5.16.0" "可调用" "不适用" "仅夹具"
+jfr "24.0.2" "可调用" "不适用" "仅夹具"
+playwright "0.0.87" "可调用" "已通过" "已通过"
+board "0.2.8" "已连接" "已通过" "已通过"
+otel "0.167.0" "不可用" "不适用" "仅夹具"
+jaeger "2.13.0" "不可用" "不适用" "仅夹具"
+com "10.0.26100.9974" "不适用" "不适用" "仅夹具"
+uia "10.0.26100.9949" "不适用" "不适用" "仅夹具"
+jab "24.0.2.0" "不适用" "不适用" "仅夹具"
+eventpipe "10.0.14" "不适用" "不适用" "仅夹具"
+ce "7.7.0.10621" "不适用" "不适用" "未验证"
+reqable "3.3.4" "不适用" "不适用" "未验证"
+webmcp "158.0.8127.109" "未验证" "不适用" "仅夹具"
+acp "0.2.7" "不适用" "不适用" "仅夹具"
+start "0.2.8" "已连接" "不适用" "已通过"
+stop "0.2.8" "未连接" "不适用" "已通过"
+start "0.2.8" "已连接" "不适用" "已通过"
+stop "0.2.8" "未连接" "不适用" "已通过"
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 51.26s
+
+

@@ -1,0 +1,132 @@
+{
+  "digest_encoding": "UTF-8 sorted compact JSON",
+  "repeat_identical": true,
+  "shape": {
+    "coverage": "complete",
+    "erp_instance_id": "dolibarr-p1",
+    "erp_version": "24.0.4",
+    "method": "official REST JSON wire types, API major and public login release",
+    "models": {
+      "documents": {
+        "fields": {
+          "date": {
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "products": {
+        "fields": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "status_buy": {
+            "type": "string"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "supplierorders": {
+        "fields": {
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array"
+          },
+          "note_private": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "ref_supplier": {
+            "type": "string"
+          },
+          "socid": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total_ht": {
+            "type": "string"
+          },
+          "total_ttc": {
+            "type": "string"
+          },
+          "total_tva": {
+            "type": "string"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "supplierorders.lines": {
+        "fields": {
+          "fk_product": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "subprice": {
+            "type": "string"
+          },
+          "total_ht": {
+            "type": "string"
+          },
+          "total_ttc": {
+            "type": "string"
+          },
+          "tva_tx": {
+            "type": "string"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      },
+      "thirdparties": {
+        "fields": {
+          "code_fournisseur": {
+            "type": "string"
+          },
+          "fournisseur": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "missing": [],
+        "status": "observed"
+      }
+    },
+    "schema": "agentos.p1.business-shape.v1"
+  },
+  "shape_sha256": "1a14e47b16a6685f02c2c3932e95bb689cd1f77ecf5c77299cf1c22003f1b0d4",
+  "utc": "2026-12-11T07:36:49.877316+00:00"
+}

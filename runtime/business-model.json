@@ -1,0 +1,100 @@
+{
+  "schema": "agentos.business-model.v1",
+  "id_format": "urn:agentos:{tenant}:{erp_instance_id}:{entity}:{scoped_native_or_local_key}",
+  "identity_fields": [
+    "standard_id",
+    "raw_id",
+    "erp_type",
+    "erp_instance_id",
+    "erp_version"
+  ],
+  "provenance_fields": [
+    "created_at",
+    "updated_at",
+    "source_evidence",
+    "verification_status"
+  ],
+  "unknown_value": "unavailable",
+  "scope": "Each instance owns a separate namespace. VerificationResult is a local observation with no native ERP key.",
+  "entities": {
+    "Supplier": {
+      "business_fields": [
+        "name",
+        "city",
+        "supplier_code_or_rank"
+      ],
+      "odoo": "res.partner with supplier_rank > 0",
+      "dolibarr": "thirdparty with fournisseur enabled"
+    },
+    "Customer": {
+      "business_fields": [
+        "name",
+        "customer_code_or_rank"
+      ],
+      "odoo": "res.partner with customer_rank > 0",
+      "dolibarr": "thirdparty with client enabled",
+      "status": "defined; not exposed by P1 business tools"
+    },
+    "Product": {
+      "business_fields": [
+        "name",
+        "reference",
+        "purchasable"
+      ],
+      "odoo": "product.product",
+      "dolibarr": "product"
+    },
+    "PurchaseOrder": {
+      "business_fields": [
+        "supplier_id",
+        "lines",
+        "state",
+        "net",
+        "tax",
+        "total",
+        "currency"
+      ],
+      "odoo": "purchase.order",
+      "dolibarr": "supplierorder"
+    },
+    "PurchaseOrderLine": {
+      "business_fields": [
+        "product_id",
+        "quantity",
+        "unit_price",
+        "tax",
+        "total"
+      ],
+      "odoo": "purchase.order.line",
+      "dolibarr": "supplierorder.lines[]"
+    },
+    "Attachment": {
+      "business_fields": [
+        "order_id",
+        "name",
+        "size",
+        "sha256"
+      ],
+      "odoo": "ir.attachment numeric ID",
+      "dolibarr": "ordered pair (order_id, basename)"
+    },
+    "BusinessOperation": {
+      "business_fields": [
+        "operation_id",
+        "tool",
+        "expected_state",
+        "state",
+        "reply"
+      ],
+      "native_reference": "local ledger ID"
+    },
+    "VerificationResult": {
+      "business_fields": [
+        "verification_status",
+        "source_evidence"
+      ],
+      "native_reference": "unavailable",
+      "timestamps": "verification observation time; Unix milliseconds"
+    }
+  }
+}

@@ -1,0 +1,2348 @@
+{
+  "schema": "agentos.p1.route_benchmark.v1",
+  "started_utc": "2026-12-11T07:30:40.235496+00:00",
+  "instance": "dolibarr-p1",
+  "erp_version": "24.0.4",
+  "record_id": 1,
+  "expected": {
+    "name": "Juniper P1 Components",
+    "supplier_code": "P1-SUP-JUNIPER"
+  },
+  "ordinary_role": "reader",
+  "routes": {
+    "A": "screenshot, OCR and calibrated coordinates",
+    "B": "Playwright structured UI",
+    "C": "official MCP client to Rust runtime and Rust adapter",
+    "D": "official REST GET with reader API key"
+  },
+  "method": "One fresh OS client per sample. Rotate route order by round. Fixed 1280x800 login and known supplier page for A/B. Client elapsed includes teardown, excludes interpreter process launch. CPU and peak RSS are client-side. Web auth has a separate navigation; API key auth and business retrieval share one request. ERP event loss and duplicates do not apply to this read-only benchmark.",
+  "samples": [
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 352339057,
+        "login_available": 435471155,
+        "authenticated": 713886325,
+        "capability_located": 713888057,
+        "page_delivered": 807984337,
+        "result_available": 1035139980,
+        "result_verified": 1035232207
+      },
+      "elapsed_ns": 1071009199,
+      "cpu_s": 1.230553,
+      "worker_peak_kib": 42028,
+      "max_reaped_child_peak_kib": 131400,
+      "round": 0,
+      "route": "A",
+      "outer_elapsed_ns": 1377939026
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 341582821,
+        "login_available": 421135595,
+        "authenticated": 616867076,
+        "capability_located": 616868652,
+        "page_delivered": 693848615,
+        "result_available": 725853030,
+        "result_verified": 725856201
+      },
+      "elapsed_ns": 766326777,
+      "cpu_s": 0.924261,
+      "worker_peak_kib": 42048,
+      "max_reaped_child_peak_kib": 135300,
+      "round": 0,
+      "route": "B",
+      "outer_elapsed_ns": 1043033866
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 391836425,
+        "capability_located": 407494402,
+        "result_available": 430675446,
+        "result_verified": 430679760
+      },
+      "elapsed_ns": 431963689,
+      "cpu_s": 0.37724499999999994,
+      "worker_peak_kib": 61412,
+      "max_reaped_child_peak_kib": 60204,
+      "round": 0,
+      "route": "C",
+      "outer_elapsed_ns": 763605860
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 996872,
+        "capability_located_credentials_loaded": 1303974,
+        "response_headers": 22032260,
+        "result_available": 22140055,
+        "result_verified": 22147063
+      },
+      "elapsed_ns": 22147638,
+      "cpu_s": 0.079347,
+      "worker_peak_kib": 28812,
+      "max_reaped_child_peak_kib": 0,
+      "round": 0,
+      "route": "D",
+      "outer_elapsed_ns": 315857751
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 347058214,
+        "login_available": 431704327,
+        "authenticated": 645336028,
+        "capability_located": 645337707,
+        "page_delivered": 737374986,
+        "result_available": 772115054,
+        "result_verified": 772118345
+      },
+      "elapsed_ns": 797744074,
+      "cpu_s": 0.9942639999999999,
+      "worker_peak_kib": 41720,
+      "max_reaped_child_peak_kib": 134296,
+      "round": 1,
+      "route": "B",
+      "outer_elapsed_ns": 1120103666
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 371146097,
+        "capability_located": 387187694,
+        "result_available": 413208294,
+        "result_verified": 413212737
+      },
+      "elapsed_ns": 414297590,
+      "cpu_s": 0.348546,
+      "worker_peak_kib": 61216,
+      "max_reaped_child_peak_kib": 60240,
+      "round": 1,
+      "route": "C",
+      "outer_elapsed_ns": 729301025
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 894806,
+        "capability_located_credentials_loaded": 1182031,
+        "response_headers": 18953320,
+        "result_available": 19341604,
+        "result_verified": 19352903
+      },
+      "elapsed_ns": 19353677,
+      "cpu_s": 0.081971,
+      "worker_peak_kib": 29392,
+      "max_reaped_child_peak_kib": 0,
+      "round": 1,
+      "route": "D",
+      "outer_elapsed_ns": 312081620
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 378199801,
+        "login_available": 460925229,
+        "authenticated": 727124962,
+        "capability_located": 727127204,
+        "page_delivered": 804655424,
+        "result_available": 1024770442,
+        "result_verified": 1024825840
+      },
+      "elapsed_ns": 1067403856,
+      "cpu_s": 1.22981,
+      "worker_peak_kib": 42128,
+      "max_reaped_child_peak_kib": 131484,
+      "round": 1,
+      "route": "A",
+      "outer_elapsed_ns": 1337165416
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 434596313,
+        "capability_located": 452542659,
+        "result_available": 478544800,
+        "result_verified": 478548826
+      },
+      "elapsed_ns": 479894768,
+      "cpu_s": 0.380258,
+      "worker_peak_kib": 61024,
+      "max_reaped_child_peak_kib": 60064,
+      "round": 2,
+      "route": "C",
+      "outer_elapsed_ns": 858790998
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 937201,
+        "capability_located_credentials_loaded": 1184141,
+        "response_headers": 17521040,
+        "result_available": 17627663,
+        "result_verified": 17635678
+      },
+      "elapsed_ns": 17636259,
+      "cpu_s": 0.079534,
+      "worker_peak_kib": 29172,
+      "max_reaped_child_peak_kib": 0,
+      "round": 2,
+      "route": "D",
+      "outer_elapsed_ns": 304856048
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 344995935,
+        "login_available": 423509030,
+        "authenticated": 696002980,
+        "capability_located": 696005311,
+        "page_delivered": 772516802,
+        "result_available": 998531904,
+        "result_verified": 998623128
+      },
+      "elapsed_ns": 1037474973,
+      "cpu_s": 1.209948,
+      "worker_peak_kib": 41628,
+      "max_reaped_child_peak_kib": 133600,
+      "round": 2,
+      "route": "A",
+      "outer_elapsed_ns": 1350845993
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 365672527,
+        "login_available": 433196873,
+        "authenticated": 632579119,
+        "capability_located": 632583286,
+        "page_delivered": 707451901,
+        "result_available": 742839574,
+        "result_verified": 742843198
+      },
+      "elapsed_ns": 765955949,
+      "cpu_s": 0.9297909999999999,
+      "worker_peak_kib": 42132,
+      "max_reaped_child_peak_kib": 135280,
+      "round": 2,
+      "route": "B",
+      "outer_elapsed_ns": 1074332914
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1326297,
+        "capability_located_credentials_loaded": 1644873,
+        "response_headers": 21809084,
+        "result_available": 21931809,
+        "result_verified": 21940234
+      },
+      "elapsed_ns": 21940928,
+      "cpu_s": 0.08143199999999999,
+      "worker_peak_kib": 29232,
+      "max_reaped_child_peak_kib": 0,
+      "round": 3,
+      "route": "D",
+      "outer_elapsed_ns": 300302596
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 350077230,
+        "login_available": 430188279,
+        "authenticated": 703622321,
+        "capability_located": 703624753,
+        "page_delivered": 788908989,
+        "result_available": 1024083524,
+        "result_verified": 1024141112
+      },
+      "elapsed_ns": 1051680622,
+      "cpu_s": 1.2478570000000002,
+      "worker_peak_kib": 41556,
+      "max_reaped_child_peak_kib": 131032,
+      "round": 3,
+      "route": "A",
+      "outer_elapsed_ns": 1354285486
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 407774432,
+        "login_available": 485235997,
+        "authenticated": 705593639,
+        "capability_located": 705595792,
+        "page_delivered": 789434350,
+        "result_available": 823582695,
+        "result_verified": 823586377
+      },
+      "elapsed_ns": 845036469,
+      "cpu_s": 1.0166,
+      "worker_peak_kib": 42400,
+      "max_reaped_child_peak_kib": 134780,
+      "round": 3,
+      "route": "B",
+      "outer_elapsed_ns": 1187174001
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 494915888,
+        "capability_located": 513254936,
+        "result_available": 541392724,
+        "result_verified": 541398209
+      },
+      "elapsed_ns": 542864585,
+      "cpu_s": 0.36883499999999997,
+      "worker_peak_kib": 61380,
+      "max_reaped_child_peak_kib": 59976,
+      "round": 3,
+      "route": "C",
+      "outer_elapsed_ns": 966349060
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 379344682,
+        "login_available": 465725835,
+        "authenticated": 728618201,
+        "capability_located": 728619805,
+        "page_delivered": 813035813,
+        "result_available": 1029308826,
+        "result_verified": 1029362678
+      },
+      "elapsed_ns": 1068115223,
+      "cpu_s": 1.2604090000000001,
+      "worker_peak_kib": 42276,
+      "max_reaped_child_peak_kib": 131260,
+      "round": 4,
+      "route": "A",
+      "outer_elapsed_ns": 1445012224
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 323100442,
+        "login_available": 396734838,
+        "authenticated": 615302597,
+        "capability_located": 615308004,
+        "page_delivered": 701514082,
+        "result_available": 741001054,
+        "result_verified": 741004588
+      },
+      "elapsed_ns": 764790136,
+      "cpu_s": 0.9384629999999999,
+      "worker_peak_kib": 41620,
+      "max_reaped_child_peak_kib": 135032,
+      "round": 4,
+      "route": "B",
+      "outer_elapsed_ns": 1143619966
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 395805460,
+        "capability_located": 413283259,
+        "result_available": 439971309,
+        "result_verified": 439975553
+      },
+      "elapsed_ns": 441659045,
+      "cpu_s": 0.3571369999999999,
+      "worker_peak_kib": 61324,
+      "max_reaped_child_peak_kib": 59920,
+      "round": 4,
+      "route": "C",
+      "outer_elapsed_ns": 798052701
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1030187,
+        "capability_located_credentials_loaded": 1262246,
+        "response_headers": 18687515,
+        "result_available": 18797062,
+        "result_verified": 18804521
+      },
+      "elapsed_ns": 18805191,
+      "cpu_s": 0.080801,
+      "worker_peak_kib": 29344,
+      "max_reaped_child_peak_kib": 0,
+      "round": 4,
+      "route": "D",
+      "outer_elapsed_ns": 310448124
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 365043968,
+        "login_available": 460396562,
+        "authenticated": 695075571,
+        "capability_located": 695077641,
+        "page_delivered": 797511410,
+        "result_available": 838518836,
+        "result_verified": 838522497
+      },
+      "elapsed_ns": 881703383,
+      "cpu_s": 1.0389339999999998,
+      "worker_peak_kib": 42048,
+      "max_reaped_child_peak_kib": 135000,
+      "round": 5,
+      "route": "B",
+      "outer_elapsed_ns": 1206689988
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 441499948,
+        "capability_located": 457396627,
+        "result_available": 484332591,
+        "result_verified": 484337646
+      },
+      "elapsed_ns": 485560027,
+      "cpu_s": 0.393225,
+      "worker_peak_kib": 60896,
+      "max_reaped_child_peak_kib": 59920,
+      "round": 5,
+      "route": "C",
+      "outer_elapsed_ns": 866693328
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 974450,
+        "capability_located_credentials_loaded": 1222416,
+        "response_headers": 19497913,
+        "result_available": 19599894,
+        "result_verified": 19607314
+      },
+      "elapsed_ns": 19608001,
+      "cpu_s": 0.085601,
+      "worker_peak_kib": 29244,
+      "max_reaped_child_peak_kib": 0,
+      "round": 5,
+      "route": "D",
+      "outer_elapsed_ns": 366929462
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 333508096,
+        "login_available": 419306404,
+        "authenticated": 680823113,
+        "capability_located": 680824868,
+        "page_delivered": 762148774,
+        "result_available": 990053679,
+        "result_verified": 990113048
+      },
+      "elapsed_ns": 1027417551,
+      "cpu_s": 1.1943229999999998,
+      "worker_peak_kib": 41876,
+      "max_reaped_child_peak_kib": 131928,
+      "round": 5,
+      "route": "A",
+      "outer_elapsed_ns": 1408997856
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 513504584,
+        "capability_located": 533497474,
+        "result_available": 561401246,
+        "result_verified": 561405989
+      },
+      "elapsed_ns": 562647674,
+      "cpu_s": 0.43970699999999996,
+      "worker_peak_kib": 61208,
+      "max_reaped_child_peak_kib": 60248,
+      "round": 6,
+      "route": "C",
+      "outer_elapsed_ns": 1039527005
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1351811,
+        "capability_located_credentials_loaded": 1588545,
+        "response_headers": 18847303,
+        "result_available": 18957915,
+        "result_verified": 18965403
+      },
+      "elapsed_ns": 18966106,
+      "cpu_s": 0.10156599999999999,
+      "worker_peak_kib": 28880,
+      "max_reaped_child_peak_kib": 0,
+      "round": 6,
+      "route": "D",
+      "outer_elapsed_ns": 426761108
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 364239873,
+        "login_available": 445728975,
+        "authenticated": 712066437,
+        "capability_located": 712068153,
+        "page_delivered": 801852004,
+        "result_available": 1049711993,
+        "result_verified": 1049773625
+      },
+      "elapsed_ns": 1078009746,
+      "cpu_s": 1.289887,
+      "worker_peak_kib": 42016,
+      "max_reaped_child_peak_kib": 132464,
+      "round": 6,
+      "route": "A",
+      "outer_elapsed_ns": 1468282028
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 385486283,
+        "login_available": 471243327,
+        "authenticated": 704862056,
+        "capability_located": 704864303,
+        "page_delivered": 796674508,
+        "result_available": 835684110,
+        "result_verified": 835687615
+      },
+      "elapsed_ns": 860925461,
+      "cpu_s": 1.0553059999999999,
+      "worker_peak_kib": 41964,
+      "max_reaped_child_peak_kib": 135356,
+      "round": 6,
+      "route": "B",
+      "outer_elapsed_ns": 1316004452
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 911439,
+        "capability_located_credentials_loaded": 1140246,
+        "response_headers": 21943094,
+        "result_available": 22047693,
+        "result_verified": 22055494
+      },
+      "elapsed_ns": 22056081,
+      "cpu_s": 0.088447,
+      "worker_peak_kib": 28972,
+      "max_reaped_child_peak_kib": 0,
+      "round": 7,
+      "route": "D",
+      "outer_elapsed_ns": 465673792
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 340051542,
+        "login_available": 414886188,
+        "authenticated": 687534625,
+        "capability_located": 687536485,
+        "page_delivered": 766292593,
+        "result_available": 1003409664,
+        "result_verified": 1003467789
+      },
+      "elapsed_ns": 1042558792,
+      "cpu_s": 1.214324,
+      "worker_peak_kib": 41500,
+      "max_reaped_child_peak_kib": 131628,
+      "round": 7,
+      "route": "A",
+      "outer_elapsed_ns": 1430490946
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 340075495,
+        "login_available": 411802354,
+        "authenticated": 604515583,
+        "capability_located": 604517462,
+        "page_delivered": 679102356,
+        "result_available": 712396875,
+        "result_verified": 712400697
+      },
+      "elapsed_ns": 735921619,
+      "cpu_s": 0.9324309999999999,
+      "worker_peak_kib": 42400,
+      "max_reaped_child_peak_kib": 135136,
+      "round": 7,
+      "route": "B",
+      "outer_elapsed_ns": 1027305519
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 509752561,
+        "capability_located": 528111082,
+        "result_available": 554659275,
+        "result_verified": 554663988
+      },
+      "elapsed_ns": 556013006,
+      "cpu_s": 0.403413,
+      "worker_peak_kib": 61496,
+      "max_reaped_child_peak_kib": 60288,
+      "round": 7,
+      "route": "C",
+      "outer_elapsed_ns": 1033847638
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 368159779,
+        "login_available": 438360989,
+        "authenticated": 716196164,
+        "capability_located": 716198865,
+        "page_delivered": 798773756,
+        "result_available": 1045366395,
+        "result_verified": 1045426656
+      },
+      "elapsed_ns": 1088591125,
+      "cpu_s": 1.188218,
+      "worker_peak_kib": 41768,
+      "max_reaped_child_peak_kib": 130508,
+      "round": 8,
+      "route": "A",
+      "outer_elapsed_ns": 1566917389
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 331092201,
+        "login_available": 398678451,
+        "authenticated": 608428737,
+        "capability_located": 608430061,
+        "page_delivered": 695381326,
+        "result_available": 730876289,
+        "result_verified": 730879489
+      },
+      "elapsed_ns": 771830061,
+      "cpu_s": 0.9382979999999999,
+      "worker_peak_kib": 42212,
+      "max_reaped_child_peak_kib": 135144,
+      "round": 8,
+      "route": "B",
+      "outer_elapsed_ns": 1085171079
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 400758050,
+        "capability_located": 419110614,
+        "result_available": 446512819,
+        "result_verified": 446516728
+      },
+      "elapsed_ns": 447766786,
+      "cpu_s": 0.365124,
+      "worker_peak_kib": 61388,
+      "max_reaped_child_peak_kib": 60412,
+      "round": 8,
+      "route": "C",
+      "outer_elapsed_ns": 799041553
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1032450,
+        "capability_located_credentials_loaded": 1294262,
+        "response_headers": 16919804,
+        "result_available": 17032550,
+        "result_verified": 17039384
+      },
+      "elapsed_ns": 17039742,
+      "cpu_s": 0.098427,
+      "worker_peak_kib": 29208,
+      "max_reaped_child_peak_kib": 0,
+      "round": 8,
+      "route": "D",
+      "outer_elapsed_ns": 337653175
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 377024538,
+        "login_available": 462841212,
+        "authenticated": 679213870,
+        "capability_located": 679216439,
+        "page_delivered": 782319438,
+        "result_available": 817582518,
+        "result_verified": 817586798
+      },
+      "elapsed_ns": 840377847,
+      "cpu_s": 1.071895,
+      "worker_peak_kib": 41868,
+      "max_reaped_child_peak_kib": 135796,
+      "round": 9,
+      "route": "B",
+      "outer_elapsed_ns": 1199036526
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 427049759,
+        "capability_located": 449189519,
+        "result_available": 476515251,
+        "result_verified": 476520523
+      },
+      "elapsed_ns": 478146064,
+      "cpu_s": 0.405614,
+      "worker_peak_kib": 60896,
+      "max_reaped_child_peak_kib": 59936,
+      "round": 9,
+      "route": "C",
+      "outer_elapsed_ns": 847943976
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 863377,
+        "capability_located_credentials_loaded": 1140032,
+        "response_headers": 18740783,
+        "result_available": 18862334,
+        "result_verified": 18871122
+      },
+      "elapsed_ns": 18871754,
+      "cpu_s": 0.083867,
+      "worker_peak_kib": 29416,
+      "max_reaped_child_peak_kib": 0,
+      "round": 9,
+      "route": "D",
+      "outer_elapsed_ns": 332253110
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 331205025,
+        "login_available": 400451883,
+        "authenticated": 684347805,
+        "capability_located": 684352309,
+        "page_delivered": 766140346,
+        "result_available": 988379470,
+        "result_verified": 988435983
+      },
+      "elapsed_ns": 1038806143,
+      "cpu_s": 1.1693879999999999,
+      "worker_peak_kib": 42232,
+      "max_reaped_child_peak_kib": 132028,
+      "round": 9,
+      "route": "A",
+      "outer_elapsed_ns": 1371876599
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 418083664,
+        "capability_located": 432860775,
+        "result_available": 457591474,
+        "result_verified": 457596956
+      },
+      "elapsed_ns": 459270766,
+      "cpu_s": 0.37284500000000004,
+      "worker_peak_kib": 61500,
+      "max_reaped_child_peak_kib": 60524,
+      "round": 10,
+      "route": "C",
+      "outer_elapsed_ns": 817643713
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1053584,
+        "capability_located_credentials_loaded": 1287976,
+        "response_headers": 19462244,
+        "result_available": 19589392,
+        "result_verified": 19597273
+      },
+      "elapsed_ns": 19597908,
+      "cpu_s": 0.091682,
+      "worker_peak_kib": 28656,
+      "max_reaped_child_peak_kib": 0,
+      "round": 10,
+      "route": "D",
+      "outer_elapsed_ns": 346832701
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 435462966,
+        "login_available": 526238726,
+        "authenticated": 804833247,
+        "capability_located": 804834867,
+        "page_delivered": 883327174,
+        "result_available": 1113175063,
+        "result_verified": 1113232421
+      },
+      "elapsed_ns": 1151718229,
+      "cpu_s": 1.357947,
+      "worker_peak_kib": 42160,
+      "max_reaped_child_peak_kib": 133852,
+      "round": 10,
+      "route": "A",
+      "outer_elapsed_ns": 1502742044
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 416742303,
+        "login_available": 499755826,
+        "authenticated": 728078225,
+        "capability_located": 728080262,
+        "page_delivered": 812340643,
+        "result_available": 866074440,
+        "result_verified": 866078464
+      },
+      "elapsed_ns": 895366602,
+      "cpu_s": 1.084834,
+      "worker_peak_kib": 42308,
+      "max_reaped_child_peak_kib": 134904,
+      "round": 10,
+      "route": "B",
+      "outer_elapsed_ns": 1210376415
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1080169,
+        "capability_located_credentials_loaded": 1328917,
+        "response_headers": 21481694,
+        "result_available": 21591721,
+        "result_verified": 21599266
+      },
+      "elapsed_ns": 21600070,
+      "cpu_s": 0.088685,
+      "worker_peak_kib": 29016,
+      "max_reaped_child_peak_kib": 0,
+      "round": 11,
+      "route": "D",
+      "outer_elapsed_ns": 428114355
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 363471008,
+        "login_available": 439821727,
+        "authenticated": 737431924,
+        "capability_located": 737433836,
+        "page_delivered": 825137946,
+        "result_available": 1067913951,
+        "result_verified": 1067970799
+      },
+      "elapsed_ns": 1114452117,
+      "cpu_s": 1.321279,
+      "worker_peak_kib": 42080,
+      "max_reaped_child_peak_kib": 131152,
+      "round": 11,
+      "route": "A",
+      "outer_elapsed_ns": 1423535081
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 348568866,
+        "login_available": 422288485,
+        "authenticated": 623524420,
+        "capability_located": 623529297,
+        "page_delivered": 714526410,
+        "result_available": 750663133,
+        "result_verified": 750666553
+      },
+      "elapsed_ns": 774531557,
+      "cpu_s": 0.9342659999999999,
+      "worker_peak_kib": 41804,
+      "max_reaped_child_peak_kib": 130732,
+      "round": 11,
+      "route": "B",
+      "outer_elapsed_ns": 1125412646
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 500310063,
+        "capability_located": 519386357,
+        "result_available": 545836068,
+        "result_verified": 545841111
+      },
+      "elapsed_ns": 547375099,
+      "cpu_s": 0.390923,
+      "worker_peak_kib": 60936,
+      "max_reaped_child_peak_kib": 59724,
+      "round": 11,
+      "route": "C",
+      "outer_elapsed_ns": 956531141
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 356964025,
+        "login_available": 430632807,
+        "authenticated": 712447222,
+        "capability_located": 712449117,
+        "page_delivered": 794036651,
+        "result_available": 1019206306,
+        "result_verified": 1019272221
+      },
+      "elapsed_ns": 1043611214,
+      "cpu_s": 1.256907,
+      "worker_peak_kib": 42248,
+      "max_reaped_child_peak_kib": 131132,
+      "round": 12,
+      "route": "A",
+      "outer_elapsed_ns": 1367642747
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 349824682,
+        "login_available": 418681832,
+        "authenticated": 619726747,
+        "capability_located": 619728250,
+        "page_delivered": 694533636,
+        "result_available": 727188756,
+        "result_verified": 727192177
+      },
+      "elapsed_ns": 765353684,
+      "cpu_s": 0.9386049999999999,
+      "worker_peak_kib": 42016,
+      "max_reaped_child_peak_kib": 135108,
+      "round": 12,
+      "route": "B",
+      "outer_elapsed_ns": 1071012081
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 410567383,
+        "capability_located": 428839237,
+        "result_available": 455272248,
+        "result_verified": 455277398
+      },
+      "elapsed_ns": 456738331,
+      "cpu_s": 0.37285199999999996,
+      "worker_peak_kib": 61468,
+      "max_reaped_child_peak_kib": 60284,
+      "round": 12,
+      "route": "C",
+      "outer_elapsed_ns": 821777516
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1103068,
+        "capability_located_credentials_loaded": 1340509,
+        "response_headers": 19353926,
+        "result_available": 19477971,
+        "result_verified": 19485297
+      },
+      "elapsed_ns": 19485860,
+      "cpu_s": 0.090379,
+      "worker_peak_kib": 29236,
+      "max_reaped_child_peak_kib": 0,
+      "round": 12,
+      "route": "D",
+      "outer_elapsed_ns": 311567197
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 335436170,
+        "login_available": 400692252,
+        "authenticated": 620932568,
+        "capability_located": 620934198,
+        "page_delivered": 697755949,
+        "result_available": 737950335,
+        "result_verified": 737955127
+      },
+      "elapsed_ns": 762433494,
+      "cpu_s": 0.946923,
+      "worker_peak_kib": 41128,
+      "max_reaped_child_peak_kib": 134736,
+      "round": 13,
+      "route": "B",
+      "outer_elapsed_ns": 1090858064
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 445124120,
+        "capability_located": 468051224,
+        "result_available": 498417882,
+        "result_verified": 498422656
+      },
+      "elapsed_ns": 499844706,
+      "cpu_s": 0.386576,
+      "worker_peak_kib": 60872,
+      "max_reaped_child_peak_kib": 59912,
+      "round": 13,
+      "route": "C",
+      "outer_elapsed_ns": 900770452
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1070676,
+        "capability_located_credentials_loaded": 1329046,
+        "response_headers": 18027975,
+        "result_available": 18144733,
+        "result_verified": 18155839
+      },
+      "elapsed_ns": 18156921,
+      "cpu_s": 0.084622,
+      "worker_peak_kib": 29092,
+      "max_reaped_child_peak_kib": 0,
+      "round": 13,
+      "route": "D",
+      "outer_elapsed_ns": 343368744
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 391607943,
+        "login_available": 482179693,
+        "authenticated": 770516501,
+        "capability_located": 770518170,
+        "page_delivered": 869389187,
+        "result_available": 1120750878,
+        "result_verified": 1120816717
+      },
+      "elapsed_ns": 1143639233,
+      "cpu_s": 1.250658,
+      "worker_peak_kib": 42040,
+      "max_reaped_child_peak_kib": 131100,
+      "round": 13,
+      "route": "A",
+      "outer_elapsed_ns": 1432775125
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 398373213,
+        "capability_located": 412527897,
+        "result_available": 435757820,
+        "result_verified": 435762020
+      },
+      "elapsed_ns": 436999641,
+      "cpu_s": 0.387445,
+      "worker_peak_kib": 60532,
+      "max_reaped_child_peak_kib": 59572,
+      "round": 14,
+      "route": "C",
+      "outer_elapsed_ns": 803786212
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1082777,
+        "capability_located_credentials_loaded": 1331268,
+        "response_headers": 19276505,
+        "result_available": 19397979,
+        "result_verified": 19406550
+      },
+      "elapsed_ns": 19407128,
+      "cpu_s": 0.087182,
+      "worker_peak_kib": 28872,
+      "max_reaped_child_peak_kib": 0,
+      "round": 14,
+      "route": "D",
+      "outer_elapsed_ns": 322875210
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 347433026,
+        "login_available": 422531347,
+        "authenticated": 729055317,
+        "capability_located": 729057314,
+        "page_delivered": 807106273,
+        "result_available": 1039011823,
+        "result_verified": 1039068524
+      },
+      "elapsed_ns": 1083197910,
+      "cpu_s": 1.2133319999999999,
+      "worker_peak_kib": 41556,
+      "max_reaped_child_peak_kib": 131664,
+      "round": 14,
+      "route": "A",
+      "outer_elapsed_ns": 1394685246
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 364062759,
+        "login_available": 443321772,
+        "authenticated": 669403108,
+        "capability_located": 669404945,
+        "page_delivered": 756625380,
+        "result_available": 792571404,
+        "result_verified": 792575507
+      },
+      "elapsed_ns": 819278240,
+      "cpu_s": 1.0225469999999999,
+      "worker_peak_kib": 41864,
+      "max_reaped_child_peak_kib": 135208,
+      "round": 14,
+      "route": "B",
+      "outer_elapsed_ns": 1140155911
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1014927,
+        "capability_located_credentials_loaded": 1275118,
+        "response_headers": 17581313,
+        "result_available": 17701948,
+        "result_verified": 17712103
+      },
+      "elapsed_ns": 17712692,
+      "cpu_s": 0.094147,
+      "worker_peak_kib": 27976,
+      "max_reaped_child_peak_kib": 0,
+      "round": 15,
+      "route": "D",
+      "outer_elapsed_ns": 362820834
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 413674708,
+        "login_available": 492762548,
+        "authenticated": 801206317,
+        "capability_located": 801212487,
+        "page_delivered": 895649149,
+        "result_available": 1155681834,
+        "result_verified": 1155738529
+      },
+      "elapsed_ns": 1195224256,
+      "cpu_s": 1.382543,
+      "worker_peak_kib": 42068,
+      "max_reaped_child_peak_kib": 133648,
+      "round": 15,
+      "route": "A",
+      "outer_elapsed_ns": 1500027412
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 389478250,
+        "login_available": 830850093,
+        "authenticated": 1062298773,
+        "capability_located": 1062303685,
+        "page_delivered": 1144386336,
+        "result_available": 1179045412,
+        "result_verified": 1179048581
+      },
+      "elapsed_ns": 1201658550,
+      "cpu_s": 1.069409,
+      "worker_peak_kib": 41388,
+      "max_reaped_child_peak_kib": 134252,
+      "round": 15,
+      "route": "B",
+      "outer_elapsed_ns": 1524568205
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 438620754,
+        "capability_located": 456320401,
+        "result_available": 482612955,
+        "result_verified": 482617067
+      },
+      "elapsed_ns": 483874973,
+      "cpu_s": 0.38577999999999996,
+      "worker_peak_kib": 61296,
+      "max_reaped_child_peak_kib": 60320,
+      "round": 15,
+      "route": "C",
+      "outer_elapsed_ns": 824856451
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 402761892,
+        "login_available": 487663799,
+        "authenticated": 832718341,
+        "capability_located": 832720593,
+        "page_delivered": 921505910,
+        "result_available": 1139889355,
+        "result_verified": 1139945280
+      },
+      "elapsed_ns": 1180182858,
+      "cpu_s": 1.379053,
+      "worker_peak_kib": 42088,
+      "max_reaped_child_peak_kib": 131524,
+      "round": 16,
+      "route": "A",
+      "outer_elapsed_ns": 1488363601
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 366250228,
+        "login_available": 450842547,
+        "authenticated": 671287238,
+        "capability_located": 671288857,
+        "page_delivered": 766343827,
+        "result_available": 801093787,
+        "result_verified": 801098112
+      },
+      "elapsed_ns": 825485014,
+      "cpu_s": 1.0417429999999999,
+      "worker_peak_kib": 41952,
+      "max_reaped_child_peak_kib": 134964,
+      "round": 16,
+      "route": "B",
+      "outer_elapsed_ns": 1132677218
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 417044587,
+        "capability_located": 435844514,
+        "result_available": 467827006,
+        "result_verified": 467832402
+      },
+      "elapsed_ns": 469337766,
+      "cpu_s": 0.40812899999999996,
+      "worker_peak_kib": 61348,
+      "max_reaped_child_peak_kib": 60136,
+      "round": 16,
+      "route": "C",
+      "outer_elapsed_ns": 841827853
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1147710,
+        "capability_located_credentials_loaded": 1426086,
+        "response_headers": 21721383,
+        "result_available": 21937356,
+        "result_verified": 21951587
+      },
+      "elapsed_ns": 21952198,
+      "cpu_s": 0.099759,
+      "worker_peak_kib": 29164,
+      "max_reaped_child_peak_kib": 0,
+      "round": 16,
+      "route": "D",
+      "outer_elapsed_ns": 339728484
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 462814961,
+        "login_available": 578105805,
+        "authenticated": 829109313,
+        "capability_located": 829112736,
+        "page_delivered": 929295999,
+        "result_available": 977576702,
+        "result_verified": 977581035
+      },
+      "elapsed_ns": 1006091251,
+      "cpu_s": 1.332732,
+      "worker_peak_kib": 41908,
+      "max_reaped_child_peak_kib": 135332,
+      "round": 17,
+      "route": "B",
+      "outer_elapsed_ns": 1339159054
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 472791680,
+        "capability_located": 492982808,
+        "result_available": 522803607,
+        "result_verified": 522808153
+      },
+      "elapsed_ns": 524445120,
+      "cpu_s": 0.448835,
+      "worker_peak_kib": 60492,
+      "max_reaped_child_peak_kib": 59532,
+      "round": 17,
+      "route": "C",
+      "outer_elapsed_ns": 891193429
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 860652,
+        "capability_located_credentials_loaded": 1144953,
+        "response_headers": 17276745,
+        "result_available": 17381345,
+        "result_verified": 17389147
+      },
+      "elapsed_ns": 17389667,
+      "cpu_s": 0.094762,
+      "worker_peak_kib": 29340,
+      "max_reaped_child_peak_kib": 0,
+      "round": 17,
+      "route": "D",
+      "outer_elapsed_ns": 279514052
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 422863451,
+        "login_available": 517003791,
+        "authenticated": 863023216,
+        "capability_located": 863025431,
+        "page_delivered": 968053492,
+        "result_available": 1267067466,
+        "result_verified": 1267131418
+      },
+      "elapsed_ns": 1297817125,
+      "cpu_s": 1.4933769999999997,
+      "worker_peak_kib": 41984,
+      "max_reaped_child_peak_kib": 132084,
+      "round": 17,
+      "route": "A",
+      "outer_elapsed_ns": 1618634796
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 447944065,
+        "capability_located": 467876815,
+        "result_available": 499561349,
+        "result_verified": 499566608
+      },
+      "elapsed_ns": 501039867,
+      "cpu_s": 0.43509899999999996,
+      "worker_peak_kib": 61064,
+      "max_reaped_child_peak_kib": 59896,
+      "round": 18,
+      "route": "C",
+      "outer_elapsed_ns": 1003496234
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 933271,
+        "capability_located_credentials_loaded": 1211374,
+        "response_headers": 17655170,
+        "result_available": 17752282,
+        "result_verified": 17759197
+      },
+      "elapsed_ns": 17759852,
+      "cpu_s": 0.10257,
+      "worker_peak_kib": 29320,
+      "max_reaped_child_peak_kib": 0,
+      "round": 18,
+      "route": "D",
+      "outer_elapsed_ns": 305295084
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 465029222,
+        "login_available": 574784398,
+        "authenticated": 918029016,
+        "capability_located": 918033875,
+        "page_delivered": 1016619442,
+        "result_available": 1304033523,
+        "result_verified": 1304108933
+      },
+      "elapsed_ns": 1335839070,
+      "cpu_s": 1.532238,
+      "worker_peak_kib": 42128,
+      "max_reaped_child_peak_kib": 131380,
+      "round": 18,
+      "route": "A",
+      "outer_elapsed_ns": 1689656853
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 432488727,
+        "login_available": 518605738,
+        "authenticated": 757752421,
+        "capability_located": 757755119,
+        "page_delivered": 856757614,
+        "result_available": 892812869,
+        "result_verified": 892816758
+      },
+      "elapsed_ns": 929473189,
+      "cpu_s": 1.140849,
+      "worker_peak_kib": 42196,
+      "max_reaped_child_peak_kib": 134172,
+      "round": 18,
+      "route": "B",
+      "outer_elapsed_ns": 1292895437
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1103140,
+        "capability_located_credentials_loaded": 1375578,
+        "response_headers": 21491298,
+        "result_available": 21621024,
+        "result_verified": 21629870
+      },
+      "elapsed_ns": 21630578,
+      "cpu_s": 0.09694599999999999,
+      "worker_peak_kib": 29264,
+      "max_reaped_child_peak_kib": 0,
+      "round": 19,
+      "route": "D",
+      "outer_elapsed_ns": 364842658
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 397116124,
+        "login_available": 485893626,
+        "authenticated": 821370965,
+        "capability_located": 821372894,
+        "page_delivered": 912654566,
+        "result_available": 1194463571,
+        "result_verified": 1194528383
+      },
+      "elapsed_ns": 1224730053,
+      "cpu_s": 1.433833,
+      "worker_peak_kib": 41652,
+      "max_reaped_child_peak_kib": 131136,
+      "round": 19,
+      "route": "A",
+      "outer_elapsed_ns": 1559476484
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 366331744,
+        "login_available": 441785421,
+        "authenticated": 663861900,
+        "capability_located": 663863822,
+        "page_delivered": 759593266,
+        "result_available": 806844358,
+        "result_verified": 806848824
+      },
+      "elapsed_ns": 848708399,
+      "cpu_s": 1.076857,
+      "worker_peak_kib": 42304,
+      "max_reaped_child_peak_kib": 135544,
+      "round": 19,
+      "route": "B",
+      "outer_elapsed_ns": 1129984967
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 495022221,
+        "capability_located": 514656538,
+        "result_available": 547007942,
+        "result_verified": 547013144
+      },
+      "elapsed_ns": 548328428,
+      "cpu_s": 0.475902,
+      "worker_peak_kib": 61336,
+      "max_reaped_child_peak_kib": 60124,
+      "round": 19,
+      "route": "C",
+      "outer_elapsed_ns": 1032771781
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 428882042,
+        "login_available": 522781128,
+        "authenticated": 819707877,
+        "capability_located": 819709548,
+        "page_delivered": 922951596,
+        "result_available": 1197484024,
+        "result_verified": 1197550133
+      },
+      "elapsed_ns": 1228019391,
+      "cpu_s": 1.4568999999999999,
+      "worker_peak_kib": 42388,
+      "max_reaped_child_peak_kib": 132116,
+      "round": 20,
+      "route": "A",
+      "outer_elapsed_ns": 1712626300
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 437692471,
+        "login_available": 534649556,
+        "authenticated": 788152643,
+        "capability_located": 788155155,
+        "page_delivered": 923645856,
+        "result_available": 993508235,
+        "result_verified": 993512032
+      },
+      "elapsed_ns": 1025230692,
+      "cpu_s": 1.273674,
+      "worker_peak_kib": 41824,
+      "max_reaped_child_peak_kib": 134832,
+      "round": 20,
+      "route": "B",
+      "outer_elapsed_ns": 1446572745
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 586142316,
+        "capability_located": 607784089,
+        "result_available": 648561204,
+        "result_verified": 648566475
+      },
+      "elapsed_ns": 650346648,
+      "cpu_s": 0.5398219999999999,
+      "worker_peak_kib": 61284,
+      "max_reaped_child_peak_kib": 60308,
+      "round": 20,
+      "route": "C",
+      "outer_elapsed_ns": 1048986294
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1048868,
+        "capability_located_credentials_loaded": 1289251,
+        "response_headers": 20634544,
+        "result_available": 20756864,
+        "result_verified": 20765963
+      },
+      "elapsed_ns": 20766545,
+      "cpu_s": 0.104016,
+      "worker_peak_kib": 29212,
+      "max_reaped_child_peak_kib": 0,
+      "round": 20,
+      "route": "D",
+      "outer_elapsed_ns": 332868219
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 384515819,
+        "login_available": 469323104,
+        "authenticated": 710981180,
+        "capability_located": 710984241,
+        "page_delivered": 814498228,
+        "result_available": 852428342,
+        "result_verified": 852437090
+      },
+      "elapsed_ns": 883012155,
+      "cpu_s": 1.116489,
+      "worker_peak_kib": 42164,
+      "max_reaped_child_peak_kib": 135084,
+      "round": 21,
+      "route": "B",
+      "outer_elapsed_ns": 1181482784
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 506898029,
+        "capability_located": 526431450,
+        "result_available": 557141813,
+        "result_verified": 557146306
+      },
+      "elapsed_ns": 558421612,
+      "cpu_s": 0.464298,
+      "worker_peak_kib": 61260,
+      "max_reaped_child_peak_kib": 60284,
+      "round": 21,
+      "route": "C",
+      "outer_elapsed_ns": 898927660
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1127737,
+        "capability_located_credentials_loaded": 1406841,
+        "response_headers": 22475759,
+        "result_available": 22622521,
+        "result_verified": 22631884
+      },
+      "elapsed_ns": 22632642,
+      "cpu_s": 0.111397,
+      "worker_peak_kib": 29276,
+      "max_reaped_child_peak_kib": 0,
+      "round": 21,
+      "route": "D",
+      "outer_elapsed_ns": 350677179
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 386367953,
+        "login_available": 472207074,
+        "authenticated": 778635926,
+        "capability_located": 778637863,
+        "page_delivered": 860132416,
+        "result_available": 1103960999,
+        "result_verified": 1104026366
+      },
+      "elapsed_ns": 1153186761,
+      "cpu_s": 1.3684969999999999,
+      "worker_peak_kib": 42416,
+      "max_reaped_child_peak_kib": 131824,
+      "round": 21,
+      "route": "A",
+      "outer_elapsed_ns": 1489193819
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 466895861,
+        "capability_located": 489682320,
+        "result_available": 524681745,
+        "result_verified": 524686717
+      },
+      "elapsed_ns": 526236612,
+      "cpu_s": 0.40725599999999995,
+      "worker_peak_kib": 61708,
+      "max_reaped_child_peak_kib": 60304,
+      "round": 22,
+      "route": "C",
+      "outer_elapsed_ns": 931545500
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1310957,
+        "capability_located_credentials_loaded": 1580563,
+        "response_headers": 22500451,
+        "result_available": 22619244,
+        "result_verified": 22627725
+      },
+      "elapsed_ns": 22628481,
+      "cpu_s": 0.10351999999999999,
+      "worker_peak_kib": 29388,
+      "max_reaped_child_peak_kib": 0,
+      "round": 22,
+      "route": "D",
+      "outer_elapsed_ns": 355014453
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 392992658,
+        "login_available": 484969584,
+        "authenticated": 822356091,
+        "capability_located": 822357744,
+        "page_delivered": 908876130,
+        "result_available": 1176822009,
+        "result_verified": 1176889549
+      },
+      "elapsed_ns": 1223303643,
+      "cpu_s": 1.3611689999999999,
+      "worker_peak_kib": 42296,
+      "max_reaped_child_peak_kib": 131512,
+      "round": 22,
+      "route": "A",
+      "outer_elapsed_ns": 1551942387
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 367932103,
+        "login_available": 443850489,
+        "authenticated": 656254263,
+        "capability_located": 656255983,
+        "page_delivered": 751083903,
+        "result_available": 799446398,
+        "result_verified": 799449854
+      },
+      "elapsed_ns": 845816736,
+      "cpu_s": 1.0172109999999999,
+      "worker_peak_kib": 42136,
+      "max_reaped_child_peak_kib": 134952,
+      "round": 22,
+      "route": "B",
+      "outer_elapsed_ns": 1152586315
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1580033,
+        "capability_located_credentials_loaded": 1826179,
+        "response_headers": 20939508,
+        "result_available": 21060900,
+        "result_verified": 21069370
+      },
+      "elapsed_ns": 21070149,
+      "cpu_s": 0.087216,
+      "worker_peak_kib": 29392,
+      "max_reaped_child_peak_kib": 0,
+      "round": 23,
+      "route": "D",
+      "outer_elapsed_ns": 318897752
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 373018145,
+        "login_available": 455338427,
+        "authenticated": 805648772,
+        "capability_located": 805651465,
+        "page_delivered": 903128239,
+        "result_available": 1179732514,
+        "result_verified": 1179800398
+      },
+      "elapsed_ns": 1231278487,
+      "cpu_s": 1.3803459999999999,
+      "worker_peak_kib": 42060,
+      "max_reaped_child_peak_kib": 132060,
+      "round": 23,
+      "route": "A",
+      "outer_elapsed_ns": 1553714633
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 946632914,
+        "login_available": 1117865970,
+        "authenticated": 1599197965,
+        "capability_located": 1599201307,
+        "page_delivered": 1822831578,
+        "result_available": 1940707531,
+        "result_verified": 1940713862
+      },
+      "elapsed_ns": 2044777672,
+      "cpu_s": 2.5770619999999997,
+      "worker_peak_kib": 42164,
+      "max_reaped_child_peak_kib": 136316,
+      "round": 23,
+      "route": "B",
+      "outer_elapsed_ns": 2477632331
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 3003626736,
+        "capability_located": 3035135519,
+        "result_available": 3089847568,
+        "result_verified": 3089855733
+      },
+      "elapsed_ns": 3092404943,
+      "cpu_s": 0.818708,
+      "worker_peak_kib": 61740,
+      "max_reaped_child_peak_kib": 60556,
+      "round": 23,
+      "route": "C",
+      "outer_elapsed_ns": 7283438300
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1042117195,
+        "login_available": 1211834079,
+        "authenticated": 1771992382,
+        "capability_located": 1771995550,
+        "page_delivered": 1961470361,
+        "result_available": 2414619288,
+        "result_verified": 2414906450
+      },
+      "elapsed_ns": 2478135378,
+      "cpu_s": 2.765506,
+      "worker_peak_kib": 41792,
+      "max_reaped_child_peak_kib": 132928,
+      "round": 24,
+      "route": "A",
+      "outer_elapsed_ns": 5734133799
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1013639968,
+        "login_available": 1179397603,
+        "authenticated": 1641422547,
+        "capability_located": 1641428754,
+        "page_delivered": 1873116752,
+        "result_available": 1969748422,
+        "result_verified": 1969754500
+      },
+      "elapsed_ns": 2047563321,
+      "cpu_s": 2.521116,
+      "worker_peak_kib": 41928,
+      "max_reaped_child_peak_kib": 135724,
+      "round": 24,
+      "route": "B",
+      "outer_elapsed_ns": 5039606369
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 592375200,
+        "capability_located": 613460446,
+        "result_available": 644163853,
+        "result_verified": 644168416
+      },
+      "elapsed_ns": 645715963,
+      "cpu_s": 0.522305,
+      "worker_peak_kib": 60176,
+      "max_reaped_child_peak_kib": 59216,
+      "round": 24,
+      "route": "C",
+      "outer_elapsed_ns": 2535481504
+    },
+    {
+      "ok": true,
+      "strict_fields": {
+        "name": true,
+        "supplier_code": true
+      },
+      "exception_type": null,
+      "stages_from_start_ns": {
+        "client_initialized": 1446017,
+        "capability_located_credentials_loaded": 1754761,
+        "response_headers": 21285361,
+        "result_available": 21451889,
+        "result_verified": 21462413
+      },
+      "elapsed_ns": 21463153,
+      "cpu_s": 0.102308,
+      "worker_peak_kib": 29084,
+      "max_reaped_child_peak_kib": 0,
+      "round": 24,
+      "route": "D",
+      "outer_elapsed_ns": 351336107
+    }
+  ],
+  "complete": true,
+  "summary": {
+    "A": {
+      "n": 25,
+      "strict_success": 25,
+      "correct_fields": 50,
+      "attempt_p50_ms": 1114.452,
+      "attempt_p95_ms": 1335.839,
+      "success_p50_ms": 1114.452,
+      "success_p95_ms": 1335.839,
+      "median_client_cpu_s": 1.289887,
+      "median_worker_peak_kib": 42060,
+      "median_max_reaped_child_peak_kib": 131628
+    },
+    "B": {
+      "n": 25,
+      "strict_success": 25,
+      "correct_fields": 50,
+      "attempt_p50_ms": 845.036,
+      "attempt_p95_ms": 2044.778,
+      "success_p50_ms": 845.036,
+      "success_p95_ms": 2044.778,
+      "median_client_cpu_s": 1.0389339999999998,
+      "median_worker_peak_kib": 42016,
+      "median_max_reaped_child_peak_kib": 135084
+    },
+    "C": {
+      "n": 25,
+      "strict_success": 25,
+      "correct_fields": 50,
+      "attempt_p50_ms": 499.845,
+      "attempt_p95_ms": 650.347,
+      "success_p50_ms": 499.845,
+      "success_p95_ms": 650.347,
+      "median_client_cpu_s": 0.393225,
+      "median_worker_peak_kib": 61284,
+      "median_max_reaped_child_peak_kib": 60136
+    },
+    "D": {
+      "n": 25,
+      "strict_success": 25,
+      "correct_fields": 50,
+      "attempt_p50_ms": 19.598,
+      "attempt_p95_ms": 22.628,
+      "success_p50_ms": 19.598,
+      "success_p95_ms": 22.628,
+      "median_client_cpu_s": 0.090379,
+      "median_worker_peak_kib": 29212,
+      "median_max_reaped_child_peak_kib": 0
+    }
+  },
+  "finished_utc": "2026-12-11T07:32:35.527717+00:00"
+}

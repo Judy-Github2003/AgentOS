@@ -1,0 +1,56 @@
+{
+  "checked_utc": "2026-12-11T07:03:31.536185+00:00",
+  "projects": {
+    "agentos-p0-goeasyerp": {
+      "services": {
+        "backend": "exited",
+        "web": "exited",
+        "db": "exited",
+        "frontend": "exited"
+      },
+      "retained_volumes": [
+        "agentos-p0-goeasyerp_pg"
+      ]
+    },
+    "agentos-p0-dolibarr": {
+      "services": {
+        "web": "exited",
+        "db": "exited"
+      },
+      "retained_volumes": [
+        "agentos-p0-dolibarr_custom",
+        "agentos-p0-dolibarr_documents",
+        "agentos-p0-dolibarr_pg"
+      ]
+    },
+    "agentos-p0-ofbiz": {
+      "services": {
+        "web": "exited"
+      },
+      "retained_volumes": [
+        "agentos-p0-ofbiz_runtime"
+      ]
+    },
+    "agentos-p0-erpnext": {
+      "services": {
+        "frontend": "exited",
+        "websocket": "exited",
+        "queue-long": "exited",
+        "queue-short": "exited",
+        "backend": "exited",
+        "scheduler": "exited",
+        "db": "exited",
+        "redis-cache": "exited",
+        "create-site": "exited",
+        "configurator": "exited",
+        "redis-queue": "exited"
+      },
+      "retained_volumes": [
+        "agentos-p0-erpnext_db-data",
+        "agentos-p0-erpnext_logs",
+        "agentos-p0-erpnext_redis-queue-data",
+        "agentos-p0-erpnext_sites"
+      ]
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "clock": "Fedora CLOCK_MONOTONIC",
+  "scope": "fixed lab container aggregates; co-occurrence, not per-request attribution",
+  "samples_per_service": 600,
+  "first_sample_ns": 8093452744769,
+  "last_sample_ns": 8243456253566,
+  "operations": [
+    {
+      "label": "desktop_login",
+      "ui_start_ns": 8085931984929,
+      "ui_end_ns": 8087107490050,
+      "services": {}
+    },
+    {
+      "label": "desktop_precheck",
+      "ui_start_ns": 8087107687007,
+      "ui_end_ns": 8087236054443,
+      "services": {}
+    },
+    {
+      "label": "desktop_create",
+      "ui_start_ns": 8087236267142,
+      "ui_end_ns": 8087537746159,
+      "services": {}
+    },
+    {
+      "label": "desktop_city",
+      "ui_start_ns": 8087538016503,
+      "ui_end_ns": 8087693380032,
+      "services": {}
+    },
+    {
+      "label": "desktop_login",
+      "ui_start_ns": 8116210455262,
+      "ui_end_ns": 8117530404535,
+      "services": {
+        "odoo": {
+          "samples": 6,
+          "pid": 6226,
+          "start_ticks": 790365,
+          "first_sample_ns": 8116244040321,
+          "last_sample_ns": 8117495454994,
+          "delta_cpu_us_in_sample_span": 554545,
+          "max_memory_bytes_sampled": 279293952
+        },
+        "db": {
+          "samples": 6,
+          "pid": 6061,
+          "start_ticks": 789782,
+          "first_sample_ns": 8116244081480,
+          "last_sample_ns": 8117495491561,
+          "delta_cpu_us_in_sample_span": 85710,
+          "max_memory_bytes_sampled": 227328000
+        }
+      }
+    },
+    {
+      "label": "desktop_precheck",
+      "ui_start_ns": 8117531192773,
+      "ui_end_ns": 8117667047545,
+      "services": {}
+    },
+    {
+      "label": "desktop_city",
+      "ui_start_ns": 8117707649211,
+      "ui_end_ns": 8117813224717,
+      "services": {}
+    },
+    {
+      "label": "fresh_desktop_login_search",
+      "ui_start_ns": 8117821040780,
+      "ui_end_ns": 8119394847741,
+      "services": {
+        "odoo": {
+          "samples": 6,
+          "pid": 6226,
+          "start_ticks": 790365,
+          "first_sample_ns": 8117995981754,
+          "last_sample_ns": 8119247111948,
+          "delta_cpu_us_in_sample_span": 499167,
+          "max_memory_bytes_sampled": 278646784
+        },
+        "db": {
+          "samples": 6,
+          "pid": 6061,
+          "start_ticks": 789782,
+          "first_sample_ns": 8117996124248,
+          "last_sample_ns": 8119247147296,
+          "delta_cpu_us_in_sample_span": 58880,
+          "max_memory_bytes_sampled": 228003840
+        }
+      }
+    },
+    {
+      "label": "fresh_mobile_login_search",
+      "ui_start_ns": 8119400213616,
+      "ui_end_ns": 8126627921014,
+      "services": {
+        "odoo": {
+          "samples": 29,
+          "pid": 6226,
+          "start_ticks": 790365,
+          "first_sample_ns": 8119497311268,
+          "last_sample_ns": 8126510001648,
+          "delta_cpu_us_in_sample_span": 522607,
+          "max_memory_bytes_sampled": 279154688
+        },
+        "db": {
+          "samples": 29,
+          "pid": 6061,
+          "start_ticks": 789782,
+          "first_sample_ns": 8119497352067,
+          "last_sample_ns": 8126510129158,
+          "delta_cpu_us_in_sample_span": 243034,
+          "max_memory_bytes_sampled": 231550976
+        }
+      }
+    },
+    {
+      "label": "mobile_fresh_read",
+      "ui_start_ns": 8152339221048,
+      "ui_end_ns": 8154193940575,
+      "services": {
+        "odoo": {
+          "samples": 7,
+          "pid": 6226,
+          "start_ticks": 790365,
+          "first_sample_ns": 8152557321754,
+          "last_sample_ns": 8154058740437,
+          "delta_cpu_us_in_sample_span": 525908,
+          "max_memory_bytes_sampled": 279683072
+        },
+        "db": {
+          "samples": 7,
+          "pid": 6061,
+          "start_ticks": 789782,
+          "first_sample_ns": 8152557356544,
+          "last_sample_ns": 8154058777717,
+          "delta_cpu_us_in_sample_span": 85521,
+          "max_memory_bytes_sampled": 227602432
+        }
+      }
+    }
+  ]
+}

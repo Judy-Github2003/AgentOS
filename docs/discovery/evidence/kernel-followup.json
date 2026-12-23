@@ -1,0 +1,2979 @@
+{
+  "platform": "Fedora 45, WSL2 6.18.58.1-microsoft-standard-WSL2, x86_64",
+  "bpftrace": "0.27.1",
+  "clock": "CLOCK_MONOTONIC",
+  "sha256": {
+    "fixture": "d3b17d13af77927ed466bbf3acf6c28cf5604c3ddb8d3cb212623b2e565ca35f",
+    "fixture-paused": "9c973ebc6c1627a09f6fa7fc21694cd3a17b9fcc90bd6ce56771e4edc8ada880",
+    "fp": "e056afdd47a5ab3f143cb8990add6b6783603c8c5e51ce9e1cb11a1d16ecd12f",
+    "fp-paused": "c6d0451a4ce3b5d5e4a698496be5c4449eae49299caab3d130e55188ce4764e0",
+    "bpftrace": "c8d570302725bd1a3ed2f23bfa8d83dd78bde95daa98856279343052db5799c9"
+  },
+  "source_sha256": "984a4b4ce5f5ba6498684132ad6ccc0130db4252d71aa3945472b2fec2b81be0",
+  "previous_build": {
+    "entry_perf_errno": 524,
+    "return_perf_errno": 524,
+    "symbol": "agentos_probe_target",
+    "first_instruction": "lock-prefixed atomic",
+    "new_option": "-C force-frame-pointers=yes"
+  },
+  "runs": [
+    {
+      "n": 1,
+      "kernel_event_format": [
+        "monotonic_ns",
+        "pid_as_reported",
+        "event",
+        "cgroup_id"
+      ],
+      "kernel_events": [
+        [
+          9302117656000,
+          5891,
+          "tracepoint:sched:sched_process_fork",
+          7674
+        ],
+        [
+          9302143437418,
+          37031,
+          "tracepoint:sched:sched_process_exec",
+          7674
+        ],
+        [
+          9302143462912,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143498952,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143500344,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143519704,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143523437,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143649544,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143678511,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143716968,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143742789,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143787067,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143811692,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302143821049,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302143824904,
+          37031,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9302143832850,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143835945,
+          37031,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9302143839481,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302143910408,
+          37031,
+          "tracepoint:syscalls:sys_enter_connect",
+          7674
+        ],
+        [
+          9302143981031,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144014074,
+          37031,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9302144029025,
+          37031,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9302144032995,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144034262,
+          37031,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9302144038845,
+          37031,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9302144040492,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144064537,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144079577,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144101888,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144103671,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144104949,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144106182,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144107583,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144108972,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144110612,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144128832,
+          37031,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9302144140982,
+          37031,
+          "tracepoint:sched:sched_process_exit",
+          7674
+        ]
+      ],
+      "gate_format": [
+        "local_pid",
+        "init_pid",
+        "group_match",
+        "pid_match"
+      ],
+      "gate_controls": [
+        [
+          37030,
+          5890,
+          1,
+          0
+        ],
+        [
+          37029,
+          5889,
+          0,
+          0
+        ],
+        [
+          37031,
+          5891,
+          1,
+          1
+        ]
+      ],
+      "children": {
+        "identities": {
+          "other_group": {
+            "pid": 37029,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/negative"
+          },
+          "same_group": {
+            "pid": 37030,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          },
+          "target": {
+            "pid": 37031,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          }
+        },
+        "exits": {
+          "same_group": 0,
+          "other_group": 0,
+          "target": 0
+        },
+        "perf_task_counts": {
+          "sched/sched_process_exec": 1,
+          "sched/sched_process_exit": 1,
+          "syscalls/sys_enter_openat": 6,
+          "syscalls/sys_enter_read": 7,
+          "syscalls/sys_enter_write": 16,
+          "syscalls/sys_enter_connect": 1,
+          "syscalls/sys_enter_sendto": 2,
+          "syscalls/sys_enter_recvfrom": 2
+        }
+      },
+      "fixture_self_receipts": {
+        "target": [
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 1,
+            "elapsed_ns": 31998,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 2,
+            "elapsed_ns": 51810,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 3,
+            "elapsed_ns": 192981,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 4,
+            "elapsed_ns": 245212,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 5,
+            "elapsed_ns": 253376,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 6,
+            "elapsed_ns": 277272,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 7,
+            "elapsed_ns": 292096,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 8,
+            "elapsed_ns": 314222,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 9,
+            "elapsed_ns": 316306,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 10,
+            "elapsed_ns": 317913,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 11,
+            "elapsed_ns": 319239,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 12,
+            "elapsed_ns": 320476,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 13,
+            "elapsed_ns": 321884,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 14,
+            "elapsed_ns": 323540,
+            "event": "libc.getpid_verified",
+            "value": 37031
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37031,
+            "seq": 15,
+            "elapsed_ns": 341624,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "sibling": [
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 1,
+            "elapsed_ns": 6999,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 2,
+            "elapsed_ns": 16768,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 3,
+            "elapsed_ns": 76410,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 4,
+            "elapsed_ns": 87224,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 5,
+            "elapsed_ns": 90435,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 6,
+            "elapsed_ns": 102700,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 7,
+            "elapsed_ns": 103323,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 8,
+            "elapsed_ns": 103838,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 9,
+            "elapsed_ns": 104296,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 10,
+            "elapsed_ns": 104739,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 11,
+            "elapsed_ns": 105223,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 12,
+            "elapsed_ns": 105675,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 13,
+            "elapsed_ns": 106149,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 14,
+            "elapsed_ns": 106782,
+            "event": "libc.getpid_verified",
+            "value": 37030
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37030,
+            "seq": 15,
+            "elapsed_ns": 115865,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "outside": [
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 1,
+            "elapsed_ns": 5870,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 2,
+            "elapsed_ns": 14437,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 3,
+            "elapsed_ns": 48488,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 4,
+            "elapsed_ns": 56554,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 5,
+            "elapsed_ns": 59503,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 6,
+            "elapsed_ns": 69366,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 7,
+            "elapsed_ns": 69930,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 8,
+            "elapsed_ns": 70436,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 9,
+            "elapsed_ns": 70878,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 10,
+            "elapsed_ns": 71314,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 11,
+            "elapsed_ns": 71808,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 12,
+            "elapsed_ns": 72286,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 13,
+            "elapsed_ns": 72750,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 14,
+            "elapsed_ns": 73378,
+            "event": "libc.getpid_verified",
+            "value": 37029
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37029,
+            "seq": 15,
+            "elapsed_ns": 81294,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ]
+      },
+      "function_record_format": [
+        "pid",
+        "monotonic_ns",
+        "edge",
+        "synthetic_value"
+      ],
+      "function_records": [
+        [
+          37098,
+          9305178223708,
+          "enter",
+          2
+        ],
+        [
+          37098,
+          9305178234571,
+          "return",
+          7
+        ],
+        [
+          37098,
+          9305178236889,
+          "enter",
+          4
+        ],
+        [
+          37098,
+          9305178237376,
+          "return",
+          13
+        ],
+        [
+          37098,
+          9305178238938,
+          "enter",
+          7
+        ],
+        [
+          37098,
+          9305178239293,
+          "return",
+          22
+        ]
+      ],
+      "function_self_receipts": [
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 1,
+          "elapsed_ns": 6960,
+          "event": "file.write_complete",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 2,
+          "elapsed_ns": 16923,
+          "event": "file.reopen_verified",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 3,
+          "elapsed_ns": 82828,
+          "event": "tcp.own_connection",
+          "value": 1
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 4,
+          "elapsed_ns": 93894,
+          "event": "tcp.server_received",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 5,
+          "elapsed_ns": 110949,
+          "event": "tcp.client_verified",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 6,
+          "elapsed_ns": 126446,
+          "event": "target.caller_input",
+          "value": 2
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 7,
+          "elapsed_ns": 143481,
+          "event": "target.caller_verified_return",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 8,
+          "elapsed_ns": 144500,
+          "event": "target.caller_input",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 9,
+          "elapsed_ns": 146124,
+          "event": "target.caller_verified_return",
+          "value": 13
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 10,
+          "elapsed_ns": 146671,
+          "event": "target.caller_input",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 11,
+          "elapsed_ns": 148023,
+          "event": "target.caller_verified_return",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 12,
+          "elapsed_ns": 148562,
+          "event": "state.owned_verified",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 13,
+          "elapsed_ns": 149082,
+          "event": "target.count_verified",
+          "value": 3
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 14,
+          "elapsed_ns": 149779,
+          "event": "libc.getpid_verified",
+          "value": 37098
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37098,
+          "seq": 15,
+          "elapsed_ns": 164792,
+          "event": "fixture.cleanup_verified",
+          "value": 1
+        }
+      ],
+      "kernel_map_count": 37,
+      "kernel_received": 37,
+      "perf_comparison": {
+        "shared_event_types": 8,
+        "discrepant_counts": 0
+      },
+      "lost_warnings": 0
+    },
+    {
+      "n": 2,
+      "kernel_event_format": [
+        "monotonic_ns",
+        "pid_as_reported",
+        "event",
+        "cgroup_id"
+      ],
+      "kernel_events": [
+        [
+          9307465843083,
+          6020,
+          "tracepoint:sched:sched_process_fork",
+          7674
+        ],
+        [
+          9307495124986,
+          37160,
+          "tracepoint:sched:sched_process_exec",
+          7674
+        ],
+        [
+          9307495147892,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495192954,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495208863,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495229445,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495231217,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495348307,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495369090,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495378358,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495391858,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495412497,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495424864,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495429285,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495431405,
+          37160,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9307495435759,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495437292,
+          37160,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9307495439063,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495450986,
+          37160,
+          "tracepoint:syscalls:sys_enter_connect",
+          7674
+        ],
+        [
+          9307495483933,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495493644,
+          37160,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9307495500951,
+          37160,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9307495502737,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495503274,
+          37160,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9307495505712,
+          37160,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9307495506597,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495518263,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495528738,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495529520,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495530157,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495530800,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495531386,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495532080,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495532821,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495533606,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495542038,
+          37160,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9307495548622,
+          37160,
+          "tracepoint:sched:sched_process_exit",
+          7674
+        ]
+      ],
+      "gate_format": [
+        "local_pid",
+        "init_pid",
+        "group_match",
+        "pid_match"
+      ],
+      "gate_controls": [
+        [
+          37159,
+          6019,
+          1,
+          0
+        ],
+        [
+          37158,
+          6018,
+          0,
+          0
+        ],
+        [
+          37160,
+          6020,
+          1,
+          1
+        ]
+      ],
+      "children": {
+        "identities": {
+          "other_group": {
+            "pid": 37158,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/negative"
+          },
+          "same_group": {
+            "pid": 37159,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          },
+          "target": {
+            "pid": 37160,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          }
+        },
+        "exits": {
+          "same_group": 0,
+          "other_group": 0,
+          "target": 0
+        },
+        "perf_task_counts": {
+          "sched/sched_process_exec": 1,
+          "sched/sched_process_exit": 1,
+          "syscalls/sys_enter_openat": 6,
+          "syscalls/sys_enter_read": 7,
+          "syscalls/sys_enter_write": 16,
+          "syscalls/sys_enter_connect": 1,
+          "syscalls/sys_enter_sendto": 2,
+          "syscalls/sys_enter_recvfrom": 2
+        }
+      },
+      "fixture_self_receipts": {
+        "target": [
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 1,
+            "elapsed_ns": 15892,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 2,
+            "elapsed_ns": 26289,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 3,
+            "elapsed_ns": 71009,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 4,
+            "elapsed_ns": 89911,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 5,
+            "elapsed_ns": 94072,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 6,
+            "elapsed_ns": 105615,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 7,
+            "elapsed_ns": 115915,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 8,
+            "elapsed_ns": 116972,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 9,
+            "elapsed_ns": 117682,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 10,
+            "elapsed_ns": 118303,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 11,
+            "elapsed_ns": 118943,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 12,
+            "elapsed_ns": 119618,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 13,
+            "elapsed_ns": 120336,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 14,
+            "elapsed_ns": 121136,
+            "event": "libc.getpid_verified",
+            "value": 37160
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37160,
+            "seq": 15,
+            "elapsed_ns": 129458,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "sibling": [
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 1,
+            "elapsed_ns": 8290,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 2,
+            "elapsed_ns": 19787,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 3,
+            "elapsed_ns": 83390,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 4,
+            "elapsed_ns": 95473,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 5,
+            "elapsed_ns": 98759,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 6,
+            "elapsed_ns": 113117,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 7,
+            "elapsed_ns": 113787,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 8,
+            "elapsed_ns": 114331,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 9,
+            "elapsed_ns": 114795,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 10,
+            "elapsed_ns": 115288,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 11,
+            "elapsed_ns": 115796,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 12,
+            "elapsed_ns": 116321,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 13,
+            "elapsed_ns": 116848,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 14,
+            "elapsed_ns": 117545,
+            "event": "libc.getpid_verified",
+            "value": 37159
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37159,
+            "seq": 15,
+            "elapsed_ns": 127950,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "outside": [
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 1,
+            "elapsed_ns": 6210,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 2,
+            "elapsed_ns": 15395,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 3,
+            "elapsed_ns": 51419,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 4,
+            "elapsed_ns": 60074,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 5,
+            "elapsed_ns": 63417,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 6,
+            "elapsed_ns": 74043,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 7,
+            "elapsed_ns": 74728,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 8,
+            "elapsed_ns": 75307,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 9,
+            "elapsed_ns": 75787,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 10,
+            "elapsed_ns": 76260,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 11,
+            "elapsed_ns": 76772,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 12,
+            "elapsed_ns": 77275,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 13,
+            "elapsed_ns": 77810,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 14,
+            "elapsed_ns": 78511,
+            "event": "libc.getpid_verified",
+            "value": 37158
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37158,
+            "seq": 15,
+            "elapsed_ns": 86536,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ]
+      },
+      "function_record_format": [
+        "pid",
+        "monotonic_ns",
+        "edge",
+        "synthetic_value"
+      ],
+      "function_records": [
+        [
+          37209,
+          9310494104668,
+          "enter",
+          2
+        ],
+        [
+          37209,
+          9310494113926,
+          "return",
+          7
+        ],
+        [
+          37209,
+          9310494116182,
+          "enter",
+          4
+        ],
+        [
+          37209,
+          9310494116618,
+          "return",
+          13
+        ],
+        [
+          37209,
+          9310494118097,
+          "enter",
+          7
+        ],
+        [
+          37209,
+          9310494118454,
+          "return",
+          22
+        ]
+      ],
+      "function_self_receipts": [
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 1,
+          "elapsed_ns": 7030,
+          "event": "file.write_complete",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 2,
+          "elapsed_ns": 16532,
+          "event": "file.reopen_verified",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 3,
+          "elapsed_ns": 76931,
+          "event": "tcp.own_connection",
+          "value": 1
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 4,
+          "elapsed_ns": 87913,
+          "event": "tcp.server_received",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 5,
+          "elapsed_ns": 91008,
+          "event": "tcp.client_verified",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 6,
+          "elapsed_ns": 104497,
+          "event": "target.caller_input",
+          "value": 2
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 7,
+          "elapsed_ns": 133305,
+          "event": "target.caller_verified_return",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 8,
+          "elapsed_ns": 134237,
+          "event": "target.caller_input",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 9,
+          "elapsed_ns": 135765,
+          "event": "target.caller_verified_return",
+          "value": 13
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 10,
+          "elapsed_ns": 136307,
+          "event": "target.caller_input",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 11,
+          "elapsed_ns": 137599,
+          "event": "target.caller_verified_return",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 12,
+          "elapsed_ns": 138087,
+          "event": "state.owned_verified",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 13,
+          "elapsed_ns": 138616,
+          "event": "target.count_verified",
+          "value": 3
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 14,
+          "elapsed_ns": 139233,
+          "event": "libc.getpid_verified",
+          "value": 37209
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37209,
+          "seq": 15,
+          "elapsed_ns": 156161,
+          "event": "fixture.cleanup_verified",
+          "value": 1
+        }
+      ],
+      "kernel_map_count": 37,
+      "kernel_received": 37,
+      "perf_comparison": {
+        "shared_event_types": 8,
+        "discrepant_counts": 0
+      },
+      "lost_warnings": 0
+    },
+    {
+      "n": 3,
+      "kernel_event_format": [
+        "monotonic_ns",
+        "pid_as_reported",
+        "event",
+        "cgroup_id"
+      ],
+      "kernel_events": [
+        [
+          9312806524409,
+          6320,
+          "tracepoint:sched:sched_process_fork",
+          7674
+        ],
+        [
+          9312835412652,
+          37460,
+          "tracepoint:sched:sched_process_exec",
+          7674
+        ],
+        [
+          9312835479399,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312835598006,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312835629223,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312835684863,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312835715734,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836074342,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312836123342,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836151819,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836162928,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836279270,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312836320697,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836334769,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836339177,
+          37460,
+          "tracepoint:syscalls:sys_enter_openat",
+          7674
+        ],
+        [
+          9312836353214,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836357950,
+          37460,
+          "tracepoint:syscalls:sys_enter_read",
+          7674
+        ],
+        [
+          9312836362459,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836389713,
+          37460,
+          "tracepoint:syscalls:sys_enter_connect",
+          7674
+        ],
+        [
+          9312836522828,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836549862,
+          37460,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9312836566031,
+          37460,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9312836570649,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836571860,
+          37460,
+          "tracepoint:syscalls:sys_enter_sendto",
+          7674
+        ],
+        [
+          9312836577645,
+          37460,
+          "tracepoint:syscalls:sys_enter_recvfrom",
+          7674
+        ],
+        [
+          9312836580201,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836608699,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836636406,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836638668,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836640429,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836642376,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836643899,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836645709,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836647645,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836649933,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836673544,
+          37460,
+          "tracepoint:syscalls:sys_enter_write",
+          7674
+        ],
+        [
+          9312836690030,
+          37460,
+          "tracepoint:sched:sched_process_exit",
+          7674
+        ]
+      ],
+      "gate_format": [
+        "local_pid",
+        "init_pid",
+        "group_match",
+        "pid_match"
+      ],
+      "gate_controls": [
+        [
+          37459,
+          6319,
+          1,
+          0
+        ],
+        [
+          37458,
+          6318,
+          0,
+          0
+        ],
+        [
+          37460,
+          6320,
+          1,
+          1
+        ]
+      ],
+      "children": {
+        "identities": {
+          "other_group": {
+            "pid": 37458,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/negative"
+          },
+          "same_group": {
+            "pid": 37459,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          },
+          "target": {
+            "pid": 37460,
+            "uid": [
+              "1000",
+              "1000",
+              "1000",
+              "1000"
+            ],
+            "cap_eff": "0000000000000000",
+            "cgroup": "0::/agentos-discovery-kernel-u1qAn0/positive"
+          }
+        },
+        "exits": {
+          "same_group": 0,
+          "other_group": 0,
+          "target": 0
+        },
+        "perf_task_counts": {
+          "sched/sched_process_exec": 1,
+          "sched/sched_process_exit": 1,
+          "syscalls/sys_enter_openat": 6,
+          "syscalls/sys_enter_read": 7,
+          "syscalls/sys_enter_write": 16,
+          "syscalls/sys_enter_connect": 1,
+          "syscalls/sys_enter_sendto": 2,
+          "syscalls/sys_enter_recvfrom": 2
+        }
+      },
+      "fixture_self_receipts": {
+        "target": [
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 1,
+            "elapsed_ns": 54468,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 2,
+            "elapsed_ns": 84164,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 3,
+            "elapsed_ns": 243908,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 4,
+            "elapsed_ns": 292349,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 5,
+            "elapsed_ns": 302551,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 6,
+            "elapsed_ns": 330881,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 7,
+            "elapsed_ns": 357938,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 8,
+            "elapsed_ns": 360941,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 9,
+            "elapsed_ns": 362963,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 10,
+            "elapsed_ns": 364781,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 11,
+            "elapsed_ns": 366669,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 12,
+            "elapsed_ns": 368237,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 13,
+            "elapsed_ns": 370201,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 14,
+            "elapsed_ns": 372343,
+            "event": "libc.getpid_verified",
+            "value": 37460
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37460,
+            "seq": 15,
+            "elapsed_ns": 395768,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "sibling": [
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 1,
+            "elapsed_ns": 82086,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 2,
+            "elapsed_ns": 108413,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 3,
+            "elapsed_ns": 335291,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 4,
+            "elapsed_ns": 363313,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 5,
+            "elapsed_ns": 372665,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 6,
+            "elapsed_ns": 405401,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 7,
+            "elapsed_ns": 407286,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 8,
+            "elapsed_ns": 408736,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 9,
+            "elapsed_ns": 410055,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 10,
+            "elapsed_ns": 411432,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 11,
+            "elapsed_ns": 412823,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 12,
+            "elapsed_ns": 414193,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 13,
+            "elapsed_ns": 415599,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 14,
+            "elapsed_ns": 417353,
+            "event": "libc.getpid_verified",
+            "value": 37459
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37459,
+            "seq": 15,
+            "elapsed_ns": 441977,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ],
+        "outside": [
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 1,
+            "elapsed_ns": 17030,
+            "event": "file.write_complete",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 2,
+            "elapsed_ns": 44966,
+            "event": "file.reopen_verified",
+            "value": 19
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 3,
+            "elapsed_ns": 136821,
+            "event": "tcp.own_connection",
+            "value": 1
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 4,
+            "elapsed_ns": 159535,
+            "event": "tcp.server_received",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 5,
+            "elapsed_ns": 168694,
+            "event": "tcp.client_verified",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 6,
+            "elapsed_ns": 232650,
+            "event": "target.caller_input",
+            "value": 2
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 7,
+            "elapsed_ns": 236045,
+            "event": "target.caller_verified_return",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 8,
+            "elapsed_ns": 237873,
+            "event": "target.caller_input",
+            "value": 4
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 9,
+            "elapsed_ns": 239452,
+            "event": "target.caller_verified_return",
+            "value": 13
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 10,
+            "elapsed_ns": 240977,
+            "event": "target.caller_input",
+            "value": 7
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 11,
+            "elapsed_ns": 242706,
+            "event": "target.caller_verified_return",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 12,
+            "elapsed_ns": 244302,
+            "event": "state.owned_verified",
+            "value": 22
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 13,
+            "elapsed_ns": 245983,
+            "event": "target.count_verified",
+            "value": 3
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 14,
+            "elapsed_ns": 247985,
+            "event": "libc.getpid_verified",
+            "value": 37458
+          },
+          {
+            "source": "fixture.self",
+            "pid": 37458,
+            "seq": 15,
+            "elapsed_ns": 271168,
+            "event": "fixture.cleanup_verified",
+            "value": 1
+          }
+        ]
+      },
+      "function_record_format": [
+        "pid",
+        "monotonic_ns",
+        "edge",
+        "synthetic_value"
+      ],
+      "function_records": [
+        [
+          37580,
+          9315911872164,
+          "enter",
+          2
+        ],
+        [
+          37580,
+          9315911891345,
+          "return",
+          7
+        ],
+        [
+          37580,
+          9315911896279,
+          "enter",
+          4
+        ],
+        [
+          37580,
+          9315911897339,
+          "return",
+          13
+        ],
+        [
+          37580,
+          9315911900586,
+          "enter",
+          7
+        ],
+        [
+          37580,
+          9315911901397,
+          "return",
+          22
+        ]
+      ],
+      "function_self_receipts": [
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 1,
+          "elapsed_ns": 14146,
+          "event": "file.write_complete",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 2,
+          "elapsed_ns": 34631,
+          "event": "file.reopen_verified",
+          "value": 19
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 3,
+          "elapsed_ns": 133127,
+          "event": "tcp.own_connection",
+          "value": 1
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 4,
+          "elapsed_ns": 153267,
+          "event": "tcp.server_received",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 5,
+          "elapsed_ns": 160273,
+          "event": "tcp.client_verified",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 6,
+          "elapsed_ns": 187289,
+          "event": "target.caller_input",
+          "value": 2
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 7,
+          "elapsed_ns": 215833,
+          "event": "target.caller_verified_return",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 8,
+          "elapsed_ns": 217920,
+          "event": "target.caller_input",
+          "value": 4
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 9,
+          "elapsed_ns": 221401,
+          "event": "target.caller_verified_return",
+          "value": 13
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 10,
+          "elapsed_ns": 222529,
+          "event": "target.caller_input",
+          "value": 7
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 11,
+          "elapsed_ns": 225409,
+          "event": "target.caller_verified_return",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 12,
+          "elapsed_ns": 226519,
+          "event": "state.owned_verified",
+          "value": 22
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 13,
+          "elapsed_ns": 227637,
+          "event": "target.count_verified",
+          "value": 3
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 14,
+          "elapsed_ns": 229057,
+          "event": "libc.getpid_verified",
+          "value": 37580
+        },
+        {
+          "source": "fixture.self",
+          "pid": 37580,
+          "seq": 15,
+          "elapsed_ns": 258441,
+          "event": "fixture.cleanup_verified",
+          "value": 1
+        }
+      ],
+      "kernel_map_count": 37,
+      "kernel_received": 37,
+      "perf_comparison": {
+        "shared_event_types": 8,
+        "discrepant_counts": 0
+      },
+      "lost_warnings": 0
+    }
+  ],
+  "benchmark": {
+    "off": {
+      "formal_n": 30,
+      "internal_ns": {
+        "median": 138403.5,
+        "p95": 386945
+      },
+      "wall_ns": {
+        "median": 756188.5,
+        "p95": 2209822
+      },
+      "pairs_internal_wall_ns": [
+        [
+          152376,
+          749612
+        ],
+        [
+          149501,
+          731635
+        ],
+        [
+          121161,
+          705231
+        ],
+        [
+          115747,
+          664238
+        ],
+        [
+          109684,
+          566423
+        ],
+        [
+          128240,
+          619492
+        ],
+        [
+          107671,
+          605835
+        ],
+        [
+          102747,
+          634642
+        ],
+        [
+          120674,
+          660909
+        ],
+        [
+          108476,
+          643075
+        ],
+        [
+          167911,
+          817794
+        ],
+        [
+          138458,
+          711041
+        ],
+        [
+          173041,
+          864218
+        ],
+        [
+          154194,
+          948111
+        ],
+        [
+          138349,
+          755500
+        ],
+        [
+          150007,
+          794387
+        ],
+        [
+          140379,
+          812433
+        ],
+        [
+          120830,
+          975505
+        ],
+        [
+          135061,
+          689080
+        ],
+        [
+          124373,
+          690758
+        ],
+        [
+          212846,
+          1059619
+        ],
+        [
+          361421,
+          1886557
+        ],
+        [
+          114019,
+          688778
+        ],
+        [
+          103577,
+          810473
+        ],
+        [
+          134128,
+          756877
+        ],
+        [
+          304027,
+          1117043
+        ],
+        [
+          386945,
+          2209822
+        ],
+        [
+          387833,
+          2508320
+        ],
+        [
+          364185,
+          2155354
+        ],
+        [
+          351044,
+          1940806
+        ]
+      ]
+    },
+    "A": {
+      "formal_n": 30,
+      "internal_ns": {
+        "median": 200085.0,
+        "p95": 493772
+      },
+      "wall_ns": {
+        "median": 1011391.0,
+        "p95": 2199221
+      },
+      "pairs_internal_wall_ns": [
+        [
+          281667,
+          1575389
+        ],
+        [
+          407979,
+          1790606
+        ],
+        [
+          143848,
+          1040426
+        ],
+        [
+          122658,
+          735395
+        ],
+        [
+          153373,
+          694914
+        ],
+        [
+          138210,
+          715424
+        ],
+        [
+          190431,
+          958917
+        ],
+        [
+          223104,
+          964390
+        ],
+        [
+          214959,
+          944987
+        ],
+        [
+          274118,
+          1036453
+        ],
+        [
+          201373,
+          897579
+        ],
+        [
+          216588,
+          955297
+        ],
+        [
+          386882,
+          1316735
+        ],
+        [
+          198797,
+          956047
+        ],
+        [
+          162762,
+          952965
+        ],
+        [
+          244364,
+          1296990
+        ],
+        [
+          187744,
+          914555
+        ],
+        [
+          159934,
+          929558
+        ],
+        [
+          148829,
+          970099
+        ],
+        [
+          168064,
+          1230250
+        ],
+        [
+          506206,
+          2637482
+        ],
+        [
+          194599,
+          1026322
+        ],
+        [
+          289948,
+          1420404
+        ],
+        [
+          456055,
+          2096850
+        ],
+        [
+          493772,
+          2134569
+        ],
+        [
+          174893,
+          1425335
+        ],
+        [
+          162989,
+          996228
+        ],
+        [
+          140039,
+          1162404
+        ],
+        [
+          329981,
+          2199221
+        ],
+        [
+          248599,
+          996460
+        ]
+      ]
+    },
+    "B": {
+      "formal_n": 30,
+      "internal_ns": {
+        "median": 126430.0,
+        "p95": 356006
+      },
+      "wall_ns": {
+        "median": 716195.5,
+        "p95": 1761225
+      },
+      "pairs_internal_wall_ns": [
+        [
+          122945,
+          666420
+        ],
+        [
+          91683,
+          612380
+        ],
+        [
+          213447,
+          865522
+        ],
+        [
+          127030,
+          701521
+        ],
+        [
+          108417,
+          630802
+        ],
+        [
+          114418,
+          615837
+        ],
+        [
+          109809,
+          604728
+        ],
+        [
+          111503,
+          647199
+        ],
+        [
+          125830,
+          665601
+        ],
+        [
+          114713,
+          630587
+        ],
+        [
+          303515,
+          1754607
+        ],
+        [
+          235135,
+          1721668
+        ],
+        [
+          161513,
+          892437
+        ],
+        [
+          141922,
+          893934
+        ],
+        [
+          356006,
+          1389964
+        ],
+        [
+          314579,
+          1719665
+        ],
+        [
+          327235,
+          1905345
+        ],
+        [
+          242354,
+          1535320
+        ],
+        [
+          313720,
+          1444314
+        ],
+        [
+          416972,
+          1761225
+        ],
+        [
+          118566,
+          822476
+        ],
+        [
+          161047,
+          1119394
+        ],
+        [
+          108607,
+          727367
+        ],
+        [
+          114651,
+          657406
+        ],
+        [
+          128813,
+          757961
+        ],
+        [
+          131237,
+          705024
+        ],
+        [
+          114811,
+          670945
+        ],
+        [
+          112598,
+          607584
+        ],
+        [
+          120413,
+          626453
+        ],
+        [
+          105971,
+          608612
+        ]
+      ]
+    }
+  }
+}

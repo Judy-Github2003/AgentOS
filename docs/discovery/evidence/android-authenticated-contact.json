@@ -1,0 +1,33 @@
+{
+  "captured_local": "2026-12-11T15:00:02+08:00",
+  "device_model": "MLY-AN00",
+  "os": "Android 17",
+  "provider": "com.google.android.webview 160.0.8195.6",
+  "foreground_package": "org.chromium.webview_shell",
+  "foreground_and_resumed_verified_before_screencap": true,
+  "method": "User signed in manually with a dedicated temporary internal lab account. User explicitly authorized a still screenshot. App content cropped without scaling.",
+  "target": "http://127.0.0.1:18069/odoo/contacts/6",
+  "observed_contact": "AgentOS P0 Vendor 20261211",
+  "visible_address": "P0 Harbor",
+  "source_dimensions": [
+    1236,
+    2664
+  ],
+  "crop_xywh": [
+    36,
+    494,
+    1164,
+    1320
+  ],
+  "source_sha256": "14ec97c422ac1ffc894bfbcf959e534d54856290d6f7288d1760c49172bc4a02",
+  "crop_sha256": "176f310de88a2b05804f12350098dffe1baedb88f8659ecbd1a2f5863cfa44ba",
+  "ocr_psm_3_11_zero_read_as_letter_O": true,
+  "independent_record_id": 6,
+  "post_test": {
+    "dedicated_account_active": false,
+    "credential_file_present": false,
+    "test_shell_present": false,
+    "usb_port_mapping_present": false,
+    "system_webview_version": "160.0.8195.6"
+  }
+}

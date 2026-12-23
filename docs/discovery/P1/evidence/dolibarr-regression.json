@@ -1,0 +1,73 @@
+{
+  "started_utc": "2026-12-11T07:33:27.605933+00:00",
+  "completed_utc": "2026-12-11T07:33:32.728314+00:00",
+  "passed": true,
+  "erp_version": "24.0.4",
+  "production_approved": false,
+  "profile_sha256": "110545e5d74fe5884a624c7928925cecc11ab3701641cd48ddc68880fe762fe1",
+  "generated_rs_sha256": "bb2a43f13024ff3587ea2c74412bfc6afc9054eadf8fc59720f5db1bd67947bc",
+  "backend": "/home/agentos/.local/share/agentos-discovery-lab/p1-dolibarr/build/debug/agentos-p1-dolibarr",
+  "tools": {
+    "attachment.get": "passed",
+    "attachment.upload": "passed",
+    "attachment.verify": "passed",
+    "erp.capabilities": "passed",
+    "operation.lookup": "passed",
+    "product.get": "passed",
+    "product.search": "passed",
+    "purchase_order.confirm": "passed",
+    "purchase_order.create_draft": "passed",
+    "purchase_order.get": "passed",
+    "purchase_order.verify": "passed",
+    "supplier.get": "passed",
+    "supplier.search": "passed",
+    "supplier.verify": "passed"
+  },
+  "fresh_independent_orders": [
+    {
+      "id": 18,
+      "ref": "PO2612-0013",
+      "lines": 1,
+      "amount_total": 56.25,
+      "state": "approved",
+      "attachment_sha256": "c1765529b5dca1b28406acce00d9d2d74f9cbe499ffea19c50be4f4c12b4c75c",
+      "sql_read_only": true,
+      "replayed_draft_requests": 3,
+      "unique_purchase_orders": 1,
+      "approval_attribution": true
+    },
+    {
+      "id": 19,
+      "ref": "PO2612-0014",
+      "lines": 2,
+      "amount_total": 112.5,
+      "state": "approved",
+      "attachment_sha256": "81299232de1f7de1faf7763efa9100ee03537e79f144600b13cf440ea3cb32b8",
+      "sql_read_only": true,
+      "replayed_draft_requests": 3,
+      "unique_purchase_orders": 1,
+      "approval_attribution": true
+    }
+  ],
+  "strict_reads": 100,
+  "strict_correct": 100,
+  "external_completion": {
+    "order_ref": "PO2612-0015",
+    "approval_not_misattributed": true,
+    "identical_external_file_not_misattributed": true
+  },
+  "single_process_read_ms": {
+    "p50": 23.383,
+    "p95": 27.54
+  },
+  "negatives": [
+    "wrong total",
+    "wrong bytes",
+    "same key different order lines",
+    "unrelated approval/upload operation attribution",
+    "reader write denied",
+    "buyer confirm denied",
+    "wrong instance denied",
+    "unverified capability unsupported"
+  ]
+}

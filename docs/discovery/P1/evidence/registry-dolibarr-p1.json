@@ -1,0 +1,129 @@
+{
+  "schema": "agentos.registry.v1",
+  "status": "verified",
+  "production_approved": false,
+  "lifecycle": [
+    "observed",
+    "correlated",
+    "hypothesized",
+    "verified",
+    "production_approved",
+    "needs_revalidation",
+    "deprecated"
+  ],
+  "scope": "lab",
+  "deployment": {
+    "erp_instance_id": "dolibarr-p1",
+    "erp_version": "24.0.4",
+    "images": {
+      "web": "sha256:07569bd99e845cb24b4aed4ec2f06eac4c05dcbe305744e14bb0d28679960a40",
+      "db": "sha256:d7d3f42ec59a7c3650c2037ffa4989c16c7f75790b4fd6ed47f76e407bab801d"
+    },
+    "compatibility_fingerprint": "752984b0f9c4efaf92c45ff315bd3e3f945c0af02409df2195746786008ffd61",
+    "adapter_sha256": "42003ef252de87cedaafe957305336736f0f38fe096832277750aba9d703fc27",
+    "runtime_sha256": "5c9a268085ab996923b5c9fe7be1b6997d1b5aef0f5e17f7315b09a17d361555",
+    "suite_sha256": "252dc7cec38808f6285e8a815360c0d4cc79c1724d7725282d6e9f70c0ee9081",
+    "runtime_lock_sha256": "71d24698853321f38ed85b572fcdffeadcf269203919d675b2361376e1272d0a"
+  },
+  "ledger_id": "6bb3ab414392294ad4ae10520c8d056f",
+  "deployment_mode": "rootless Compose, local loopback",
+  "api_version": "Dolibarr v24 REST",
+  "frontend": "jQuery 3.6.4",
+  "dependencies": {
+    "mcp_python": "1.27.1",
+    "browser": "160.0.8195.19",
+    "runtime_lock_sha256": "71d24698853321f38ed85b572fcdffeadcf269203919d675b2361376e1272d0a",
+    "adapter_lock_sha256": "394ffbff8f5831c2a7fd8bb28eb3ba266eb7a16ebc33e05f9d23e5c2fb47c8bb"
+  },
+  "suite_version": "agentos.gateway.regression.v1",
+  "receipt": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+  "receipt_sha256": "43060fd47e4db2b1ed95843e382abab736b7736c3ae96dc8434036221525d8eb",
+  "capabilities": [
+    {
+      "tool": "attachment.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "attachment.upload",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "attachment.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "erp.capabilities",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "product.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "product.search",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "purchase_order.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "purchase_order.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "supplier.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "supplier.search",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    },
+    {
+      "tool": "supplier.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-dolibarr-p1.json",
+      "erp_version": "24.0.4"
+    }
+  ],
+  "unsupported": [
+    "document.correct",
+    "document.get_fields",
+    "document.parse",
+    "document.validate",
+    "product.create",
+    "supplier.create"
+  ]
+}

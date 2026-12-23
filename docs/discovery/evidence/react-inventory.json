@@ -1,0 +1,137 @@
+{
+  "sampled_utc": "2026-12-11T07:05:27.334474+00:00",
+  "project": "agentos-p0-react-inventory",
+  "reviewed_images": {
+    "app": "inventree/inventree@sha256:c5d91525cec6c91d11057068993601fb8769ca7bdebe999f06ba7e93af4bec5a",
+    "web": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+  },
+  "published": [
+    {
+      "mode": "ingress",
+      "host_ip": "127.0.0.1",
+      "target": 80,
+      "published": "18147",
+      "protocol": "tcp"
+    }
+  ],
+  "limits": {
+    "app": {
+      "mem_limit": "1572864000",
+      "cpus": 1.5,
+      "pids_limit": 200
+    },
+    "web": {
+      "mem_limit": "100663296",
+      "cpus": 0.5,
+      "pids_limit": 96
+    }
+  },
+  "initialization": "Prebuilt image passed pip check. Upstream invoke migrate and invoke static completed. Dedicated test account has its own application user profile.",
+  "api_seed": {
+    "sampled_utc": "2026-12-11T07:02:53.839787+00:00",
+    "before_count": 0,
+    "after_count": 1,
+    "record": {
+      "pk": 1,
+      "name": "AgentOS React Lab Spacer",
+      "IPN": "AGOS-REACT-001",
+      "description": "Synthetic inventory component for P0",
+      "purchaseable": true
+    },
+    "server": {
+      "server": "InvenTree",
+      "version": "1.7.5",
+      "apiVersion": 570
+    }
+  },
+  "ui": [
+    {
+      "layout": "desktop",
+      "fresh_context": true,
+      "authenticated": true,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "document_path": "/web/part/1/details",
+      "part_name": "AgentOS React Lab Spacer",
+      "IPN": "AGOS-REACT-001",
+      "description_visible": true,
+      "react_dom_roots": [
+        {
+          "tag": "DIV",
+          "id": "root"
+        }
+      ],
+      "loaded_build_js_assets": 110,
+      "detail_api_status": [
+        200
+      ],
+      "browser_version": "160.0.8195.19"
+    },
+    {
+      "layout": "phone touch emulation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "authenticated": false,
+      "business_detail_verified": false,
+      "product_message": "Mobile viewport detected",
+      "login_input_count": 0
+    },
+    {
+      "layout": "tablet",
+      "fresh_context": true,
+      "authenticated": true,
+      "viewport": {
+        "width": 1024,
+        "height": 844
+      },
+      "document_path": "/web/part/1/details",
+      "part_name": "AgentOS React Lab Spacer",
+      "IPN": "AGOS-REACT-001",
+      "description_visible": true,
+      "react_dom_roots": [
+        {
+          "tag": "DIV",
+          "id": "root"
+        }
+      ],
+      "loaded_build_js_assets": 110,
+      "detail_api_status": [
+        200
+      ],
+      "browser_version": "160.0.8195.19"
+    }
+  ],
+  "readonly_sql": {
+    "connection": "mode=ro",
+    "query_only": 1,
+    "rows": [
+      [
+        1,
+        "AgentOS React Lab Spacer",
+        "AGOS-REACT-001",
+        "Synthetic inventory component for P0",
+        1
+      ]
+    ]
+  },
+  "bundles_with_react_dom_signature_and_semvers": [
+    [
+      "index-CaeeWNoV.js",
+      [
+        "19.3.1"
+      ]
+    ]
+  ],
+  "after": {
+    "app": "exited",
+    "web": "exited"
+  },
+  "volumes": [
+    "agentos-p0-react-inventory_labdata",
+    "agentos-p0-react-inventory_static"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "independent_display": true,
+  "independent_xauthority": true,
+  "wrong_cookie_denied": true,
+  "independent_dbus_session": true,
+  "independent_atspi_bus": true,
+  "framebuffer": [
+    1280,
+    800
+  ]
+}

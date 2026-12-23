@@ -1,0 +1,110 @@
+{
+  "id": 7,
+  "jsonrpc": "2.0",
+  "result": {
+    "tools": [
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Check local synthetic Kanboard and project access. No writes.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "name": "board_status"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Read by operationId. Compare API with a read-only SQLite connection.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId"
+          ],
+          "type": "object"
+        },
+        "name": "task_lookup"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Validate one task. Requires project membership. No writes. Returns previewId.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId",
+            "title"
+          ],
+          "type": "object"
+        },
+        "name": "task_preview"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": false
+        },
+        "description": "Create one local synthetic task only with the matching previewId. UNKNOWN: use task_lookup, never retry.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "operationId": {
+              "pattern": "^[a-zA-Z0-9-]{3,48}$",
+              "type": "string"
+            },
+            "previewId": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "operationId",
+            "title",
+            "previewId"
+          ],
+          "type": "object"
+        },
+        "name": "task_create"
+      }
+    ]
+  }
+}

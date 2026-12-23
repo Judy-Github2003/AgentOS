@@ -1,0 +1,33 @@
+{
+    "time_utc": "2026-12-11T07:20:22+00:00",
+    "roles": {
+        "blind": {
+            "is_admin": false,
+            "read_order": true,
+            "create_order": true,
+            "approve_order": true,
+            "may_delete": false
+        },
+        "reader": {
+            "is_admin": false,
+            "read_order": true,
+            "create_order": false,
+            "approve_order": false,
+            "may_delete": false
+        },
+        "buyer": {
+            "is_admin": false,
+            "read_order": true,
+            "create_order": true,
+            "approve_order": false,
+            "may_delete": false
+        },
+        "approver": {
+            "is_admin": false,
+            "read_order": true,
+            "create_order": true,
+            "approve_order": true,
+            "may_delete": false
+        }
+    }
+}

@@ -1,0 +1,211 @@
+/* Shared light palette. Load after page-specific CSS so local layouts remain unchanged. */
+:root {
+  --ink: #142643;
+  --text: #263b59;
+  --muted: #53657f;
+  --canvas: #f3f6fc;
+  --surface: #fff;
+  --inset: #f5f8fd;
+  --border: #d6dfed;
+  --line: #e3eaf4;
+  --control-line: #bdcce0;
+  --primary: #3159d9;
+  --primary-hover: #2146bd;
+  --accent: #224bbf;
+  --accent-line: #a9c1f5;
+  --accent-soft: #e9f0ff;
+  --violet: #6843b7;
+  --violet-soft: #f1ecff;
+  --warning: #895009;
+  --warning-soft: #fff5df;
+  --warning-line: #edce94;
+  --danger: #ac3446;
+  --danger-soft: #fff0f1;
+  --danger-line: #f0bac3;
+  --ready: #126083;
+  --ready-soft: #e3f5ff;
+  --shadow: 0 2px 5px rgb(28 52 101 / 4%);
+  color: var(--text);
+  background: var(--canvas);
+  accent-color: var(--primary);
+}
+::selection { background: #ccddff; color: var(--ink); }
+h1, h2, h3, .brand, .connection-summary dd, .tc-summary b,
+.env-progress strong, .ce-lesson p, .sp-empty h3 { color: var(--ink); }
+
+/* Navigation and service state */
+.brand-mark {
+  background: var(--primary);
+  box-shadow: 0 3px 7px rgb(38 71 171 / 20%);
+}
+.sidebar-nav button { color: #364c6c; }
+.sidebar-nav button svg { color: #4168c6; }
+.sidebar-nav :is([data-page="service"], [data-page="release"]) svg { color: #13739c; }
+.sidebar-nav :is([data-page="notion"], [data-page="discovery"]) svg { color: #7851c1; }
+.sidebar-nav [data-page="tools"] svg { color: #af6418; }
+.sidebar-nav [data-page="diagnostics"] svg { color: #ba465c; }
+.sidebar-nav [data-page="guide"] svg { color: #637896; }
+.sidebar-nav button:hover { background: var(--inset); color: var(--ink); }
+.sidebar-nav button[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.sidebar-nav button[aria-current] svg { color: var(--accent); }
+.topbar { background: #fcfdff; color: var(--ink); }
+.endpoint-tag { color: #495f81; }
+.endpoint-dot { background: #7186a5; box-shadow: 0 0 0 3px #edf1f8; }
+[data-service="ready"] .endpoint-dot { background: #1978b7; box-shadow: 0 0 0 3px #def1ff; }
+[data-service="disconnected"] .endpoint-dot { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+:is([data-service="unavailable"], [data-service="stopped"]) .endpoint-dot {
+  background: #cb780b;
+  box-shadow: 0 0 0 3px var(--warning-soft);
+}
+
+/* Cards, choices, and controls */
+.panel, .client-option { box-shadow: var(--shadow); }
+.client-option:hover:not(:disabled) { background: #f9fbff; border-color: var(--accent-line); }
+.client-option[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #6f98ee;
+  background: #f0f5ff;
+  box-shadow: inset 0 0 0 1px #a3bff6;
+}
+.client-arrow { color: #788daa; }
+.client-option[aria-pressed="true"] .client-arrow { color: var(--primary); }
+.client-icon { background: var(--ready-soft); color: var(--ready); }
+.client-icon.codex { background: #23459c; color: #fff; }
+.client-icon.deepseek { background: #e5f0ff; color: #205cce; }
+.client-icon.claude { background: #ffebdc; color: #ad491e; }
+.nt-title .client-icon { background: var(--violet-soft); color: var(--violet); }
+.service-card .client-icon { background: #e1f2ff; color: #185e9f; }
+.profile-foot { background: #f9fbff; border-radius: 0 0 14px 14px; }
+
+.primary {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 2px 4px rgb(34 69 171 / 14%);
+}
+.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.action, .icon-button, .env-profile {
+  color: #294368;
+  background: var(--surface);
+  border-color: var(--control-line);
+}
+.action > svg, .icon-button > svg { color: #3862bf; }
+.action:hover:not(:disabled), .icon-button:hover:not(:disabled),
+.env-profile:hover:not(:disabled), .action[aria-expanded="true"],
+.env-actions button[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.link-button { color: var(--accent); }
+.nt-manage .link-button:last-child:not(:only-child),
+.tc-process .action:has(.lucide-square),
+.tc-process .action > .lucide-square { color: var(--danger); }
+.primary:disabled, .action:disabled, .icon-button:disabled {
+  color: #60718b;
+  border-color: #dce4f1;
+  background: #eef2f9;
+  opacity: 1;
+  box-shadow: none;
+}
+.primary:disabled { background: #dfe8fb; color: #526484; }
+.action:disabled > svg, .icon-button:disabled > svg { color: inherit; }
+.segments, .diag-options { background: #e8edf7; color: #465976; }
+.segments button[aria-pressed="true"], .diag-options button[aria-pressed="true"] {
+  border-color: #c6d6f0;
+  color: var(--accent);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(31 55 105 / 9%);
+}
+.sp-input label, .sp-input select, .sp-manual textarea,
+.sp-paste textarea, .nt-token, .nt-library-head label, .tool-center input,
+.tool-center select, .env-scope select { border-color: var(--control-line); }
+.nt-token input, .nt-library-head input, .sp-input input, .env-scope select { color: var(--ink); }
+::placeholder { color: #64758e; opacity: 1; }
+.nt-token > svg, .nt-library-head label > svg, .sp-input label > svg,
+.tc-filters svg, .path-row > svg { color: #456bb5; }
+dialog {
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 14px 52px rgb(10 34 84 / 22%);
+}
+dialog::backdrop { background: rgb(15 32 68 / 37%); }
+
+/* Color is paired with the original status text. */
+.pill, .env-status, .tc-status,
+.diag-list details[data-status="not_checked"] .diag-badge {
+  background: #eef2f8;
+  color: #485d7b;
+  border-color: var(--border);
+}
+.pill.good, .env-status.ready, .tc-status[data-tone="ready"],
+.diag-list details[data-status="ready"] .diag-badge {
+  color: var(--ready);
+  background: var(--ready-soft);
+  border-color: #b8e0f4;
+}
+.pill.warn, .tc-status[data-tone="attention"], .env-status.attention,
+:is([data-service="stopped"], [data-service="unavailable"]) .sidebar-footer .pill {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: var(--warning-line);
+  box-shadow: none;
+}
+.pill.warn i { background: currentColor; }
+.notice, .service-nudge, .env-operation {
+  border-color: #c6d9fc;
+  background: #edf4ff;
+  color: #2c4e8a;
+}
+.notice.good { color: var(--ready); background: var(--ready-soft); border-color: #bbddf2; }
+.notice.warn { color: var(--warning); background: var(--warning-soft); border-color: var(--warning-line); }
+.notice.warn[role="alert"], .nt-title .pill.warn,
+.diag-list details[data-status="check_failed"] .diag-badge,
+[data-service="disconnected"] :is(.sidebar-footer, .service-title, .service-card) .pill,
+.sp-op[data-risk="delete"] .pill {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+.diag-list details[data-status="license_review_required"] .diag-badge {
+  color: var(--violet);
+  background: var(--violet-soft);
+}
+
+/* Detail views */
+pre, .path-row, .path-box, .nt-preview pre, .tc-editor, .sp-info {
+  color: #324c70;
+  background: var(--inset);
+  border-color: #dce6f5;
+}
+.format {
+  color: #475e88;
+  background: #eaf0fc;
+  border-color: #d3def2;
+}
+.profile-panel .format { color: var(--violet); background: var(--violet-soft); border-color: #ded4fb; }
+.tc-options, .nt-options { scrollbar-color: #b4c4dc transparent; }
+.tc-options button:hover:not(:disabled), .nt-options button:hover,
+.diag-list summary:hover, .ce-steps button { background: var(--inset); }
+.tc-options button[aria-pressed="true"], .nt-options button[aria-pressed="true"] { background: var(--accent-soft); }
+.tc-options svg, .diag-chevron { color: #61789f; }
+.tc-evidence li::marker, .help-panel ol li::marker, .env-notes li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+summary::marker, .sp-empty > svg, .nt-empty > svg { color: #4870c6; }
+.sp-card summary { color: #28466d; }
+.sp-card .sp-warnings summary { color: var(--warning); }
+summary:hover, .sp-op summary:hover, details[open] > summary { color: var(--accent); }
+.sp-op[data-risk="read"] .pill { background: var(--accent-soft); color: var(--accent); }
+.sp-op[data-risk="write"] summary code { color: var(--warning); }
+.sp-op[data-risk="delete"] summary code { color: var(--danger); }
+.nt-mcp code, .diag-list h2 .lucide-terminal, .ce-actions .lucide-flask-conical { color: var(--violet); }
+.diag-list h2 .lucide-list-checks { color: var(--warning); }
+.ce-map i { background: #d8e3f6; }
+.ce-map .kept { background: var(--primary); }
+.ce-map .removed { box-shadow: inset 0 0 0 1px #a9bbdb; }

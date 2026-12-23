@@ -1,0 +1,12 @@
+[package]
+name = "agentos-core"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+libc = "0.2"
+rmcp = { version = "=3.13.0", default-features = false, features = ["server","transport-io","macros"] }
+rusqlite = "0.37"
+serde_json = "1"
+tokio = { version = "1", features = ["rt","macros","io-std"] }

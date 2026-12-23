@@ -1,0 +1,139 @@
+{
+  "schema": "agentos.registry.v1",
+  "status": "verified",
+  "production_approved": false,
+  "lifecycle": [
+    "observed",
+    "correlated",
+    "hypothesized",
+    "verified",
+    "production_approved",
+    "needs_revalidation",
+    "deprecated"
+  ],
+  "scope": "lab",
+  "deployment": {
+    "erp_instance_id": "odoo-p1",
+    "erp_version": "19.0.20261203",
+    "images": {
+      "odoo": "sha256:1fb589af0952ae7809eed51717384d6dfea2920b0cefabd8d7e4809567bb84fc",
+      "db": "sha256:76500a7555b1f245546af93974bb208366013cf537fa3038f0bdd493efe0c612"
+    },
+    "compatibility_fingerprint": "41c05ede624b9e2ce8ce5cb4637a27be6f2efbffda934e703d8082c27297e592",
+    "adapter_sha256": "378a205d38c334114d47870a16e5eb5cf6dbed2945fa7c074ec45e197edad4a1",
+    "runtime_sha256": "5c9a268085ab996923b5c9fe7be1b6997d1b5aef0f5e17f7315b09a17d361555",
+    "suite_sha256": "252dc7cec38808f6285e8a815360c0d4cc79c1724d7725282d6e9f70c0ee9081",
+    "runtime_lock_sha256": "71d24698853321f38ed85b572fcdffeadcf269203919d675b2361376e1272d0a"
+  },
+  "ledger_id": "97346d708fe4f8176fed502d04c4bf58",
+  "deployment_mode": "rootless Compose, local loopback",
+  "api_version": "Odoo 19 JSON-RPC",
+  "frontend": "Odoo JS",
+  "dependencies": {
+    "mcp_python": "1.27.1",
+    "browser": "160.0.8195.19",
+    "runtime_lock_sha256": "71d24698853321f38ed85b572fcdffeadcf269203919d675b2361376e1272d0a",
+    "adapter_lock_sha256": "d97c60d5300bb587fddd1d820744c309c3ad5ed1f63b9161dafc17f068490a7a"
+  },
+  "suite_version": "agentos.gateway.regression.v1",
+  "receipt": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+  "receipt_sha256": "5873925caf3d4e2a82245171f4eeaac53e30c4522d95e0234bfa9553e9cb8041",
+  "capabilities": [
+    {
+      "tool": "attachment.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "attachment.upload",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "attachment.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "erp.capabilities",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "product.create",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "product.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "product.search",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "purchase_order.confirm",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "purchase_order.create_draft",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "purchase_order.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "purchase_order.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "supplier.create",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "supplier.get",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "supplier.search",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    },
+    {
+      "tool": "supplier.verify",
+      "status": "verified",
+      "evidence": "docs/discovery/P1/evidence/gateway-odoo-p1.json",
+      "erp_version": "19.0.20261203"
+    }
+  ],
+  "unsupported": [
+    "document.correct",
+    "document.get_fields",
+    "document.parse",
+    "document.validate"
+  ]
+}
