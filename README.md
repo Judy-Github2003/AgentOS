@@ -1,27 +1,65 @@
-# AgentOS P0
+# AgentOS · 让 AI 操作 Windows 软件，并核对结果
 
-AgentOS 面向 AI Agent 的 Linux 桌面执行环境。本阶段验证一条最小链路：在独立的虚拟桌面中启动一个 GTK 应用，用 AT-SPI 查询和操作控件，独立收集事件，再通过本机 stdio MCP 提供这些能力。Max、Standard 和 Nano 后续共享核心代码、MCP 契约和测试。
+**[下载 Windows x64 预览版](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)　·　[查看 0.3.7 源码](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)　·　[阅读使用手册](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/studio-031.md)　·　[查看实测记录](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/docs/verification-037.md)**
 
-## 给美国节点上的 ChatGPT
+AgentOS 是一个 Windows 控制台。它通过 MCP（模型上下文协议）把本机软件的操作能力提供给 Codex 等 AI 客户端。你可以用已有的 Codex 账户直接交代任务，无需再给桌面工具配置模型密钥。
 
-先读 [执行交接](HANDOFF.md)，把全文复制到美国云机上的 ChatGPT，再附上本仓库链接。请在云机上使用本机终端或已授权的本机工具验证 Fedora，按交接顺序完成桌面控制。仓库为私有，需要在该节点登录具有仓库读取权限的 GitHub 账户才能读取完整资料。
+**让 AI 提交一张表，点完按钮却没收到回执。再点一次，会不会多一条记录？**
 
-## 项目资料
+AgentOS 让 AI 先查看软件有哪些控件，执行前预览步骤，执行后读回结果。如果无法确认提交是否成功，它会保留操作号并标记 `UNKNOWN`。用同一操作号重发相同请求时，AgentOS 只返回已有记录，避免重复提交。
 
-| 文档 | 用途 |
+## 看一次实际操作
+
+在隔离的 Windows 环境里，我们让 Codex 的工具服务操作一张库存表单。
+
+| 操作 | AgentOS 做了什么 | 如何确认 |
+| --- | --- | --- |
+| 找到目标 | 按进程和窗口标题定位表单，读取可操作控件 | 无法唯一定位时停止，避免选错 |
+| 填写并提交 | 预览后，一次调用依次填写商品编码、勾选、提交 | 读回勾选状态，等待回执控件出现 |
+| 重发同一请求 | 识别同一个操作号，返回上次回执 | 独立账本只出现 **1 次提交** |
+| 另测回执丢失 | 保留未知状态，停止自动重试 | 账本记录了动作，界面仍未确认 |
+
+表单和数据均为测试专用。另用真实 Chrome 做了两轮标签切换，**12 次都由独立进程核对了窗口标题和选中项**。这两条操作流程没有用截图、OCR 或坐标点击。验证覆盖工具执行和结果读回，未评估模型自行规划的成功率。
+
+## 从哪里开始
+
+| 你想做什么 | 打开这里 |
 | --- | --- |
-| [用户原始任务书](docs/AgentOS-P0-任务书.md) | 项目背景、A–H 任务、验收标准和交付物 |
-| [执行记录](docs/EXECUTION_RECORD.md) | 双节点检查、部署尝试、实际结果和交接决定 |
-| [环境基线](ENVIRONMENT_BASELINE.md) | 本机与美国节点的已观察配置、联网和虚拟化状态 |
-| [架构草案](ARCHITECTURE.md) | 隔离桌面、观察器和 MCP 的建议结构 |
-| [MCP 契约草案](MCP_CONTRACT.md) | 12 个接口、事件字段、错误和实际客户端验收方法 |
-| [P0 验收记录](P0_ACCEPTANCE.md) | 逐项区分已通过、待执行和待验证 |
-| [下一阶段任务](NEXT_TASKS.md) | 美国节点接手后可照做的执行顺序 |
-| [Windows 节点调查脚本](scripts/inspect-windows-node.ps1) | 只读收集 WSL、虚拟化、服务和官方 HTTPS 连通性 |
-| [本机 Fedora 实测摘录](docs/evidence/local-fedora45-wsl2.txt) | Fedora 45、WSL2、systemd 和官方仓库连通性复测证据 |
+| 在 Windows 中选一个窗口，查看控件、编排步骤、复用流程 | **桌面助手**，也可以通过 Codex 直接调用 23 个桌面工具 |
+| 了解陌生系统有哪些接口、参数和权限声明 | **系统发现**，导入脱敏的 OpenAPI 3 或 Swagger 2 JSON，先看操作清单和写入风险 |
+| 检查本机工具能不能接入 AI | **MCP 工具**，核对程序与连接，复制客户端配置 |
+| 让 AI 查阅团队核对过的操作说明 | **Notion 技能库**，预览并开放指定版本。未接 Notion 时可先看 21 份内置技能 |
+| 检查本机 Power Automate Desktop | **Windows 自动化**，查看状态、搜索动作、静态校验 Robin 流程 |
 
-## 当前已验证
+## 试一次只读查询
 
-本机已实际启动 Fedora 45 WSL2，确认 systemd 和 Fedora 官方仓库可用。美国节点已通过 RDP 进入 Windows Server 2025，实查 16 个逻辑处理器、16 GB 内存和约 150 GB 磁盘。美国节点的 Fedora 及嵌套虚拟化、桌面控制原型、远程 Codex 和双节点代码同步都等待实机验收。
+1. 登录有仓库权限的 GitHub 账号，在[预览版下载页](https://github.com/Judy-Github2003/agentos-p0/releases/tag/agentos-v0.3.7-preview.1)的 **Assets** 中选择 `AgentOS-MCP-Console-0.3.7.zip`。GitHub 自动生成的 Source code 只含源码。
+2. 这是未签名的内部预览版，请用随附的 `.sha256` 核对压缩包。完整解压到一个新目录，保留 DLL 和子目录。双击 `AgentOS-Studio.exe` 即可打开控制台。
+3. 想直接从 Codex 调用时，确认已安装 Codex CLI，在解压目录打开 PowerShell，执行下列命令。手动使用控制台可跳过此步。
 
-本仓库保存当前交接资料和脚本。后续桌面控制源码和同一版本对应的测试产物由执行方提交，验收结果以该版本的实测证据为准。
+```powershell
+codex mcp add agentos-desktop -- (Resolve-Path .\AgentOS-Studio.exe).Path --desktop-agent-mcp
+codex mcp get agentos-desktop
+```
+
+在 Chrome 打开两个没有敏感内容的标签页，保持窗口可见。然后在新的 Codex 对话里试一下。
+
+> 用 agentos-desktop 只查看 Chrome，列出能读到的标签名和当前选中项。如果有多个窗口，先让我选。不要切换，也不要截图。
+
+如果能读到标签，再让它“切换到刚才列表里的第二个标签，读回选中状态，重名就停”。首次接入后若工具未出现，重启 Codex。移除接入可执行 `codex mcp remove agentos-desktop`，并关闭已有会话。
+
+### 权限与数据
+
+- **自动选窗**使用 `--desktop-agent-mcp`。连接默认只读，受信任的客户端可以自行开启操作权限，触发真实按钮。若只想开放手选的单个窗口，请仅使用 Studio 提供的 `--desktop-mcp` 配置。
+- **控件与截图**。窗口标题和控件文字可能进入 AI 对话。显式调用截图工具会返回已连接窗口的画面。独立实时助手的云端视觉模式另有模型设置和数据传输范围。
+- **业务核验**。自绘界面、不同权限的窗口和虚拟列表可能无法完整读取。涉及订单、付款等操作，还需查业务接口或独立账本。结果未知时不要换操作号重发。
+
+## 找到对应版本
+
+本仓库按版本分支保存源码。`main` 保留最初的 Linux P0 资料，Windows 工程在 [0.3.7 源码树](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1)。要复现这次预览，可用有仓库权限的 GitHub 账号克隆对应标签。
+
+```powershell
+git clone --branch agentos-v0.3.7-preview.1 --single-branch https://github.com/Judy-Github2003/agentos-p0.git agentos-0.3.7
+```
+
+[构建步骤与源码目录](https://github.com/Judy-Github2003/agentos-p0/tree/agentos-v0.3.7-preview.1#工程入口) · [桌面 MCP 接口](https://github.com/Judy-Github2003/agentos-p0/blob/agentos-v0.3.7-preview.1/lab/desktop034/README.md) · [早期 P0 交接与验收](https://github.com/Judy-Github2003/agentos-p0/blob/b63f3548e2bf9bec61fb92c33613796c98c6172b/README.md)
