@@ -50,6 +50,7 @@ struct Session<R, W> {
     seq: u64,
     version: Option<String>,
     tools: usize,
+    workspaces: Option<V>,
     instance: String,
     write_started: bool,
 }
@@ -63,6 +64,7 @@ impl<R: BufRead, W: Write> Session<R, W> {
             seq: 0,
             version: None,
             tools: 0,
+            workspaces: None,
             instance: String::new(),
             write_started: false,
         }
@@ -166,6 +168,14 @@ impl<R: BufRead, W: Write> Session<R, W> {
         )?;
         let expected: &[&str] = match (service, server) {
             ("openapi", "agentos-openapi-mcp") => &["discover_openapi", "describe_operation"],
+            ("workspaces", "agentos-spaces") => &[
+                "workspace.open",
+                "workspace.list",
+                "workspace.tools",
+                "workspace.call",
+                "workspace.close",
+                "workspace.status",
+            ],
             ("calculator", "agentos-fedora-desktop" | "agentos-p0") => &[
                 "system.info",
                 "window.list",
@@ -198,6 +208,15 @@ impl<R: BufRead, W: Write> Session<R, W> {
         )?;
         if service == "openapi" {
             return self.openapi();
+        }
+        if service == "workspaces" {
+            let status = self.tool("workspace.status", json!({}))?;
+            require(
+                super::valid_capacity(&status) && status["version"] == version,
+                CONTRACT,
+            )?;
+            self.workspaces = Some(status);
+            return Ok("已核对 6 个工作空间工具，并读取可用容量。此次检查未新建工作空间。");
         }
         let id_path = "/inputSchema/properties/instance_id/const";
         let id = string(tools[0].pointer(id_path).ok_or(SESSION)?)?;
@@ -424,6 +443,9 @@ impl<R: BufRead, W: Write> Session<R, W> {
         if let Some(v) = &self.version {
             result["version"] = json!(v);
         }
+        if let Some(status) = self.workspaces.take() {
+            result["workspaces"] = status;
+        }
         result
     }
 }
@@ -457,6 +479,43 @@ mod tests {
             writeln!(bytes, "{msg}").unwrap();
         }
         Session::new(Cursor::new(bytes), Vec::new())
+    }
+
+    #[test]
+    fn workspace_probe_calls_only_status_and_checks_identity_and_capacity() {
+        let tools: Vec<_> = ["open", "list", "tools", "call", "close", "status"]
+            .iter()
+            .map(|verb| json!({"name":format!("workspace.{verb}")}))
+            .collect();
+        let status = json!({"version":"0.4.1","capacity":4,"active":4,"available":0});
+        let replies = vec![
+            json!({"protocolVersion":"2025-06-18","capabilities":{"tools":{}},
+                "serverInfo":{"name":"agentos-spaces","version":"0.4.1"}}),
+            json!({"tools": tools}),
+            json!({"isError":false,"structuredContent":status}),
+        ];
+        let mut s = session(replies.clone());
+        let report = s.report("workspaces");
+        assert_eq!(report["status"], "PASS");
+        assert_eq!(report["workspaces"], status);
+        let sent = String::from_utf8(s.writer).unwrap();
+        assert_eq!(sent.matches("tools/call").count(), 1);
+        assert!(sent.contains("workspace.status"));
+        assert!(!sent.contains("workspace.open"));
+        for (index, path, value) in [
+            (0, "/serverInfo/name", json!("other")),
+            (0, "/serverInfo/version", json!("0.4.0")),
+            (1, "/tools/0/name", json!("workspace.list")),
+            (2, "/structuredContent/active", json!(5)),
+            (2, "/structuredContent", json!(null)),
+            (2, "/isError", json!(true)),
+        ] {
+            let mut invalid = replies.clone();
+            *invalid[index].pointer_mut(path).unwrap() = value;
+            let failed = session(invalid).report("workspaces");
+            assert_eq!(failed["status"], "FAILED");
+            assert!(failed.get("workspaces").is_none());
+        }
     }
 
     #[test]

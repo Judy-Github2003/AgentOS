@@ -166,6 +166,7 @@ fn endpoint(n: &Node, service: &str) -> Res<String> {
     n.validate()?;
     match service {
         "openapi" => Ok(format!("exec {}/bin/agentos-openapi-mcp", n.root)),
+        "workspaces" => Ok(format!("exec {}/bin/agentos-spaces", n.root)),
         "calculator" | "editor" => Ok(format!("exec {}/desktop-mcp.sh {service}", n.root)),
         _ => Err(INVALID.into()),
     }
@@ -226,6 +227,14 @@ fn safe_label(s: &str) -> bool {
 fn inventory(n: &Node, secret: Option<&str>) -> Res<V> {
     // Fields are fixed. n.root only contains validated absolute ASCII components.
     let query=r#"export LC_ALL=C; root=__ROOT__; . /etc/os-release; printf 'AOS4\n%s\n' "$PRETTY_NAME"; uname -r; uname -m; nproc; awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo; disk="$root"; test -d "$disk" || disk="$HOME"; df -Pm "$disk" | awk 'NR==2 {print $4}'; syncstate=$(timedatectl show -p NTPSynchronized --value 2>/dev/null); echo "$syncstate"; test -x "$root/bin/agentos-openapi-mcp" && echo yes || echo no; test -x "$root/desktop-mcp.sh" && test -x /usr/bin/gnome-calculator && echo yes || echo no; test -x "$root/desktop-mcp.sh" && test -x /usr/bin/gnome-text-editor && echo yes || echo no"#.replace("__ROOT__",&n.root);
+    // Optional on 0.4.0. A broken capacity command must not hide the other
+    // services or be confused with an uninstalled workspace service.
+    let query = query
+        + concat!(
+            r#"; if test -x "$root/bin/agentos-spaces"; then "#,
+            r#"if summary=$(timeout 5s "$root/bin/agentos-spaces" --status 2>/dev/null); then "#,
+            r#"printf 'spaces %s\n' "$summary"; else echo 'spaces unavailable'; fi; fi"#,
+        );
     let mut child = command(n, secret, &query)?
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -270,6 +279,7 @@ fn parse(s: &str) -> Res<V> {
         api,
         calc,
         edit,
+        extra @ ..,
     ] = fields.as_slice()
     else {
         return Err("资源字段不完整，请核对 Fedora 部署和 SSH 登录脚本。".into());
@@ -283,10 +293,21 @@ fn parse(s: &str) -> Res<V> {
         return Err("资源格式错误。".into());
     }
     let number = |v: &str| v.parse::<u64>().map_err(|_| "主机资源数值异常。");
-    Ok(
-        json!({"ssh":true,"os":os,"kernel":kernel,"arch":arch,"cpu":number(cpu)?,"memoryMiB":number(mem)?,"freeMiB":number(free)?,
-        "ntp":if matches!(*ntp,"yes"|"no"){*ntp}else{"unknown"},"installed":{"openapi":*api=="yes","desktop":*calc=="yes","editor":*edit=="yes"}}),
-    )
+    let mut report = json!({"ssh":true,"os":os,"kernel":kernel,"arch":arch,"cpu":number(cpu)?,"memoryMiB":number(mem)?,"freeMiB":number(free)?,
+        "ntp":if matches!(*ntp,"yes"|"no"){*ntp}else{"unknown"},"installed":{"openapi":*api=="yes","desktop":*calc=="yes","editor":*edit=="yes","workspaces":false}});
+    match extra {
+        [] => (),
+        [line] if line.starts_with("spaces ") => {
+            report["installed"]["workspaces"] = json!(true);
+            if let Ok(value) = serde_json::from_str::<V>(&line["spaces ".len()..])
+                && super::valid_capacity(&value)
+            {
+                report["workspaces"] = value;
+            }
+        }
+        _ => return Err("资源格式错误。".into()),
+    }
+    Ok(report)
 }
 fn check(n: &Node, secret: Option<&str>, service: &str) -> Res<V> {
     let mut child = command(n, secret, &endpoint(n, service)?)?
@@ -313,16 +334,38 @@ pub(super) fn probe(n: &Node, secret: Option<&str>, verify: bool) -> V {
         let installed = &r["installed"];
         let mut checks = vec![];
         let mut missing = false;
-        for (key, s) in ["openapi", "desktop", "editor"].into_iter().zip(SERVICES) {
+        let spaces = installed["workspaces"] == true;
+        for (key, s) in ["openapi", "desktop", "editor", "workspaces"]
+            .into_iter()
+            .zip(SERVICES)
+        {
             let exists = installed[key] == true;
+            if s == "workspaces" && !exists {
+                continue;
+            }
             missing |= !exists;
             if verify {
                 checks.push(if exists {check(n,secret,s).unwrap_or_else(|_|json!({"service":s,"tools":0,"status":"FAILED","detail":"无法启动远端服务，请核对 SSH 和安装目录。"}))}
                 else{json!({"service":s,"tools":0,"status":"FAILED","detail":"未找到服务入口或对应应用，请检查部署目录。"})});
             }
         }
+        // Counts may have changed while other agents connected. Prefer the
+        // more recent validated MCP observation, never compare by timestamp.
+        if let Some(status) = checks.iter_mut().find(|v| v["service"] == "workspaces") {
+            let capacity = status.as_object_mut().and_then(|s| s.remove("workspaces"));
+            if let Some(value) = capacity
+                && status["status"] == "PASS"
+            {
+                r["workspaces"] = value;
+            }
+        }
         let (state, detail) = if !verify {
-            if missing {
+            if spaces && r.get("workspaces").is_none() {
+                (
+                    "PARTIAL",
+                    "已找到工作空间服务，容量读取失败。请检查节点版本及安装目录。",
+                )
+            } else if missing {
                 ("PARTIAL", "SSH 已连接，部分服务入口或应用缺失。")
             } else {
                 (
@@ -333,10 +376,17 @@ pub(super) fn probe(n: &Node, secret: Option<&str>, verify: bool) -> V {
         } else if checks.iter().any(|v| v["status"] == "UNKNOWN") {
             ("UNKNOWN", "部分操作结果未确认，未自动重试写入。")
         } else if checks.iter().all(|v| v["status"] == "PASS") {
-            (
-                "VERIFIED",
-                "接口发现、计算器和编辑器均已完成 MCP 实调及结果核对。",
-            )
+            if spaces {
+                (
+                    "VERIFIED",
+                    "接口发现、计算器、编辑器和工作空间容量均已完成 MCP 实调及核对。",
+                )
+            } else {
+                (
+                    "VERIFIED",
+                    "接口发现、计算器和编辑器均已完成 MCP 实调及结果核对。",
+                )
+            }
         } else {
             (
                 "PARTIAL",
@@ -359,9 +409,36 @@ mod tests {
     fn strict_probe() {
         let ok = "AOS4\nFedora Linux\n7.2\nx86_64\n12\n32000\n400000\nno\nyes\nno\nyes\n";
         assert_eq!(parse(ok).unwrap()["installed"]["desktop"], false);
+        assert_eq!(parse(ok).unwrap()["installed"]["workspaces"], false);
+        assert!(parse(ok).unwrap().get("workspaces").is_none());
         assert!(parse(&ok.replace("12", "-1")).is_err());
         assert!(parse(&(ok.to_string() + "fake")).is_err());
         assert_eq!(diagnose("Host key verification failed"), HOST_KEY);
+    }
+    #[test]
+    fn workspace_inventory_uses_only_consistent_anonymous_counts() {
+        let header =
+            "AOS4\nFedora Linux\n7.2\nx86_64\n12\n32000\n400000\nno\nyes\nyes\nyes\nspaces ";
+        let capacity = json!({"version":"0.4.1","capacity":4,"active":2,"available":2});
+        let valid = parse(&format!("{header}{capacity}\n")).unwrap();
+        assert_eq!(valid["workspaces"], capacity);
+        for (key, value) in [
+            ("active", json!(-1)),
+            ("available", json!(1)),
+            ("capacity", json!(0)),
+            ("version", json!("invalid")),
+            ("agent", json!("private-task")),
+        ] {
+            let mut dirty = capacity.clone();
+            dirty[key] = value;
+            let r = parse(&format!("{header}{dirty}\n")).unwrap();
+            assert_eq!(r["installed"]["workspaces"], true);
+            assert!(r.get("workspaces").is_none());
+            assert!(!r.to_string().contains("private-task"));
+        }
+        let broken = parse(&format!("{header}unavailable\n")).unwrap();
+        assert_eq!(broken["ssh"], true);
+        assert!(broken.get("workspaces").is_none());
     }
     #[test]
     fn only_owner_binding() {
@@ -377,5 +454,10 @@ mod tests {
         assert_eq!(unseal(&n.binding(), &s).unwrap(), b"temporary");
         assert!(unseal("unrelated", &s).is_err());
         assert!(endpoint(&n, "editor;pwd").is_err());
+        assert_eq!(
+            endpoint(&n, "workspaces").unwrap(),
+            "exec /opt/aos/bin/agentos-spaces"
+        );
+        assert!(endpoint(&n, "workspaces --status").is_err());
     }
 }

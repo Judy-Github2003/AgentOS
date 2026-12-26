@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 src=$(cd -- "$here/../.." && pwd -P)
-prefix="$HOME/.local/share/agentos/node-040"
+prefix="$HOME/.local/share/agentos/node-041"
 base=''
 network=()
 fail() { printf 'AgentOS: %s\n' "$*" >&2; exit 1; }
@@ -76,10 +76,10 @@ if [[ -n "$base" && -n "${CARGO_HOME:-}" && "$CARGO_HOME" == "$base/"* ]]; then
 fi
 (
     cd -- "$src/lab/openapi029"
-    cargo test --locked --release "${network[@]}" --bin agentos-openapi-mcp --test stdio
-    cargo build --locked --release "${network[@]}" --bin agentos-openapi-mcp
+    cargo test --locked --release "${network[@]}" --bin agentos-openapi-mcp --bin agentos-spaces --test stdio
+    cargo build --locked --release "${network[@]}" --bin agentos-openapi-mcp --bin agentos-spaces
 )
-install -m 700 "$CARGO_TARGET_DIR/release/agentos-openapi-mcp" "$dest/bin/"
+install -m 700 "$CARGO_TARGET_DIR/release/agentos-openapi-mcp" "$CARGO_TARGET_DIR/release/agentos-spaces" "$dest/bin/"
 for file in prepare.py run_desktop.py app_profiles.py desktop-mcp.sh check_editor.py README.md; do
     install -m 600 "$here/$file" "$dest/$file"
 done
@@ -97,11 +97,12 @@ fi
 (
     cd "$dest"
     bash -n desktop-mcp.sh
-    sha256sum bin/agentos-openapi-mcp desktop-mcp.sh run_desktop.py app_profiles.py runtime/*/*.py > SHA256SUMS
+    sha256sum bin/agentos-openapi-mcp bin/agentos-spaces desktop-mcp.sh run_desktop.py app_profiles.py runtime/*/*.py > SHA256SUMS
     sha256sum --quiet --check SHA256SUMS
 )
 mv -T --no-clobber -- "$dest" "$prefix"
 [[ ! -e "$dest" ]] || fail 'Install destination changed during preparation.'
 printf 'Installed AgentOS in %s\n' "$prefix"
 printf 'OpenAPI MCP   %s/bin/agentos-openapi-mcp\nDesktop MCP   %s/desktop-mcp.sh calculator|editor\n' "$prefix" "$prefix"
+printf 'Workspace MCP %s/bin/agentos-spaces\n' "$prefix"
 echo 'No services started.'

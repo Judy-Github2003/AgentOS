@@ -79,6 +79,7 @@ def run(profile):
     folder = Path(tempfile.mkdtemp(prefix='a4.', dir='/tmp'))
     instance = ('calc-' if profile == 'calculator' else 'edit-') + os.urandom(4).hex()
     location = folder / instance
+    owner = os.environ.pop("AGENTOS_WORKSPACE_ID", None)
     isolated_env(folder, profile)
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, shutdown)
@@ -105,6 +106,8 @@ def run(profile):
         shutil.rmtree(folder)
         record = dict(id=instance, profile=profile, state=phase, supervisorExited=True,
                       removed=not folder.exists())
+        if owner:
+            record['workspace_id'] = owner
         with (HERE/'logs/lan-sessions.jsonl').open('a', encoding='utf-8') as log:
             log.write(json.dumps(record)+'\n')
 

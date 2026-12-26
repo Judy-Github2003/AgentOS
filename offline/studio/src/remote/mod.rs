@@ -11,7 +11,24 @@ use std::{
 type Res<T> = Result<T, String>;
 const INVALID: &str = "远程设备参数无效，请核对名称、主机、用户、端口和绝对路径。";
 const IO: &str = "无法读写远程设备配置。请检查本机目录权限。";
-const SERVICES: [&str; 3] = ["openapi", "calculator", "editor"];
+const SERVICES: [&str; 4] = ["openapi", "calculator", "editor", "workspaces"];
+
+// Both the shell inventory and MCP call must provide the same anonymous
+// contract. Never persist arbitrary remote fields, instance IDs or task names.
+fn valid_capacity(v: &V) -> bool {
+    let (Some(capacity), Some(active), Some(available)) = (
+        v["capacity"].as_u64(),
+        v["active"].as_u64(),
+        v["available"].as_u64(),
+    ) else {
+        return false;
+    };
+    v.as_object().is_some_and(|obj| obj.len() == 4)
+        && v["version"] == "0.4.1"
+        && (1..=u16::MAX as u64).contains(&capacity)
+        && active <= capacity
+        && available == capacity - active
+}
 
 #[derive(Deserialize, Serialize, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -362,6 +379,10 @@ mod tests {
         let first = add(spec());
         let id = first["nodes"][0]["id"].clone();
         assert!(first["nodes"][0]["connections"]["editor"]["args"][0] == "--remote-mcp");
+        assert_eq!(
+            first["nodes"][0]["connections"]["workspaces"]["args"],
+            json!(["--remote-mcp", id, "workspaces"])
+        );
         assert!(handle(&tmp, json!({"action":"list","password":"dummy"})).is_err());
         let mut other = spec();
         other["name"] = json!("second");

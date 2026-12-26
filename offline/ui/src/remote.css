@@ -67,10 +67,30 @@
 .rd-snapshot p { margin-top: 5px; }
 .rd-snapshot time, .rd-snapshot dl + p { font-size: 12px; color: var(--muted); }
 .rd-snapshot .rd-warning { color: var(--warning); }
+.rd-capacity {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: var(--inset);
+  font-variant-numeric: tabular-nums;
+  --usage-color: var(--accent);
+}
+.rd-capacity[data-full=true] { --usage-color: var(--warning); }
+.rd-capacity b { color: var(--usage-color); }
+.rd-capacity p { color: var(--muted); font-size: 12px; }
+.rd-capacity meter {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-block: 8px;
+}
+.rd-capacity meter::-webkit-meter-bar { border: 0; background: var(--line); border-radius: 6px; }
+.rd-capacity meter::-webkit-meter-optimum-value { background: var(--usage-color); border-radius: 6px; }
 .rd-services .rd-heading { padding: 17px 20px 13px; }
 .rd-heading p { margin-top: 4px; }
 .rd-service { border-top: 1px solid var(--line); }
-.rd-service summary {
+.rd-service > summary {
   display: grid;
   grid-template-columns: 30px minmax(90px,1fr) 64px 82px 68px 16px;
   gap: 10px;
@@ -81,8 +101,8 @@
   font-weight: 400;
   font-size: 12px;
 }
-.rd-service summary:hover { background: var(--inset); }
-.rd-service:last-child:not([open]) summary { border-radius: 0 0 14px 14px; }
+.rd-service > summary:hover { background: var(--inset); }
+.rd-service:last-child:not([open]) > summary { border-radius: 0 0 14px 14px; }
 .rd-service .rd-name { color: var(--ink); font-weight: 650; font-size: 13px; }
 .rd-service .rd-name small { display: block; color: var(--muted); font-weight: 400; }
 .rd-icon {
@@ -94,13 +114,21 @@
   place-items: center;
   border-radius: 8px;
 }
-.rd-service:nth-of-type(2) .rd-icon { color: var(--violet); background: var(--violet-soft); }
-.rd-service:nth-of-type(3) .rd-icon { color: var(--ready); background: var(--ready-soft); }
+.rd-service[data-service=calculator] .rd-icon { color: var(--violet); background: var(--violet-soft); }
+.rd-service[data-service=editor] .rd-icon { color: var(--ready); background: var(--ready-soft); }
+.rd-service[data-service=workspaces] .rd-icon { color: var(--surface); background: var(--accent); }
 .rd-service[open] .rd-chevron { transform: rotate(90deg); }
 .rd-config { padding: 0 20px 18px; }
 .rd-config .rd-detail { color: var(--text); margin-bottom: 6px; }
 .rd-config pre { white-space: pre-wrap; }
+.rd-config pre + button { margin-top: 10px; }
 .rd-config .sp-manual { margin-top: 8px; }
+.rd-guide { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rd-guide p { margin-top: 6px; }
+.rd-guide summary { margin-top: 10px; color: var(--accent); font-size: 12px; }
+.rd-guide ol { padding-left: 20px; margin-block: 10px; line-height: 1.65; }
+.rd-guide li + li { margin-top: 4px; }
+.rd-guide code { color: var(--accent); font-size: 12px; }
 @media (max-width: 955px) {
   .rd-layout { grid-template-columns: minmax(0,1fr); }
   .rd-list {
@@ -114,7 +142,7 @@
   .rd-list .rd-outcome { margin-top: 0; }
 }
 @media (max-width: 590px) {
-  .rd-service summary {
+  .rd-service > summary {
     grid-template-columns: 28px 1fr 1fr auto 15px;
     padding-inline: 12px;
     gap: 6px;
@@ -122,7 +150,7 @@
   .rd-service .rd-name { grid-column: 2/4; }
   .rd-service .pill { grid-column: 4; grid-row: 1; }
   .rd-service .rd-chevron { grid-column: 5; grid-row: 1; }
-  .rd-service summary span:nth-child(3) { grid-column: 2; }
+  .rd-service > summary span:nth-child(3) { grid-column: 2; }
   .rd-fields { grid-template-columns: 1fr; }
   .rd-form { padding: 15px; }
 }

@@ -37,6 +37,8 @@ const actions = [];
 let nodes = [];
 let copied = "";
 let outcome = "READY";
+let spacesInstalled;
+let slots;
 let delay;
 let fail;
 const secret = "synthetic-secret";
@@ -64,7 +66,7 @@ w.__TAURI_INTERNALS__ = {
       const id = node.id ?? "unit-" + nextID++;
       assert(!("connections" in node));
       assert(!("hasCredential" in node));
-      const connections = Object.fromEntries(["openapi","calculator","editor"].map(k => [k, service(id,k)]));
+      const connections = Object.fromEntries(["openapi","calculator","editor","workspaces"].map(k => [k, service(id,k)]));
       const saved = { ...node, id, hasCredential:false, connections };
       nodes = node.id ? nodes.map(n => n.id === id ? saved : n) : [saved, ...nodes];
     } else if (action === "remove") {
@@ -77,9 +79,10 @@ w.__TAURI_INTERNALS__ = {
         id, checkedAt: "2026-01-02T04:00:00Z", ssh: outcome !== "FAILED",
         outcome, os: "Fedora", arch: "x86_64", kernel: "6.9", ntp:"no",
         cpu: 12, memoryMiB: 32768, freeMiB: 640,
-        installed: { openapi: true, desktop: true, editor: true },
-        checks: action === "verify" ? ["openapi","calculator","editor"].map((key, i) => ({
-          service:key, version: "0.4." + i, tools:i + 2,
+        installed: { openapi: true, desktop: true, editor: true, workspaces: spacesInstalled },
+        workspaces: slots && {...slots},
+        checks: action === "verify" ? ["openapi","calculator","editor",...(spacesInstalled ? ["workspaces"] : [])].map((key, i) => ({
+          service:key, version: i === 3 ? "0.4.1" : "0.4.0", tools:[2,5,6,6][i],
           status: i < 2 || outcome === "VERIFIED" ? "PASS" : outcome === "UNKNOWN" ? "UNKNOWN" : "FAILED",
           detail:"<script>ignored</script> " + key,
         })) : [],
@@ -95,7 +98,7 @@ async function add(name, host) {
   await fill("[name=user]", "operator");
   await fill("[name=host]", host);
   await click("填入标准目录");
-  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/lan040");
+  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/node-041");
   await click("保存设备");
   await until(() => q(".rd-page .profile-head h2")?.textContent === name, "Node selection");
 }
@@ -113,6 +116,9 @@ async function test() {
   for (const s of ["SSH 已连通","32.0 GiB","640 MiB","12 逻辑核","未同步","已安装","未验证"])
     assert(text().includes(s), s);
   assert(!text().includes("验证通过"));
+  const spaceRow = ".rd-service[data-service=workspaces]";
+  assert(!q(".rd-capacity"));
+  assert(!q(spaceRow + " button"));
   const input = ".rd-auth input[type=password]";
   await fill(input, secret);
   await click("AI 客户端");
@@ -157,10 +163,48 @@ async function test() {
   outcome = "VERIFIED";
   await click("验证远程 MCP");
   assert.equal(all(".rd-service .pill.good").length, 3);
-  const editor = all(".rd-service")[2];
+  const editor = q(".rd-service[data-service=editor]");
   editor.open = true;
   await click(editor.querySelector("button"));
   assert.equal(copied, '[mcp_servers."agentos-unit-1-editor"]\ncommand = "C:\\\\AgentOS Studio\\\\app.exe"\nargs = ["--remote-mcp","unit-1","editor"]');
+  spacesInstalled = false;
+  await click("检查连接");
+  assert(!q(".rd-capacity"));
+  assert.match(q(spaceRow).textContent, /其他已安装的服务仍可单独使用/);
+  assert(!q(spaceRow + " button"));
+  assert(!text().includes("补齐缺失的组件"));
+  spacesInstalled = true;
+  slots = {version:"0.4.1", capacity:4, active:1, available:3};
+  await click("检查连接");
+  assert.match(q(".rd-snapshot .rd-capacity").textContent, /已占用 1 \/ 4 · 可用 3/);
+  assert(q(".rd-snapshot time"));
+  assert.equal(q(".rd-capacity meter").value, 1);
+  assert.equal(q(".rd-capacity meter").max, 4);
+  assert.match(q(spaceRow + " summary").textContent, /0\.4\.1.*未验证/);
+  slots.active = 4;
+  slots.available = 0;
+  await click("刷新设备列表");
+  assert.match(q(".rd-capacity").textContent, /可用 3/);
+  await click("验证远程 MCP");
+  assert.match(q(".rd-capacity").textContent, /已满/);
+  assert.equal(all(".rd-service .pill.good").length, 4);
+  assert.match(q(spaceRow + " summary").textContent, /6 个工具验证通过/);
+  q(spaceRow).open = true;
+  for (const tool of ["open", "list", "tools", "call", "close", "status"])
+    assert(q(spaceRow + " .rd-guide").textContent.includes("workspace." + tool));
+  await click(q(spaceRow + " button"));
+  assert.equal(copied, '[mcp_servers."agentos-unit-1-workspaces"]\ncommand = "C:\\\\AgentOS Studio\\\\app.exe"\nargs = ["--remote-mcp","unit-1","workspaces"]');
+  assert(!copied.includes(secret));
+  slots = {version:"0.4.1", capacity:4, active:0, available:4};
+  await click("检查连接");
+  assert.match(q(".rd-capacity").textContent, /已占用 0 \/ 4 · 可用 4/);
+  slots.active = 1;
+  await click("检查连接");
+  assert(!q(".rd-capacity"));
+  assert.match(text(), /工作空间容量未知/);
+  slots = undefined;
+  await click("检查连接");
+  assert.match(text(), /工作空间容量未知/);
   await click("清除凭据");
   await click("确认清除");
   assert(!find("清除凭据"));
@@ -179,8 +223,11 @@ async function test() {
   await click("确认移除");
   assert.equal(nodes.length, 1);
   assert.equal(q(".rd-page .profile-head h2").textContent,"第一台");
+  delete nodes[0].connections.workspaces;
   await click("刷新设备列表");
   assert.equal(actions.at(-1), "list");
-  console.log("remote UI passed: list, add/edit/remove, probe/verify, UNKNOWN, credentials, TOML, isolated state");
+  assert.equal(all(".rd-service").length, 3);
+  assert(!q(spaceRow));
+  console.log("remote UI passed: list, add/edit/remove, probe/verify, UNKNOWN, credentials, TOML, isolated state, capacity snapshots, full/idle/unavailable, legacy nodes, workspaces guide");
 }
 test().catch(e => {console.error(e); process.exitCode = 1;}).finally(() => w.close());

@@ -21,7 +21,7 @@ rust_tool() {
     local version
     version=$("$1" --version 2>/dev/null) || return 1
     [[ "$version" =~ ^(cargo|rustc)[[:space:]]+([0-9]+)\.([0-9]+)\. ]] || return 1
-    (( BASH_REMATCH[2] > 1 || (BASH_REMATCH[2] == 1 && BASH_REMATCH[3] >= 85) ))
+    (( BASH_REMATCH[2] > 1 || (BASH_REMATCH[2] == 1 && BASH_REMATCH[3] >= 89) ))
 }
 record_problem() {
     local pkg=$1 reason=$2
@@ -48,8 +48,8 @@ check_system() {
     missing=()
     broken=()
     listed=()
-    rust_tool /usr/bin/rustc || record_problem rust 'rustc >= 1.85'
-    rust_tool /usr/bin/cargo || record_problem cargo 'cargo >= 1.85'
+    rust_tool /usr/bin/rustc || record_problem rust 'rustc >= 1.89'
+    rust_tool /usr/bin/cargo || record_problem cargo 'cargo >= 1.89'
     require_program gcc /usr/bin/cc
     local libc="glibc-devel.$(uname -m)"
     package_present "$libc" || record_problem "$libc" 'native link files'

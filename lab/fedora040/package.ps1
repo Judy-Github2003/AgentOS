@@ -3,7 +3,7 @@
 param(
     [Parameter(Position = 0)]
     [Alias('OutFile','Output')]
-    [string] $OutputPath = 'AgentOS-Fedora-0.4.0-src.tgz'
+    [string] $OutputPath = 'AgentOS-Fedora-0.4.1-src.tgz'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -27,6 +27,7 @@ $files = @(
     'lab/openapi029/Cargo.toml'
     'lab/openapi029/Cargo.lock'
     'lab/openapi029/src/main.rs'
+    'lab/openapi029/src/bin/agentos-spaces.rs'
     'lab/openapi029/tests/stdio.rs'
     'offline/studio/src/discovery_parser.rs'
     'offline/studio/src/discovery_parser_tests.rs'

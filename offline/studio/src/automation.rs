@@ -14,7 +14,7 @@ fn capabilities() -> Value {
         ("remote.remove", "--stdin", "json", "revoke", "按 id 删除本机配置及凭据，不删除远端数据"),
         ("remote.forget", "--stdin", "json", "revoke", "按 id 清除本机加密凭据"),
         ("remote.probe", "--stdin", "json", "ssh", "按 id 检查 SSH 和资源，可提供 password；remember=true 且验证通过才在本机加密保存"),
-        ("remote.verify", "--stdin", "json", "ssh", "按 id 实调接口发现、隔离计算器、临时编辑器，不保存文档，写入未知时不重放"),
+        ("remote.verify", "--stdin", "json", "ssh", "按 id 实调接口发现、隔离计算器、临时编辑器和可用的工作空间服务，写入未知时不重放"),
         ("pad.settings", "", "none", "local", "只读查看已打开的 Power Automate 设置面板覆盖范围"),
         ("desktop.status", "", "none", "local", "查看桌面助手状态和当前窗口授权"),
         ("desktop.observe", "--stdin", "json", "local", "读取已选窗口的控件，传入 session"),
@@ -164,7 +164,7 @@ fn capabilities() -> Value {
         })
         .collect();
     json!({"protocol":"agentos.studio/v1","methods":methods,
-        "remoteMcp":{"args":["--remote-mcp","<device-id>","<service>"],"services":["openapi","calculator","editor"],"authentication":"SSH key or local DPAPI credential. Harnesses can append --auth-stdin to supply an initial password JSON frame through a private pipe."},
+        "remoteMcp":{"args":["--remote-mcp","<device-id>","<service>"],"services":["openapi","calculator","editor","workspaces"],"authentication":"SSH key or local DPAPI credential. Harnesses can append --auth-stdin to supply an initial password JSON frame through a private pipe."},
         "desktopAgentMcp":{"args":["--desktop-agent-mcp"],"tools":agentos_desktop::mcp::agent_tools()},
         "desktopMcp":{"args":["--desktop-mcp"],"tools":["desktop_status","desktop_observe","desktop_guide","desktop_preview","desktop_recipes","desktop_resolve","desktop_progress","desktop_pause","desktop_resume","desktop_run","desktop_stop"]},
         "windowsMcp":{"args":["--pad-mcp"],"tools":["pad_status","pad_search_actions","pad_validate_robin"]},

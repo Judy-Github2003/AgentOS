@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
-  Calculator, ChevronRight, Code2, FileText, Network, Pencil, Plus,
+  Calculator, ChevronRight, Code2, FileText, Layers, Network, Pencil, Plus,
   RefreshCw, Server, ShieldCheck, Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { ConfirmAction, CopyAction, Feedback } from "./studio-pages";
 import "./remote.css";
 
 const services = [
+  { key: "workspaces", installed: "workspaces", label: "工作空间", icon: Layers },
   { key: "openapi", installed: "openapi", label: "接口发现", icon: Code2 },
   { key: "calculator", installed: "desktop", label: "计算器", icon: Calculator },
   { key: "editor", installed: "editor", label: "文本编辑器", icon: FileText },
@@ -24,7 +25,8 @@ type Report = {
   memoryMiB?: number;
   freeMiB?: number;
   ntp?: string;
-  installed?: { openapi: boolean; desktop: boolean; editor: boolean };
+  installed?: { openapi: boolean; desktop: boolean; editor: boolean; workspaces?: boolean };
+  workspaces?: { version: string; capacity: number; active: number; available: number };
   outcome: "READY" | "PARTIAL" | "VERIFIED" | "FAILED" | "UNKNOWN";
   message: string;
   checks?: Array<{
@@ -45,7 +47,7 @@ type Profile = {
 type Device = Profile & {
   id: string;
   hasCredential: boolean;
-  connections: Record<Service, { command: string; args: string[] }>;
+  connections: Partial<Record<Service, { command: string; args: string[] }>>;
   last?: Report;
 };
 type Request =
@@ -117,7 +119,7 @@ function DeviceForm({ device, busy, cancel, save }: {
           <div className="rd-row">
             <p>远程机器上实际存在的绝对路径。</p>
             <button className="link-button" type="button" disabled={!user.trim()}
-              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/lan040")}>
+              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/node-041")}>
               填入标准目录
             </button>
           </div>
@@ -131,18 +133,41 @@ function DeviceForm({ device, busy, cancel, save }: {
   );
 }
 
+function WorkspaceGuide() {
+  return (
+    <div className="rd-guide">
+      <h3>怎么让多个 AI 分开工作？</h3>
+      <p>让每个 AI 单独连接，为每项任务开一个空间，核对结果后关闭。每个空间占一个名额，断开连接也会触发回收。</p>
+      <p>每条连接只能管理自己开的空间。各空间共用 SSH 账户的文件权限。</p>
+      <details>
+        <summary>查看工具和调用顺序</summary>
+        <ol>
+          <li><code>workspace.status</code> 查看节点容量，<code>workspace.list</code> 列出本连接的空间。</li>
+          <li><code>workspace.open</code> 用 <code>profile</code> 选择接口发现（openapi）、计算器（calculator）或文本编辑器（editor），记下返回的 <code>workspace_id</code>。</li>
+          <li>用该编号查询 <code>workspace.tools</code>，再向 <code>workspace.call</code> 传入编号、工具名和参数。</li>
+          <li><code>workspace.close</code> 释放用完的空间。</li>
+        </ol>
+        <p>每次新建和调用都用新的 <code>request_id</code>。同一连接内，原请求号和原参数只取回原回执。结果未知时先读回核对，勿换号重试写入。</p>
+      </details>
+    </div>
+  );
+}
+
 function Services({ device }: { device: Device }) {
   const report = device.last;
   return (
     <section className="panel rd-services" aria-label="远程 MCP">
       <div className="rd-heading">
         <h2>远程 MCP</h2>
-        <p>展开查看验证详情，复制所需服务的 Codex 配置。</p>
+        <p>{report?.installed?.workspaces && "并行处理多个任务时，选「工作空间」。"}展开服务可复制 Codex 配置。</p>
       </div>
       {services.map(({ key, label, installed, icon: Icon }) => {
         const check = report?.checks?.find(c => c.service === key);
         const present = report?.installed?.[installed];
         const connection = device.connections[key];
+        if (!connection) return null;
+        const spaces = key === "workspaces";
+        const version = check?.version ?? (spaces ? report?.workspaces?.version : undefined);
         const config = [
           "[mcp_servers." + JSON.stringify("agentos-" + device.id + "-" + key) + "]",
           "command = " + JSON.stringify(connection.command),
@@ -152,10 +177,10 @@ function Services({ device }: { device: Device }) {
           ? { PASS: "验证通过", FAILED: "验证失败", UNKNOWN: "结果未知" }[check.status]
           : "未验证";
         return (
-          <details key={key} className="rd-service">
+          <details key={key} data-service={key} className="rd-service">
             <summary>
               <span className="rd-icon"><Icon size={17} /></span>
-              <span className="rd-name">{label}{check?.version && <small>{check.version}</small>}</span>
+              <span className="rd-name">{label}{version && <small>{version}</small>}</span>
               <span>{present == null ? "未检查" : present ? "已安装" : "未找到"}</span>
               <span>{check && check.tools > 0 ? check.tools + " 个工具" : "工具未确认"}</span>
               <span className={"pill " + (check ? check.status === "PASS" ? "good" : "warn" : "")}>{status}</span>
@@ -163,9 +188,16 @@ function Services({ device }: { device: Device }) {
             </summary>
             <div className="rd-config">
               {check?.detail && <p className="rd-detail">{check.detail}</p>}
-              <p>将以下内容加入 Codex 的 config.toml，再重新加载 MCP。自动连接需要 SSH 密钥或本机加密凭据。</p>
-              <pre>{config}</pre>
-              <CopyAction text={config} label="复制 Codex 配置" />
+              {spaces && !present
+                ? <p>{present === false
+                  ? "此目录下没有可用的工作空间服务。部署 0.4.1 节点后，核对目录并检查连接。其他已安装的服务仍可单独使用。"
+                  : "先点「检查连接」，确认这台设备支持多个 AI 同时工作。"}</p>
+                : <>
+                  <p>将以下内容加入 Codex 的 config.toml，再重新加载 MCP。自动连接需要 SSH 密钥或本机加密凭据。</p>
+                  <pre>{config}</pre>
+                  <CopyAction text={config} label="复制 Codex 配置" />
+                  {spaces && <WorkspaceGuide />}
+                </>}
             </div>
           </details>
         );
@@ -174,14 +206,34 @@ function Services({ device }: { device: Device }) {
   );
 }
 
+function WorkspaceCapacity({ report }: { report: Report }) {
+  if (!report.installed?.workspaces) return null;
+  const slots = report.workspaces;
+  if (!slots || ![slots.active, slots.available, slots.capacity].every(n => Number.isSafeInteger(n) && n >= 0)
+      || !slots.capacity || slots.active + slots.available !== slots.capacity) {
+    return <p className="rd-warning">工作空间容量未知。请重新检查连接。</p>;
+  }
+  const full = slots.available === 0;
+  return (
+    <div className="rd-capacity" data-full={full}>
+      <div className="rd-row">
+        <strong>工作空间</strong>
+        <span>已占用 {slots.active} / {slots.capacity} · <b>{full ? "已满" : "可用 " + slots.available}</b></span>
+      </div>
+      <meter aria-label="已占用的工作空间" min={0} max={slots.capacity} value={slots.active} />
+      <p>{full && "请先关闭用完的空间。"}仅统计本节点的工作空间，点「检查连接」更新。</p>
+    </div>
+  );
+}
+
 function Snapshot({ report: r }: { report: Report }) {
   const time = new Date(r.checkedAt);
   const advice = r.outcome === "UNKNOWN" || r.checks?.some(c => c.status === "UNKNOWN")
     ? "未能确认结果。请先核对原会话，系统不会自动重复执行操作。"
     : !r.ssh ? "请检查主机地址、端口和登录方式，在终端核对 SSH 主机指纹。"
-    : r.installed && Object.values(r.installed).some(v => !v)
+    : r.installed && (!r.installed.openapi || !r.installed.desktop || !r.installed.editor)
       ? "请核对远程目录及文件执行权限，并补齐缺失的组件。"
-    : r.outcome === "PARTIAL" || r.outcome === "FAILED" ? "请展开对应服务，核对未通过的项目。" : "";
+    : r.checks?.some(c => c.status === "FAILED") ? "请展开对应服务，核对未通过的项目。" : "";
   return (
     <div className="rd-snapshot" aria-live="polite">
       <div className="rd-row">
@@ -198,6 +250,7 @@ function Snapshot({ report: r }: { report: Report }) {
         </dl>
         <p>{[r.os, r.arch, r.kernel].filter(Boolean).join(" · ")}</p>
         {r.ntp === "no" && <p className="rd-warning">设备时钟未同步，跨机器核对时请使用会话号。</p>}
+        <WorkspaceCapacity report={r} />
       </>}
     </div>
   );
@@ -263,7 +316,7 @@ function DevicePanel({ device, busy, active, edit, request }: {
               <ShieldCheck size={16} />{busy === "verify" ? "正在验证…" : "验证远程 MCP"}
             </button>
           </div>
-          <p className="rd-hint">检查连接只读取设备信息。验证会解析接口文档，并在独立桌面操作计算器、输入和读回文本，不保存文档。</p>
+          <p className="rd-hint">检查连接只读取设备信息和工作空间容量。验证还会解析接口文档，在独立桌面操作计算器、输入和读回文本，不保存文档。</p>
           {report && <Snapshot report={report} />}
         </div>
       </section>
