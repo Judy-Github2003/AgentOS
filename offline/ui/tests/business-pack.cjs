@@ -37,7 +37,7 @@ const config = { mcpServers: { "agentos-business": {
   command, args: ["serve", "--pack", file, "--digest", digest],
 }}};
 const pack = {
-  title: "合成服务", version: "2.0", origin: "http://127.0.0.1:12345",
+  schema: "agentos.business.v1", title: "合成服务", version: "2.0", origin: "http://127.0.0.1:12345",
   spec_sha256: "a".repeat(64),
   tools: [
     { name: "lookup", description: "<img src=x>", path: "/items", auth: false,
@@ -53,6 +53,24 @@ const pack = {
       } },
   ],
 };
+const observed = {
+  schema: "agentos.observed.v1", title: "隔离操作", version: "0.5.0", origin: pack.origin,
+  evidence_sha256: "b".repeat(64), loginStepCount: 3,
+  tools: [
+    { name: "record.read", description: "查看记录", write: false, stepCount: 2,
+      inputSchema: { properties: {}, required: [] } },
+    { name: "record.add", description: "<img src=x>", write: true, stepCount: 4,
+      inputSchema: {
+        properties: {
+          title: { type: "string", description: "标题" },
+          _operation: { type: "string", description: "业务操作号" },
+          _execute: { type: "boolean", description: "确认写入" },
+        },
+        required: ["title", "_operation"],
+      } },
+  ],
+};
+let selectedPack = pack;
 let copied = "";
 let selected = file;
 let missing = false;
@@ -89,7 +107,7 @@ w.__TAURI_INTERNALS__ = {
     if (name === "choose_business_pack") return selected;
     assert.equal(name, "preview_business_pack");
     if (params.path !== file) throw "请选择本机磁盘上的 JSON 文件";
-    return { file, digest, pack, config: missing ? null : config };
+    return { file, digest, pack: selectedPack, config: missing ? null : config };
   },
 };
 async function test() {
@@ -185,7 +203,40 @@ async function test() {
   assert.equal(q(".sp-business input").value, file);
   assert.match(panel.textContent, /读回的工具包摘要/);
   assert.deepEqual(calls.slice(6), ["discover_api", "generate_business_pack", "generate_business_pack", "generate_business_pack"]);
+  const before = calls.length;
+  selectedPack = observed;
+  await click("读取工具包");
+  for (const t of [observed.title, observed.version, observed.origin, "只读预览", "未测试连接",
+    "页面观察生成", "无需接口文档", "不自动录制页面", "3 个登录步骤", "1 个可能写入",
+    "观察证据", "未核验原件", observed.evidence_sha256, digest, "_execute=true", "结果未知",
+    "Node.js 22", "Chrome 或 Edge", "隔离试验账号", "AGENTOS_WEB_USER", "AGENTOS_WEB_PASSWORD"]) {
+    assert(panel.textContent.includes(t), t);
+  }
+  assert.doesNotMatch(panel.textContent, /AGENTOS_BUSINESS_TOKEN|接口描述（包内声明）|合成服务|PATCH|GET/);
+  assert.equal(panel.querySelector("img"), null);
+  const summaries = [...panel.querySelectorAll(".sp-op summary")].map(s => s.textContent);
+  assert.equal(summaries.length, 2);
+  assert.match(summaries[0], /2 步.*record\.read.*页面控件.*0 个入参.*读取/);
+  assert.match(summaries[1], /4 步.*record\.add.*页面控件.*3 个入参.*可能写入/);
+  assert.deepEqual([...panel.querySelectorAll("tbody tr")].map(row => row.textContent),
+    ["titlestring标题是", "_operationstring业务操作号是", "_executeboolean确认写入否"]);
+  copied = "";
+  await click("复制 MCP 配置");
+  assert.deepEqual(JSON.parse(copied), config);
+  assert.doesNotMatch(copied, /AGENTOS_|credential|login|steps/);
+  missing = true;
+  await click("读取工具包");
+  assert(!button("复制 MCP 配置"));
+  assert.match(panel.querySelector("[role=alert]").textContent, /校验失败/);
+  assert.match(panel.textContent, /AGENTOS_WEB_PASSWORD/);
+  missing = false;
+  selectedPack = pack;
+  await click("读取工具包");
+  assert.match(panel.textContent, /AGENTOS_BUSINESS_TOKEN/);
+  assert.doesNotMatch(panel.textContent, /AGENTOS_WEB_|record\.add|观察证据|登录步骤/);
+  assert.deepEqual(calls.slice(before), Array(3).fill("preview_business_pack"));
   assert.equal(w.localStorage.length + w.sessionStorage.length, 0);
+  console.log("observed pack UI passed (simulated IPC): source, login, evidence, read/write, parameters, steps, fixed config copy, missing component, switching back");
   console.log("pack generation UI passed (simulated IPC): selection, required/optional fields, unsupported methods, aliases, filter, save cancel/error/success, automatic preview");
   console.log("business pack UI passed (simulated IPC): picker/cancel, manual input, scope, arguments, local pinned config copy, missing component, reset");
 }

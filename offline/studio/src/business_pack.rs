@@ -27,7 +27,10 @@ pub(crate) const EXE: &str = "AgentOS-Business.exe";
 const LIMIT: u64 = 8 * 1024 * 1024;
 const LOCAL: &str = "请选择本机磁盘上的 JSON 文件，或输入带盘符的完整路径。";
 const READ: &str = "无法读取工具包。请检查文件及读取权限，路径中不能包含链接。";
-const INVALID: &str = "工具包格式不完整，请使用生成的 agentos.business.v1 JSON 文件。";
+const INVALID: &str =
+    "工具包格式不完整，请选择 agentos.business.v1 或 agentos.observed.v1 的本机 JSON 文件。";
+
+mod observed;
 
 // Share the standalone compiler's pure contract logic, never its transport.
 type V = Value;
@@ -354,15 +357,14 @@ impl Tool {
     }
 }
 
-fn parse(bytes: &[u8]) -> Result<Pack> {
-    let pack: Pack = serde_json::from_slice(bytes).map_err(|_| INVALID)?;
-    if pack.schema != "agentos.business.v1"
-        || !(1..=64).contains(&pack.tools.len())
-        || !bundle::is_digest(&pack.spec_sha256)
-    {
-        return Err(INVALID.into());
+fn parse(bytes: &[u8]) -> Result<Value> {
+    #[derive(Deserialize)]
+    struct Header {
+        schema: String,
+        origin: String,
     }
-    let port = pack.origin.strip_prefix("http://127.0.0.1:");
+    let header: Header = serde_json::from_slice(bytes).map_err(|_| INVALID)?;
+    let port = header.origin.strip_prefix("http://127.0.0.1:");
     if !port.is_some_and(|s| {
         s.parse::<u16>()
             .is_ok_and(|p| p >= 1024 && p.to_string() == s)
@@ -370,6 +372,15 @@ fn parse(bytes: &[u8]) -> Result<Pack> {
         return Err(
             "仅支持指向本机回环地址的工具包。请核对隔离实例或 SSH 隧道的地址和端口。".into(),
         );
+    }
+    match header.schema.as_str() {
+        "agentos.observed.v1" => return observed::preview(bytes),
+        "agentos.business.v1" => {}
+        _ => return Err(INVALID.into()),
+    }
+    let pack: Pack = serde_json::from_slice(bytes).map_err(|_| INVALID)?;
+    if !(1..=64).contains(&pack.tools.len()) || !bundle::is_digest(&pack.spec_sha256) {
+        return Err(INVALID.into());
     }
     let mut seen = HashSet::new();
     for tool in &pack.tools {
@@ -390,7 +401,7 @@ fn parse(bytes: &[u8]) -> Result<Pack> {
             return Err("发现重复的工具名称或无效的方法、路径、入参，请重新生成工具包。".into());
         }
     }
-    Ok(pack)
+    serde_json::to_value(pack).map_err(|_| INVALID.into())
 }
 
 fn inspect(root: &Path, input: &str) -> Result<Value> {
@@ -534,6 +545,130 @@ mod tests {
         })
     }
 
+    fn observed_document() -> Value {
+        json!({
+            "schema":"agentos.observed.v1", "origin":"http://127.0.0.1:12345",
+            "title":"页面观察", "version":"0.5.0", "evidence_sha256":"b".repeat(64),
+            "command":"must-never-appear", "network":{"details":"must-never-appear"},
+            "login":[
+                {"op":"home"},
+                {"op":"fill","credential":"user","target":{"name":"must-never-appear"}},
+                {"op":"fill","credential":"password","target":{"role":"textbox"}},
+                {"op":"activate","target":{"role":"button"}}
+            ],
+            "tools":[
+                {
+                    "name":"record.read","description":"读取","write":false,
+                    "steps":[{"op":"read","target":{"name":"must-never-appear"}}],
+                    "inputSchema":{"type":"object","properties":{},"required":[],"additionalProperties":false}
+                },
+                {
+                    "name":"record.add","description":"新增","write":true,
+                    "steps":[{"op":"fill","value":"must-never-appear"},{"op":"activate"}],
+                    "inputSchema":{"type":"object","properties":{
+                        "_execute":{"type":"boolean","default":false},
+                        "_operation":{"type":"string"},
+                        "title":{"type":"string","description":"标题","example":"must-never-appear"}
+                    },"required":["_operation","title"],"additionalProperties":false}
+                }
+            ]
+        })
+    }
+
+    #[test]
+    fn observed_preview_counts_steps_and_omits_execution_data() {
+        let data = observed_document();
+        let bytes = serde_json::to_vec(&data).unwrap();
+        let output = parse(&bytes).unwrap();
+        assert_eq!(output["schema"], data["schema"]);
+        assert_eq!(output["evidence_sha256"], data["evidence_sha256"]);
+        assert_eq!(output["loginStepCount"], 4);
+        assert_eq!(output["tools"][0]["stepCount"], 1);
+        assert_eq!(output["tools"][1]["stepCount"], 2);
+        assert_eq!(output["tools"][0]["write"], false);
+        assert_eq!(output["tools"][1]["write"], true);
+        assert_eq!(
+            output["tools"][1]["inputSchema"]["properties"]["title"],
+            json!({"type":"string","description":"标题"})
+        );
+        assert_eq!(
+            output["tools"][1]["inputSchema"]["required"],
+            json!(["_operation", "title"])
+        );
+        assert!(!output.to_string().contains("must-never-appear"));
+        for key in ["login", "network", "command", "spec_sha256"] {
+            assert!(output.get(key).is_none(), "{key}");
+        }
+        assert!(
+            array(&output["tools"])
+                .unwrap()
+                .iter()
+                .all(|t| t.get("steps").is_none())
+        );
+    }
+
+    #[test]
+    fn observed_preview_rejects_plain_login_secrets_bad_steps_and_ambiguous_writes() {
+        for (pointer, value) in [
+            ("/origin", json!("http://127.0.0.1:8080/other")),
+            ("/origin", json!("http://127.0.0.1:443")),
+            ("/version", json!("0.4.6")),
+            ("/evidence_sha256", json!("A".repeat(64))),
+            ("/login", json!([])),
+            ("/login/2/credential", json!("must-never-appear")),
+            ("/login/2/credential", json!("user")),
+            (
+                "/login/2",
+                json!({"op":"fill","credential":"password","target":{},"value":"must-never-appear"}),
+            ),
+            ("/login/1/target", json!({"Password":"must-never-appear"})),
+            (
+                "/network",
+                json!({"nested":[{"apiToken":"must-never-appear"}]}),
+            ),
+            ("/tools/0/name", json!("record.add")),
+            ("/tools/0/steps", json!([])),
+            ("/tools/0/steps/0", json!({"op":"fill","credential":"user"})),
+            ("/tools/0/steps/0/op", json!("shell")),
+            (
+                "/tools/0/inputSchema/properties",
+                json!({"secret":{"type":"string"}}),
+            ),
+            (
+                "/tools/1/inputSchema/properties/_execute/default",
+                json!(true),
+            ),
+            (
+                "/tools/1/inputSchema/properties/_execute/type",
+                json!("string"),
+            ),
+            (
+                "/tools/1/inputSchema/properties/_operation/type",
+                json!("boolean"),
+            ),
+            ("/tools/1/inputSchema/additionalProperties", json!(true)),
+            ("/tools/1/inputSchema/required", json!(["title"])),
+            (
+                "/tools/1/inputSchema/required",
+                json!(["_operation", "_execute"]),
+            ),
+            (
+                "/tools/1/inputSchema/required",
+                json!(["_operation", "missing"]),
+            ),
+            (
+                "/tools/1/inputSchema/required",
+                json!(["_operation", "_operation"]),
+            ),
+            ("/tools/1/write", json!(false)),
+        ] {
+            let mut data = observed_document();
+            *data.pointer_mut(pointer).unwrap() = value;
+            let error = parse(&serde_json::to_vec(&data).unwrap()).expect_err(pointer);
+            assert!(!error.contains("must-never-appear"), "{pointer}");
+        }
+    }
+
     #[test]
     fn rejects_non_local_and_non_file_paths_before_reading() {
         for input in [
@@ -614,6 +749,18 @@ mod tests {
         assert_eq!(fs::read(&file).unwrap(), bytes);
         fs::write(&file, serde_json::to_vec(&document()).unwrap()).unwrap();
         assert_ne!(inspect(&root, &quoted).unwrap()["digest"], result["digest"]);
+        let observed = serde_json::to_vec(&observed_document()).unwrap();
+        fs::write(&file, &observed).unwrap();
+        let preview = inspect(&root, &quoted).unwrap();
+        let entry = &preview["config"]["mcpServers"]["agentos-business"];
+        assert_eq!(
+            entry,
+            &json!({
+                "command":exe, "args":["serve","--pack",file,"--digest",bundle::hash(&file).unwrap()]
+            })
+        );
+        assert!(!preview.to_string().contains("must-never-appear"));
+        assert_eq!(fs::read(&file).unwrap(), observed);
         fs::write(&exe, b"changed test file").unwrap();
         assert!(inspect(&root, &quoted).unwrap()["config"].is_null());
         fs::remove_dir_all(root).unwrap();

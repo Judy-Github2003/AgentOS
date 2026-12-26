@@ -2,6 +2,24 @@
 
 [Windows 操作说明](../../docs/studio-031.md) · [验证记录](../../docs/verification-046.md)
 
+## 从本地观察记录启动工具
+
+0.5.0 新增 `observe` 和 `compile`，原有 `agentos.business.v1` 工具仍由 Rust 直接处理。以下命令使用发行目录中的 EXE。请在隔离的工作目录运行，换成自己测试实例的端口，输出文件须为新文件。
+
+```powershell
+$exe = Resolve-Path .\agentos-business.exe
+& $exe observe --url http://127.0.0.1:18463/ --out .\trace.json
+& $exe compile --trace .\trace.json --recipe .\recipe.json --out .\observed-pack.json
+$digest = (Get-FileHash .\observed-pack.json -Algorithm SHA256).Hash.ToLowerInvariant()
+& $exe serve --pack .\observed-pack.json --digest $digest --journal .\observed-ledger
+```
+
+只接受 `http://127.0.0.1` 上 1024 至 65535 的规范十进制端口。观察地址限站点根路径，工具包的 `origin` 不含末尾斜线。先核对观察记录、配方和生成的工具包，再固定文件摘要。请通过当前进程环境设置测试登录项 `AGENTOS_WEB_USER`、`AGENTOS_WEB_PASSWORD`，不要将其写入命令行。
+
+新命令和 `agentos.observed.v1` 依赖系统安装的 Node.js。Windows 使用系统 Program Files 下的 `nodejs/node.exe`，其他平台使用 `/usr/bin/node`。启动前按 EXE 同目录的 `SHA256SUMS.txt` 核对 `labs/observed/observed.cjs` 及该目录所有依赖，拒绝链接、缺件和未列入清单的文件。清单使用 UTF-8，每行由 SHA-256、两个空格和以正斜线分隔的安装相对路径组成。请先从可信渠道核对发行包。清单与安装组件同时被替换时，仅靠本地清单无法鉴别发布者。
+
+运行 `cargo test --release --locked -- --include-ignored` 可附带系统 Node.js 转发测试。测试仅使用合成脚本核对参数、标准输入输出和环境传递，不执行浏览器业务操作。
+
 ## 从接口文档生成工具
 
 Studio 内置的编译器与本目录中的 Rust 程序共用 contract.rs。Studio 可以完成选择和预览。以下命令用于自动构建及回归。所有输入文件都应来自可信的本地测试目录。在暴露工具之前核对端口对应的程序和接口权限。

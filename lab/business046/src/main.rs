@@ -1,6 +1,7 @@
-//! Compile reviewed OpenAPI operations into a pinned loopback-only MCP server.
+//! Serve pinned, loopback-only MCP tools from OpenAPI or a reviewed observation.
 mod contract;
 mod engine;
+mod observed;
 #[path = "../../../offline/studio/src/discovery_parser.rs"]
 mod parser;
 mod transport;
@@ -13,10 +14,10 @@ use std::{
 };
 type R<T> = Result<T, String>;
 fn hash(data: &[u8]) -> String {
-    Sha256::digest(data)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    hex(&Sha256::digest(data))
+}
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 fn strval(v: &V) -> R<&str> {
     v.as_str().ok_or("string required".into())
@@ -42,12 +43,19 @@ fn go() -> R<()> {
     let opt = |k: &str| args.windows(2).find(|p| p[0] == k).map(|p| p[1].as_str());
     let arg = |k: &str| opt(k).ok_or_else(|| format!("missing {k}"));
     let cmd = args.first().map(String::as_str).unwrap_or("");
+    if matches!(cmd, "observe" | "compile") {
+        return observed::run(&args);
+    }
     if cmd == "serve" {
         let data = bytes(Path::new(arg("--pack")?))?;
         if hash(&data) != arg("--digest")? {
             return Err("tool pack digest mismatch".into());
         }
         let p: V = serde_json::from_slice(&data).map_err(|_| "invalid pack")?;
+        if p["schema"] == "agentos.observed.v1" {
+            contract::origin(strval(&p["origin"])?)?;
+            return observed::run(&args);
+        }
         contract::check(&p)?;
         let root = if let Some(dir) = opt("--journal") {
             PathBuf::from(dir)
@@ -93,7 +101,7 @@ fn go() -> R<()> {
         return Ok(());
     }
     if !matches!(cmd, "catalog" | "build" | "repair") {
-        return Err("catalog --spec FILE | build --spec FILE --select FILE --origin URL [--prefix /api] --out FILE | repair --pack FILE --spec FILE --out FILE | serve --pack FILE --digest SHA256 [--journal DIR]".into());
+        return Err("catalog --spec FILE | build --spec FILE --select FILE --origin URL [--prefix /api] --out FILE | repair --pack FILE --spec FILE --out FILE | observe --url http://127.0.0.1:PORT/ --out FILE | compile --trace FILE --recipe FILE --out FILE | serve --pack FILE --digest SHA256 [--journal DIR]".into());
     }
     let data = bytes(Path::new(arg("--spec")?))?;
     let cat = parser::parse(std::str::from_utf8(&data).map_err(|_| "UTF-8 required")?)?;

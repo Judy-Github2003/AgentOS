@@ -649,6 +649,17 @@ function LabPanel() {
   );
 }
 
+type PackTool = {
+  name: string;
+  description: string;
+  inputSchema: {
+    properties: Record<string, { type: string; description: string }>;
+    required: string[];
+  };
+};
+type ApiTool = PackTool & { method: string; path: string; auth: boolean };
+type ObservedTool = PackTool & { write: boolean; stepCount: number };
+
 export type PackPreview = {
   file: string;
   digest: string;
@@ -657,24 +668,20 @@ export type PackPreview = {
     title: string;
     version: string;
     origin: string;
-    spec_sha256: string;
-    tools: Array<{
-      name: string;
-      method: string;
-      path: string;
-      description: string;
-      auth: boolean;
-      inputSchema: {
-        properties: Record<string, { type: string; description: string }>;
-        required: string[];
-      };
-    }>;
-  };
+  } & (
+    | { schema: "agentos.business.v1"; spec_sha256: string; tools: ApiTool[] }
+    | { schema: "agentos.observed.v1"; evidence_sha256: string; loginStepCount: number; tools: ObservedTool[] }
+  );
 };
+
+function mayWrite(tool: ApiTool | ObservedTool) {
+  return "write" in tool ? tool.write : tool.method !== "GET";
+}
 
 function PackDetails({ preview }: { preview: PackPreview }) {
   const { pack, digest, config } = preview;
-  const writes = pack.tools.filter((tool) => tool.method !== "GET").length;
+  const observed = pack.schema === "agentos.observed.v1";
+  const writes = pack.tools.filter(mayWrite).length;
   const json = JSON.stringify(config, null, 2);
   return (
     <>
@@ -686,6 +693,9 @@ function PackDetails({ preview }: { preview: PackPreview }) {
           </div>
           <span className="pill">只读预览 · 未测试连接</span>
         </header>
+        {observed && (
+          <p>此包由页面观察生成，无需接口文档。工具按控件的角色和名称操作，另有 {pack.loginStepCount} 个登录步骤。</p>
+        )}
         <p>服务地址　<code>{pack.origin}</code></p>
         {writes > 0 && (
           <p>写入工具默认只预览，明确传入 <code>_execute=true</code> 才会提交。结果未知时，先按业务操作号 <code>_operation</code> 核对回执，避免重复提交。</p>
@@ -693,19 +703,21 @@ function PackDetails({ preview }: { preview: PackPreview }) {
         <details>
           <summary>查看 SHA-256 摘要</summary>
           <p>本机工具包　<code>{digest}</code></p>
-          <p>接口描述（包内声明）　<code>{pack.spec_sha256}</code></p>
+          {observed
+            ? <p>观察证据（包内声明，未核验原件）　<code>{pack.evidence_sha256}</code></p>
+            : <p>接口描述（包内声明）　<code>{pack.spec_sha256}</code></p>}
         </details>
-        {pack.tools.map((tool) => {
+        {pack.tools.map((tool: ApiTool | ObservedTool) => {
           const { properties, required } = tool.inputSchema;
           const fields = Object.entries(properties);
-          const write = tool.method !== "GET";
+          const write = mayWrite(tool);
           return (
             <details className="sp-op" key={tool.name}>
               <summary>
-                <code>{tool.method}</code>
+                <code>{"stepCount" in tool ? tool.stepCount + " 步" : tool.method}</code>
                 <span>
                   {tool.name}
-                  <small>{tool.path} · {tool.auth ? "需要认证" : "不发送认证"} · {fields.length} 个入参</small>
+                  <small>{"stepCount" in tool ? "页面控件" : tool.path + " · " + (tool.auth ? "需要认证" : "不发送认证")} · {fields.length} 个入参</small>
                 </span>
                 <span className={write ? "pill warn" : "pill"}>{write ? "可能写入" : "读取"}</span>
               </summary>
@@ -736,9 +748,15 @@ function PackDetails({ preview }: { preview: PackPreview }) {
           <div><h2>本机 MCP 启动配置</h2></div>
           {config && <CopyAction text={json} label="复制 MCP 配置" />}
         </header>
+        {observed && (
+          <>
+            <p>启动本机隔离实例，确认地址与上方一致。本机需安装 Node.js 22 或更高版本，以及 Chrome 或 Edge。</p>
+            <p>仅用隔离试验账号登录。请通过环境变量 <code>AGENTOS_WEB_USER</code> 和 <code>AGENTOS_WEB_PASSWORD</code> 向 MCP 进程提供账号和密码，勿写入工具包或配置。</p>
+          </>
+        )}
         {config ? (
           <>
-            <p>先启动本机隔离业务实例或 SSH 隧道，核对上方服务地址。需要认证时，请让 MCP 进程通过环境变量 <code>AGENTOS_BUSINESS_TOKEN</code> 读取凭据。</p>
+            {!observed && <p>先启动本机隔离业务实例或 SSH 隧道，核对上方服务地址。需要认证时，请让 MCP 进程通过环境变量 <code>AGENTOS_BUSINESS_TOKEN</code> 读取凭据。</p>}
             <p>手动合并到支持 JSON 的客户端配置中。启动时会核对工具包摘要，文件变更后请重新预览并复制。</p>
             <details>
               <summary>查看 JSON 配置</summary>
@@ -793,7 +811,7 @@ function BusinessPackPanel({ generated }: { generated: PackPreview | null }) {
         <header className="panel-heading">
           <div>
             <h2>预览业务工具包</h2>
-            <p>选择已生成的本机 JSON 文件，最大 8 MiB。只读取文件，不执行工具或修改客户端配置。</p>
+            <p>选择由接口描述或页面观察生成的本机 JSON 文件，最大 8 MiB。这里只读取工具包，不自动录制页面、执行工具或修改客户端配置。</p>
           </div>
           <button className="primary" disabled={busy} onClick={() => void read(true)}>
             <FolderOpen size={16} />选择工具包
@@ -835,7 +853,7 @@ export function DiscoveryPage() {
       <header className="page-head">
         <div>
           <h1>系统发现</h1>
-          <p>只读解析接口描述，了解可用操作与影响。不会调用所列业务接口。</p>
+          <p>读取接口描述或业务工具包，了解可用操作、参数和影响。预览时不会发起业务请求。</p>
         </div>
         <div className="segments" role="group" aria-label="发现方式">
           <button aria-pressed={tab === "api"} onClick={() => setTab("api")}>

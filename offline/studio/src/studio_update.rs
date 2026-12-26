@@ -383,7 +383,12 @@ mod tests {
             "labs/openapi/agentos-openapi-mcp.exe",
             "labs/notion/agentos-notion-mcp.exe",
             crate::business_pack::EXE,
+            "labs/observed/observed.cjs",
+            "labs/observed/node_modules/playwright-core/package.json",
         ] {
+            if name.starts_with("labs/observed/") && version(v).unwrap() < [0, 5, 0] {
+                continue;
+            }
             if name == crate::business_pack::EXE && version(v).unwrap() < [0, 4, 6] {
                 continue;
             }
@@ -415,6 +420,10 @@ mod tests {
     fn upgrade_from_042_preserves_original_without_business_exe() {
         check_upgrade("0.4.2");
     }
+    #[test]
+    fn upgrade_from_046_preserves_its_business_exe_for_rollback() {
+        check_upgrade("0.4.6");
+    }
     fn check_upgrade(old_version: &str) {
         let base = std::env::temp_dir().join(local_exec::nonce().unwrap());
         fs::create_dir(&base).unwrap();
@@ -422,7 +431,8 @@ mod tests {
         let old = base.join("a.zip");
         zip(&old, old_version, None);
         bundle::extract(&old, &src, old_version).unwrap();
-        assert!(!src.join(crate::business_pack::EXE).exists());
+        let had_business = version(old_version).unwrap() >= [0, 4, 6];
+        assert_eq!(src.join(crate::business_pack::EXE).exists(), had_business);
         fs::write(src.join("personal.json"), "private").unwrap();
         let new = base.join("b.zip");
         let r = zip(&new, VERSION, None);
@@ -442,7 +452,11 @@ mod tests {
         assert!(incomplete.0.remove(crate::business_pack::EXE).is_some());
         assert!(incomplete.verify(&current, VERSION).is_err());
         let previous = unit.join("previous");
-        assert!(!previous.join(crate::business_pack::EXE).exists());
+        let companion = previous.join(crate::business_pack::EXE);
+        assert_eq!(companion.exists(), had_business);
+        if had_business {
+            assert_eq!(fs::read(companion).unwrap(), old_version.as_bytes());
+        }
         assert!(!previous.join("personal.json").exists());
         assert!(src.join("personal.json").exists());
         check_copy(&previous, &p.old_version, &p.old_manifest).unwrap();

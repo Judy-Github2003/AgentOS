@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory)][string]$OpenApiExe,
     [Parameter(Mandatory)][string]$OutDir,
     [string]$LiveRuntime,
+    [Parameter(Mandatory)][string]$BrowserModules,
     [string]$DesktopDir = [IO.Path]::Combine($StudioDir, 'desktop'),
     [string]$NotionExe = [IO.Path]::Combine($StudioDir, 'agentos-notion-mcp.exe')
 )
@@ -106,6 +107,16 @@ if ([version]$version -ge [version]'0.3.6') {
 }
 Add-StudioInput 'desktop/agent-desktop.exe' (Get-StudioInputFile $DesktopDir 'agent-desktop.exe') '48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c'
 Add-StudioInput 'desktop/LICENSE' (Get-StudioInputFile $DesktopDir 'LICENSE') 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
+$observer = Join-Path $repo 'lab/observed050'
+Add-StudioInput 'labs/observed/observed.cjs' (Get-StudioInputFile $observer 'observed.cjs')
+$browserLib = [IO.Path]::GetFullPath($BrowserModules, $cwd)
+$pw = Get-StudioInputFile $browserLib 'playwright-core/package.json'
+$expectedPlaywright = (Get-Content -Raw "$repo/lab/fedora040/browser/package.json" | ConvertFrom-Json).dependencies.'playwright-core'
+if ((Get-Content -LiteralPath $pw -Raw | ConvertFrom-Json).version -cne $expectedPlaywright) { throw 'Incorrect Playwright runtime version' }
+foreach ($component in Get-ChildItem -LiteralPath (Join-Path $browserLib 'playwright-core') -File -Force -Recurse) {
+    $n=[IO.Path]::GetRelativePath($browserLib,$component.FullName).Replace('\','/')
+    Add-StudioInput "labs/observed/node_modules/$n" (Get-StudioInputFile $browserLib $n)
+}
 Add-StudioInput 'AgentOS-Studio.exe' (Get-StudioInputFile $StudioDir 'AgentOS-Studio.exe')
 Add-StudioInput 'AgentOS-Business.exe' (Get-StudioInputFile $StudioDir 'agentos-business.exe')
 Add-StudioInput 'labs/openapi/agentos-openapi-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($OpenApiExe)) ([IO.Path]::GetFileName($OpenApiExe)))
