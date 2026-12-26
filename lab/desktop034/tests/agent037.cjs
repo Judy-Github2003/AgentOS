@@ -37,7 +37,7 @@ function client(flag='--desktop-agent-mcp'){
  }
  return {rpc,call,close:()=>p.stdin.end(),exited:()=>p.exitCode!==null,async init(n){
    const ack=await rpc('initialize',{protocolVersion:'2025-06-18',clientInfo:{name:'isolated-mcp',version:'1'},capabilities:{}});
-   assert.equal(ack.result.serverInfo.version,'0.3.7');
+   assert.equal(ack.result.serverInfo.version,'0.4.0');
    p.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
    const list=(await rpc('tools/list',{})).result.tools;
    assert.equal(list.length,n);assert.equal(new Set(list.map(x=>x.name)).size,n);

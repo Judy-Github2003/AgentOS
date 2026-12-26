@@ -17,6 +17,7 @@ import {
   ListTree,
   Workflow,
   MousePointer2,
+  Network,
   Play,
   Plug,
   RefreshCw,
@@ -39,6 +40,7 @@ import { ToolCenter } from "./tool-center";
 import { DiscoveryPage, ReleasePage } from "./studio-pages";
 import { NotionPage } from "./notion";
 import { DesktopPage } from "./desktop";
+import { RemotePage } from "./remote";
 import { WindowsAutomationPage } from "./pad";
 import "./studio-colors.css";
 
@@ -77,6 +79,7 @@ const pages = [
   { id: "notion", label: "Notion 技能库", icon: BookOpen },
   { id: "discovery", label: "系统发现", icon: Compass },
   { id: "desktop", label: "桌面助手", icon: MousePointer2 },
+  { id: "remote", label: "远程设备", icon: Network },
   { id: "pad", label: "Windows 自动化", icon: Workflow },
   { id: "tools", label: "工具管理", icon: Wrench },
   { id: "environment", label: "环境与组件", icon: SlidersHorizontal },
@@ -251,6 +254,7 @@ function App() {
   const [releaseOpened, setReleaseOpened] = useState(false);
   const [toolsOpened, setToolsOpened] = useState(false);
   const [diagnosticsOpened, setDiagnosticsOpened] = useState(false);
+  const [remoteOpened, setRemoteOpened] = useState(false);
   const [host, setHost] = useState<Host>("codex");
   const [scopes, setScopes] = useState<Record<Host, Scope>>({
     codex: "user",
@@ -359,6 +363,7 @@ function App() {
     if (target === "tools") setToolsOpened(true);
     if (target === "environment") setEnvironmentOpened(true);
     if (target === "diagnostics") setDiagnosticsOpened(true);
+    if (target === "remote") setRemoteOpened(true);
     setPage(target);
     setMessage(null);
     reset();
@@ -808,6 +813,11 @@ function App() {
             </div>
           )}
           {page === "desktop" && <DesktopPage />}
+          {remoteOpened && (
+            <div hidden={page !== "remote"}>
+              <RemotePage active={page === "remote"} />
+            </div>
+          )}
           {page === "pad" && <WindowsAutomationPage />}
           {discoveryOpened && (
             <div hidden={page !== "discovery"}>
@@ -875,6 +885,17 @@ function App() {
               </section>
               <section className="panel help-panel">
                 <h2>连接有问题？</h2>
+                <details>
+                  <summary>如何让 Codex 使用另一台 Linux 设备？</summary>
+                  <p>
+                    先在终端核对目标机器的 SSH 主机指纹。添加已部署 AgentOS 的设备，
+                    检查连接，再验证远程 MCP。展开通过验证的服务，复制配置到 Codex
+                    的 config.toml。自动连接需要可用的 SSH 密钥或本机加密凭据。
+                  </p>
+                  <button className="link-button" onClick={() => go("remote")}>
+                    管理远程设备 <ArrowRight size={16} />
+                  </button>
+                </details>
                 <details>
                   <summary>服务未启动</summary>
                   <p>

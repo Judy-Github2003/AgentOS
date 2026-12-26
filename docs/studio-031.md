@@ -1,4 +1,20 @@
-# AgentOS MCP Console 0.3.7 · Windows x64
+# AgentOS MCP Console 0.4.0 · Windows x64
+
+
+## 连接 Fedora 设备
+
+1. 解压整个 Windows 包。启动 AgentOS-Studio.exe，在左侧选择「远程设备」。使用本机 Windows 桌面时可以直接跳过本节。
+2. 先在 Fedora 上按源码包 lab/fedora040/README.md 安装节点。用普通账户在 Windows 终端通过 SSH 连接这台设备，核对主机密钥指纹。控制台只连接本机已信任的主机，使用系统 OpenSSH 的标准密钥路径或输入的密码，不读取自定义 SSH 配置。
+3. 选择「添加设备」，填写名称、主机地址、SSH 用户名、端口和节点安装的绝对路径。点击「检查连接」读取资源与入口文件，再点击「验证远程 MCP」。检查与验证各自建立新会话。未选择「在本机加密保存」时，密码每次用完即清空。更换连接目标或清除凭据后，原密码不再用于新会话。
+4. 展开需要的服务，复制 Codex 配置到当前用户的 config.toml，再重新加载 MCP。自动接入需要设备密钥或此前选择保存的凭据。配置只含程序路径、设备 ID 和服务名，其他电脑请分别配对。删除设备不会关闭正在运行的外部客户端或删除 Fedora 文件。
+
+| 服务 | 验证通过意味着什么 |
+|---|---|
+| 接口发现 | 接收 OpenAPI 或 Swagger JSON，核对操作详情、参数和文档摘要。拒绝直接输入网址，不能执行业务请求。 |
+| 计算器 | 在专用会话按按钮名称计算并独立读取显示值。 |
+| 文本编辑器 | 在新建的临时文档输入中文，另行读回比对，不保存文件。 |
+
+每次桌面连接都会创建独立的 Xvfb、D-Bus 和临时用户目录。只操作由该会话启动的 GNOME 计算器或文本编辑器。退出连接时自动回收。不要在会话内输入真实个人资料。临时桌面提供显示与应用会话隔离，文件系统和网络仍沿用 Fedora 普通用户权限。结果未知时先核实结果，不能依据 SSH 已连接推断写入成功。
 
 ## 直接在 Codex 里用
 
@@ -28,7 +44,7 @@ codex mcp get agentos-desktop
 ## 桌面助手
 
 1. 解压完整 ZIP，启动 AgentOS-Studio.exe。打开目标窗口，保持未最小化。窗口并排时更方便查看指路标记。
-2. 在「桌面助手」选择一个窗口并连接。AI 默认可查看和指路。勾选「允许 AI 直接操作此窗口」后，接入的 MCP 可以操作该窗口，包括触发有实际后果的按钮。使用完点「停止并断开」。0.3.7 沿用 0.3.5 的窗口选择和本地流程目录。
+2. 在「桌面助手」选择一个窗口并连接。AI 默认可查看和指路。勾选「允许 AI 直接操作此窗口」后，接入的 MCP 可以操作该窗口，包括触发有实际后果的按钮。使用完点「停止并断开」。0.4.0 沿用 0.3.5 的窗口选择和本地流程目录。
 3. 搜索控件。「指给我看」会短暂标出位置。可以直接勾选、选中、展开、收起、填写普通单行文字，或把这些动作加入流程。点击按钮前需指定预期新增的交互控件名。
 4. 在「操作流程」里调整步骤顺序和填写内容。先预览，再执行。最多 8 步，每一步使用当前已发现的控件。填写值仅在主动保存流程时随流程明文保存在本机。下次连接同一应用时，载入流程会重新找控件，支持改完内容再预览。
 5. 执行过程中，悬浮条和客户端提供暂停、继续、停止。连按两次 Esc 可请求中止。暂停与停止在步骤边界或回读时生效。已发出的动作仍可能生效。若结果未知，请先核对应用记录，系统不会自动重试。
@@ -94,7 +110,11 @@ Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.va
 | desktop.observe --stdin | 输入带 session 的 JSON，取回当前窗口可见控件 |
 | desktop.stop --stdin | 输入带 session 的 JSON，停止并断开 |
 | pad.settings | 只读核对已打开的设置面板，不修改偏好 |
-| capabilities | 返回全部 23 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
+| capabilities | 返回全部 29 个操作的名称、参数、标准输入类型、前置条件、联网与写入说明 |
+| remote.list | 列出本机设备、上次结果与三项 MCP 启动参数，不返回凭据 |
+| remote.save --stdin | JSON 中传 node，字段为 name、host、user、port、root。编辑时附 id |
+| remote.probe --stdin / remote.verify --stdin | 传 id，可选 password 和 remember。probe 检查 SSH 与文件，verify 会启动隔离应用并核对结果 |
+| remote.forget --stdin / remote.remove --stdin | 传 id，分别清除本机凭据或移除设备 |
 | pad.status、pad.search、pad.validate | 查询状态、检索微软本机动作和校验流程，详见上文 |
 | tools.list、tools.test | 查看内置服务，或按 id 检查程序摘要及握手。协议通过不保证外部业务可用 |
 | environment.catalog、environment.dependencies | 查本机内置目录，或给出一个或多个组件 ID 查依赖安装顺序。不会发起安装 |
@@ -108,7 +128,7 @@ Get-Content -Raw -Encoding UTF8 .\flow.robin | .\AgentOS-Studio.exe --api pad.va
 
 操作员接口遵循当前 Windows 用户的文件权限。请勿把不受限制的命令执行权限交给不可信模型。JSON 成功时包含 ok、version、result，失败时包含 ok、version、error。退出码 0 代表成功，1 代表业务失败，2 代表参数错误，3 代表尚未配置。状态包括 unconfigured、not_synced、empty、cached、blocked。空结果、访问失败和同步未执行要分别处理。
 
-即使 Notion 中给连接开通了插入和更新能力，本版这 23 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
+即使 Notion 中给连接开通了插入和更新能力，本版这 29 项操作仍不写云端。要向模型提供技能正文，请先逐项核对来源和内容。
 
 ## 让 AI 复用一份经过核对的操作说明
 

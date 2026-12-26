@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  <strong>让 AI 直接操作 Windows 软件，做完再核对结果。</strong>
+  <strong>让 AI 操作 Windows 软件和独立的 Fedora 桌面，做完再核对结果。</strong>
 </p>
 
 <p align="center">
@@ -23,6 +23,14 @@ AgentOS 通过 MCP 把本机软件接给 Codex 等 AI 客户端。它能读出�
 ![AgentOS 桌面助手，在库存窗口中选中「入库记录」并显示可用操作](docs/media/desktop-assistant.png)
 
 *桌面助手 · 用 0.3.7 客户端和合成库存数据演示控件识别。*
+
+## 0.4.0 开发版 · 远程设备
+
+Windows 控制台可以添加多台 Linux 设备，通过 SSH 启动远端 MCP。已实测从接口文档发现操作清单，把清单写入 Fedora 私有桌面的 GNOME 文本编辑器并读回，另一个会话同时操作计算器。两个桌面各自退出，不占用正在使用的桌面。
+
+[远程设备使用方法](docs/studio-031.md#连接-fedora-设备) · [Fedora 节点部署](lab/fedora040/README.md) · [跨机验收及边界](docs/verification-040.md)
+
+本分支包含 0.4.0 源码。上面的公开下载链接仍指向 0.3.7，远程功能需要用本分支构建。
 
 ## 第一次试用
 

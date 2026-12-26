@@ -51,10 +51,14 @@ function tools(manage) {
   return names.length;
 }
 const contract=api(['capabilities']);
-assert.equal(new Set(contract.methods.map(x=>x.name)).size,23);
+assert.equal(new Set(contract.methods.map(x=>x.name)).size,29);
 assert.deepEqual(contract.desktopMcp.tools,["desktop_status","desktop_observe","desktop_guide","desktop_preview","desktop_recipes","desktop_resolve","desktop_progress","desktop_pause","desktop_resume","desktop_run","desktop_stop"]);
 assert.deepEqual(contract.windowsMcp.tools,['pad_status','pad_search_actions','pad_validate_robin']);
 for(const args of [['pad.run'],['pad.status','extra'],['pad.validate','file'],['pad.search','']])assert.equal(api(args,'',2).code,'INVALID_REQUEST');
+assert.deepEqual(contract.remoteMcp.services,['openapi','calculator','editor']);
+assert.deepEqual(api(['remote.list']).nodes,[]);
+assert.equal(api(['remote.verify','--stdin'],'{"action":"remove"}',2).code,'INVALID_REQUEST');
+assert.equal(api(['remote.save','--stdin'],JSON.stringify({node:{name:"bad",user:"bad",host:"-V",port:22,root:"/tmp/app"}}),1).code,'OPERATION_FAILED');
 const status=api(['notion.status']);
 assert.equal(status.state,'unconfigured');
 assert.equal(status.checkedOnline,false);

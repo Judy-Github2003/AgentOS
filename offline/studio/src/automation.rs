@@ -9,6 +9,12 @@ type Result<T> = std::result::Result<T, String>;
 
 fn capabilities() -> Value {
     let ops = [
+        ("remote.list", "", "none", "local", "列出远程设备和可复制的 MCP 启动参数，不含密码"),
+        ("remote.save", "--stdin", "json", "profile", "新增或修改本机设备配置，传入 node。连接目标改变会清除已保存的密码"),
+        ("remote.remove", "--stdin", "json", "revoke", "按 id 删除本机配置及凭据，不删除远端数据"),
+        ("remote.forget", "--stdin", "json", "revoke", "按 id 清除本机加密凭据"),
+        ("remote.probe", "--stdin", "json", "ssh", "按 id 检查 SSH 和资源，可提供 password；remember=true 且验证通过才在本机加密保存"),
+        ("remote.verify", "--stdin", "json", "ssh", "按 id 实调接口发现、隔离计算器、临时编辑器，不保存文档，写入未知时不重放"),
         ("pad.settings", "", "none", "local", "只读查看已打开的 Power Automate 设置面板覆盖范围"),
         ("desktop.status", "", "none", "local", "查看桌面助手状态和当前窗口授权"),
         ("desktop.observe", "--stdin", "json", "local", "读取已选窗口的控件，传入 session"),
@@ -153,11 +159,12 @@ fn capabilities() -> Value {
             let link = matches!(*name, "notion.test" | "notion.sync");
             json!({"name":name, "args":args, "stdin":stdin, "scope":scope,"effect":effect,
             "requiresConnection":link || matches!(*name,"notion.enable"|"notion.disable"),
-            "network":*scope=="notion","writesLocal":matches!(*scope,"notion"|"grant"|"revoke") || *name=="pad.validate",
+            "network":matches!(*scope,"notion"|"ssh"),"writesLocal":matches!(*scope,"notion"|"grant"|"revoke"|"profile"|"ssh") || *name=="pad.validate",
             "writesCloud":false, "requiresConfirmation":args.contains("--confirm")})
         })
         .collect();
     json!({"protocol":"agentos.studio/v1","methods":methods,
+        "remoteMcp":{"args":["--remote-mcp","<device-id>","<service>"],"services":["openapi","calculator","editor"],"authentication":"SSH key or local DPAPI credential. Harnesses can append --auth-stdin to supply an initial password JSON frame through a private pipe."},
         "desktopAgentMcp":{"args":["--desktop-agent-mcp"],"tools":agentos_desktop::mcp::agent_tools()},
         "desktopMcp":{"args":["--desktop-mcp"],"tools":["desktop_status","desktop_observe","desktop_guide","desktop_preview","desktop_recipes","desktop_resolve","desktop_progress","desktop_pause","desktop_resume","desktop_run","desktop_stop"]},
         "windowsMcp":{"args":["--pad-mcp"],"tools":["pad_status","pad_search_actions","pad_validate_robin"]},
@@ -179,6 +186,13 @@ fn from_stdin(input: &mut dyn Read, max: usize) -> Result<String> {
 fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
     match args {
         [] | ["capabilities"] => Ok(capabilities()),
+        ["remote.list"] => crate::remote::request(json!({"action":"list"})),
+        [op @ ("remote.save"|"remote.remove"|"remote.forget"|"remote.probe"|"remote.verify"), "--stdin"] => {
+            let mut req:Value=serde_json::from_str(&from_stdin(input,8192)?).map_err(|_|INVALID)?;
+            if !req.is_object() || req.get("action").is_some() {return Err(INVALID.into());}
+            req["action"]=json!(&op[7..]);
+            crate::remote::request(req)
+        }
         ["pad.settings"] => agentos_desktop::request("pad", json!({}), false),
         ["desktop.status"] => agentos_desktop::request("status", json!({}), false),
         [method @ ("desktop.observe" | "desktop.stop"), "--stdin"] => {
@@ -289,7 +303,7 @@ mod tests {
     fn static_contract_and_local_parser() {
         let value = run(&[], b"").unwrap();
         let methods = value["methods"].as_array().unwrap();
-        assert_eq!(methods.len(), 23);
+        assert_eq!(methods.len(), 29);
         assert!(methods.iter().all(|m| m["writesCloud"] == false));
         let catalog = run(&["environment.catalog"], b"").unwrap();
         let id = catalog[0]["id"].as_str().unwrap();

@@ -42,6 +42,7 @@ try {
         node tests/notion.cjs
         node tests/pad.cjs
         node tests/desktop.cjs
+        node tests/remote.cjs
     } finally {
         Pop-Location
     }
