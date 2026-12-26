@@ -1,0 +1,16 @@
+[package]
+name = "agentos-native-etw"
+edition = "2024"
+version = "0.5.4"
+publish = false
+
+[[bin]]
+name = "agentos-native-etw"
+path = "witness.rs"
+
+[dependencies]
+serde_json = "1"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation","Win32_System_Diagnostics_Etw","Win32_System_Time","Win32_System_Com"] }
+
+[profile.release]
+strip = "symbols"

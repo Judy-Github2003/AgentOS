@@ -157,6 +157,30 @@ pub fn reply(p: &V, root: &Path, r: &V) -> Option<V> {
             json!({"protocolVersion":match r["params"]["protocolVersion"].as_str(){Some(v@"2024-11-05")|Some(v@"2025-03-26")|Some(v@"2025-11-25")=>v,_=>"2025-06-18"},"serverInfo":{"name":"agentos-business","version":env!("CARGO_PKG_VERSION")},"capabilities":{"tools":{}}})
         }
         "ping" => json!({}),
+        "tools/list" if p["schema"] == "agentos.evidence.v1" => {
+            json!({"tools":[{"name":"evidence.review","description":"按操作号核对本地事件。保留原始未知状态，不发送业务请求。","inputSchema":{"type":"object","properties":{"operation":{"type":"string"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}}]})
+        }
+        "tools/call" if p["schema"] == "agentos.evidence.v1" => {
+            let a = &r["params"]["arguments"];
+            if r["params"]["name"] != "evidence.review"
+                || a.as_object()
+                    .is_none_or(|o| o.iter().any(|(k, v)| k != "operation" || !v.is_string()))
+            {
+                return Some(error(-32602, "invalid review input"));
+            }
+            let mut review = evidence::summarize(p).ok()?;
+            if let Some(op) = a["operation"].as_str() {
+                let row = review["rows"]
+                    .as_array()?
+                    .iter()
+                    .find(|x| x["operation"] == op);
+                let Some(row) = row else {
+                    return Some(error(-32602, "unknown operation"));
+                };
+                review = json!({"row":row});
+            }
+            json!({"isError":false,"content":[{"type":"text","text":review.to_string()}],"structuredContent":review})
+        }
         "tools/list" => json!({"tools":p["tools"].as_array()?.iter().map(|t|{
             let ro=t["method"]=="GET";
             let desc=format!("{} · {} {} · {} · {}",t["description"].as_str().unwrap_or(""),t["method"].as_str().unwrap(),t["path"].as_str().unwrap(),if t["auth"]==true{"需要认证"}else{"不发送认证"},if ro{"只读"}else{"默认预览，_execute=true 才执行，UNKNOWN 必须独立核验"});

@@ -47,7 +47,13 @@ function network(req,status,origin,phase){
  if(phase==='business'&&!/login|auth|register|sign[-_]?in|token|session|reset|password/i.test(u.pathname)){
    record.query=sortedKeys(Object.fromEntries(u.searchParams));
    if(!['GET','HEAD'].includes(method)){
-     try{record.fields=sortedKeys(req.postDataJSON())}catch{record.fields=[]}
+     try{
+       const body=req.postDataJSON();record.fields=sortedKeys(body);
+       if(object(body)&&!Array.isArray(body)){
+         const type=v=>v===null?'null':Array.isArray(v)?'array':Number.isSafeInteger(v)?'integer':typeof v;
+         record.types=Object.fromEntries(record.fields.map(k=>[k,type(body[k])]));
+       }
+     }catch{record.fields=[]}
    }
  }
  return record
@@ -79,6 +85,7 @@ function validateTarget(t,depth=0){
  need(keys.filter(k=>Object.hasOwn(t,k)).length===1,'TARGET_KIND');
  for(const [k,v] of Object.entries(t)){
   if(k==='within'){validateTarget(v,depth+1);continue}
+  if(k==='name'&&v===''&&['textbox','spinbutton','searchbox'].includes(t.role))continue;
   need([...keys,'name','contains'].includes(k)&&label(v),'BAD_SELECTOR');
   if(k==='name')need(t.role,'ROLE_REQUIRED');
   if(k==='role')need(/^[a-z]{2,26}$/.test(v),'ROLE');
@@ -395,7 +402,7 @@ async function serve(p,journal){
   let msg;try{need(line.length<131072,'FRAME_SIZE');msg=JSON.parse(line)}catch{print({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid input'}});continue}
   if(!object(msg)||!Object.hasOwn(msg,'id'))continue;
   const res={jsonrpc:'2.0',id:msg.id},params=msg.params||{};
-  if(msg.method==='initialize')res.result={serverInfo:{name:'agentos-observed',version:'0.5.0'},protocolVersion:['2025-11-25','2025-03-26','2024-11-05'].includes(params.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}}};
+  if(msg.method==='initialize')res.result={serverInfo:{name:'agentos-observed',version:'0.5.4'},protocolVersion:['2025-11-25','2025-03-26','2024-11-05'].includes(params.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}}};
   else if(msg.method==='ping')res.result={};
   else if(msg.method==='tools/list')res.result={tools:p.tools.map(t=>({name:t.name,description:t.description+' '+notice(t)+' 隔离浏览器登录可能触发偏好同步。'+(t.write?'默认预览，_execute=true 才写入。UNKNOWN 需独立核验。':'只查询业务数据。'),inputSchema:t.inputSchema,annotations:{readOnlyHint:!t.write&&!p.loginEffects.length,destructiveHint:t.write,openWorldHint:true}}))};
   else if(msg.method==='tools/call'){

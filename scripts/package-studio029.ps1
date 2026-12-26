@@ -108,6 +108,8 @@ if ([version]$version -ge [version]'0.3.6') {
 Add-StudioInput 'desktop/agent-desktop.exe' (Get-StudioInputFile $DesktopDir 'agent-desktop.exe') '48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c'
 Add-StudioInput 'desktop/LICENSE' (Get-StudioInputFile $DesktopDir 'LICENSE') 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
 $observer = Join-Path $repo 'lab/observed050'
+Add-StudioInput 'labs/observed/explore.mjs' (Get-StudioInputFile (Join-Path $repo 'lab/discovery054') 'explore.mjs')
+Add-StudioInput 'labs/observed/graph.cjs' (Get-StudioInputFile (Join-Path $repo 'lab/discovery054') 'graph.cjs')
 Add-StudioInput 'labs/observed/observed.cjs' (Get-StudioInputFile $observer 'observed.cjs')
 $browserLib = [IO.Path]::GetFullPath($BrowserModules, $cwd)
 $pw = Get-StudioInputFile $browserLib 'playwright-core/package.json'

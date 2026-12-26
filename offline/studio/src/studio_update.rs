@@ -384,8 +384,17 @@ mod tests {
             "labs/notion/agentos-notion-mcp.exe",
             crate::business_pack::EXE,
             "labs/observed/observed.cjs",
+            "labs/observed/graph.cjs",
+            "labs/observed/explore.mjs",
             "labs/observed/node_modules/playwright-core/package.json",
         ] {
+            if matches!(
+                name,
+                "labs/observed/graph.cjs" | "labs/observed/explore.mjs"
+            ) && version(v).unwrap() < [0, 5, 4]
+            {
+                continue;
+            }
             if name.starts_with("labs/observed/") && version(v).unwrap() < [0, 5, 0] {
                 continue;
             }

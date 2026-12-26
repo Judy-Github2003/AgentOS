@@ -23,7 +23,7 @@ function base(){
 const build=({trace,recipe}=base())=>compile(trace,recipe,'1'.repeat(64));
 test('network keeps sanitized metadata only',()=>{
  const v=network({url:()=>origin+'/items/1423?q=red&token=red',method:()=>'POST',postDataJSON:()=>({title:'red',apiKey:'red'}),resourceType:()=>'fetch'},201,origin,'business');
- assert.deepEqual(v,{method:'POST',status:201,path:'/items/:n',query:['q'],fields:['title'],phase:'business'});
+ assert.deepEqual(v,{method:'POST',status:201,path:'/items/:n',query:['q'],fields:['title'],types:{title:'string'},phase:'business'});
 });
 test('foreign origin and noncanonical URL refused',()=>{
  for(const s of ['http://localhost:8022','http://127.0.0.1:8011/a','http://u@127.0.0.1:4070/','http://127.0.0.1:80/'])assert.throws(()=>originOf(s));

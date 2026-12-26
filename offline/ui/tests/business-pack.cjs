@@ -105,6 +105,7 @@ w.__TAURI_INTERNALS__ = {
       return save === "cancel" ? null : { file, digest, pack, config };
     }
     if (name === "choose_business_pack") return selected;
+    if (name === "review_business_evidence") return {schema:"agentos.review.v1",eventCount:3,config:{mcpServers:{"agentos-review":{}}},rows:[{operation:"a",requests:["b"],entity:"合成单据",expected:"14",status:"RECONCILED",sources:["desktop","ledger"],reasons:["DISPATCH_UNKNOWN"]}]};
     assert.equal(name, "preview_business_pack");
     if (params.path !== file) throw "请选择本机磁盘上的 JSON 文件";
     return { file, digest, pack: selectedPack, config: missing ? null : config };
@@ -236,6 +237,15 @@ async function test() {
   assert.doesNotMatch(panel.textContent, /AGENTOS_WEB_|record\.add|观察证据|登录步骤/);
   assert.deepEqual(calls.slice(before), Array(3).fill("preview_business_pack"));
   assert.equal(w.localStorage.length + w.sessionStorage.length, 0);
+  await click("发现与核验");
+  selected = file;
+  await click("选择记录");
+  await until(()=>button("复制核验 MCP 配置"),"evidence preview");
+  assert(q(".sp-evidence").textContent.includes("对账找回"));
+  assert(q(".sp-evidence").textContent.includes("原始回执 UNKNOWN"));
+  await click("复制核验 MCP 配置");
+  assert(JSON.parse(copied).mcpServers["agentos-review"]);
+  console.log("evidence panel passed (simulated IPC)");
   console.log("observed pack UI passed (simulated IPC): source, login, evidence, read/write, parameters, steps, fixed config copy, missing component, switching back");
   console.log("pack generation UI passed (simulated IPC): selection, required/optional fields, unsupported methods, aliases, filter, save cancel/error/success, automatic preview");
   console.log("business pack UI passed (simulated IPC): picker/cancel, manual input, scope, arguments, local pinned config copy, missing component, reset");

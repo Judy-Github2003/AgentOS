@@ -1,9 +1,11 @@
 //! Serve pinned, loopback-only MCP tools from OpenAPI or a reviewed observation.
 mod contract;
 mod engine;
+mod evidence;
 mod observed;
 #[path = "../../../offline/studio/src/discovery_parser.rs"]
 mod parser;
+mod promote;
 mod transport;
 use serde_json::{Value as V, json};
 use sha2::{Digest, Sha256};
@@ -43,7 +45,40 @@ fn go() -> R<()> {
     let opt = |k: &str| args.windows(2).find(|p| p[0] == k).map(|p| p[1].as_str());
     let arg = |k: &str| opt(k).ok_or_else(|| format!("missing {k}"));
     let cmd = args.first().map(String::as_str).unwrap_or("");
-    if matches!(cmd, "observe" | "compile") {
+    if matches!(cmd, "promote" | "reconcile") {
+        let v = if cmd == "promote" {
+            promote::build(
+                &bytes(Path::new(arg("--trace")?))?,
+                &read(Path::new(arg("--select")?))?,
+            )?
+        } else {
+            let b = bytes(Path::new(arg("--events")?))?;
+            let s = std::str::from_utf8(&b).map_err(|_| "event stream must be UTF-8")?;
+            let events = s
+                .trim_start_matches('\u{feff}')
+                .lines()
+                .filter(|s| !s.trim().is_empty())
+                .map(|l| serde_json::from_str::<V>(l).map_err(|_| "invalid event JSON".to_owned()))
+                .collect::<R<Vec<_>>>()?;
+            let mut v =
+                json!({"schema":"agentos.evidence.v1","events":events,"streamSha256":hash(&b)});
+            v["review"] = evidence::summarize(&v)?;
+            v
+        };
+        let data = serde_json::to_vec_pretty(&v).unwrap();
+        if data.len() > 8388608 {
+            return Err("output over 8 MiB".into());
+        }
+        fs::File::create_new(arg("--out")?)
+            .and_then(|mut f| f.write_all(&data))
+            .map_err(|_| "use a new output file")?;
+        println!(
+            "{}",
+            json!({"sha256":hash(&data),"schema":v["schema"],"tools":v["tools"].as_array().map(Vec::len),"counts":v["review"]["counts"]})
+        );
+        return Ok(());
+    }
+    if matches!(cmd, "observe" | "compile" | "discover" | "explore") {
         return observed::run(&args);
     }
     if cmd == "serve" {
@@ -56,7 +91,11 @@ fn go() -> R<()> {
             contract::origin(strval(&p["origin"])?)?;
             return observed::run(&args);
         }
-        contract::check(&p)?;
+        if p["schema"] == "agentos.evidence.v1" {
+            evidence::summarize(&p)?;
+        } else {
+            contract::check(&p)?;
+        }
         let root = if let Some(dir) = opt("--journal") {
             PathBuf::from(dir)
         } else {
@@ -101,7 +140,7 @@ fn go() -> R<()> {
         return Ok(());
     }
     if !matches!(cmd, "catalog" | "build" | "repair") {
-        return Err("catalog --spec FILE | build --spec FILE --select FILE --origin URL [--prefix /api] --out FILE | repair --pack FILE --spec FILE --out FILE | observe --url http://127.0.0.1:PORT/ --out FILE | compile --trace FILE --recipe FILE --out FILE | serve --pack FILE --digest SHA256 [--journal DIR]".into());
+        return Err("explore --url URL --kind folder --name LABEL --out DIR [--allow-create] | discover --trace FILE [--views FILE] --out FILE [--recipe FILE] | promote --trace FILE --select FILE --out FILE | reconcile --events FILE --out FILE | catalog --spec FILE | build --spec FILE --select FILE --origin URL [--prefix /api] --out FILE | repair --pack FILE --spec FILE --out FILE | observe --url http://127.0.0.1:PORT/ --out FILE | compile --trace FILE --recipe FILE --out FILE | serve --pack FILE --digest SHA256 [--journal DIR]".into());
     }
     let data = bytes(Path::new(arg("--spec")?))?;
     let cat = parser::parse(std::str::from_utf8(&data).map_err(|_| "UTF-8 required")?)?;

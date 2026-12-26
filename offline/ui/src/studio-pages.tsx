@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { version } from "../package.json";
 import { PackBuilder } from "./pack-builder";
 import "./studio-pages.css";
+import { EvidencePanel } from "./evidence-panel";
 
 const risks = {
   read: "读取",
@@ -846,7 +847,7 @@ function BusinessPackPanel({ generated }: { generated: PackPreview | null }) {
 
 export function DiscoveryPage() {
   const [generated, setGenerated] = useState<PackPreview | null>(null);
-  const [tab, setTab] = useState<"api" | "lab" | "pack">("api");
+  const [tab, setTab] = useState<"api" | "lab" | "pack" | "review">("api");
   const [opened, setOpened] = useState(false);
   return (
     <div className="studio-extra discovery">
@@ -862,6 +863,7 @@ export function DiscoveryPage() {
           <button aria-pressed={tab === "pack"} onClick={() => setTab("pack")}>
             业务工具包
           </button>
+          <button aria-pressed={tab === "review"} onClick={() => setTab("review")}>发现与核验</button>
           <button
             aria-pressed={tab === "lab"}
             onClick={() => {
@@ -873,6 +875,7 @@ export function DiscoveryPage() {
           </button>
         </div>
       </header>
+      {tab === "review" && <EvidencePanel />}
       <div hidden={tab !== "api"}>
         <ImportPanel saved={(result) => {
           setGenerated(result);

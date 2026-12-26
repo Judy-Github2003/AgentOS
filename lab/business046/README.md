@@ -4,6 +4,8 @@
 
 ## 从本地观察记录启动工具
 
+0.5.4 新增 explore、discover、promote、reconcile 和 evidence.review。操作说明与适用边界见[联合验收](../../docs/verification-054.md)。
+
 0.5.0 新增 `observe` 和 `compile`，原有 `agentos.business.v1` 工具仍由 Rust 直接处理。以下命令使用发行目录中的 EXE。请在隔离的工作目录运行，换成自己测试实例的端口，输出文件须为新文件。
 
 ```powershell

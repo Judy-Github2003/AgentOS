@@ -30,7 +30,65 @@ const READ: &str = "无法读取工具包。请检查文件及读取权限，路
 const INVALID: &str =
     "工具包格式不完整，请选择 agentos.business.v1 或 agentos.observed.v1 的本机 JSON 文件。";
 
+#[path = "../../../lab/business046/src/evidence.rs"]
+mod evidence;
 mod observed;
+
+#[tauri::command]
+pub async fn review_business_evidence(path: String) -> Result<Value> {
+    tauri::async_runtime::spawn_blocking(move || review(&path))
+        .await
+        .map_err(|_| "联合核验中断。")?
+}
+pub fn review(input: &str) -> Result<Value> {
+    let file = local_path(input)?;
+    let mut data = Vec::new();
+    File::open(&file)
+        .map_err(|_| READ)?
+        .take(LIMIT + 1)
+        .read_to_end(&mut data)
+        .map_err(|_| READ)?;
+    if data.len() as u64 > LIMIT {
+        return Err("请选择小于 8 MiB 的记录。".into());
+    }
+    let v: Value = serde_json::from_slice(&data).map_err(|_| "无法解析 JSON 记录。")?;
+    let digest = bundle::hex(&Sha256::digest(&data));
+    if v["schema"] == "agentos.discovery.graph.v1" {
+        contract::origin(strval(&v["origin"])?)?;
+        let nodes = array(&v["nodes"])?;
+        let edges = array(&v["edges"])?;
+        let controls = array(&v["candidates"])?;
+        let fields = array(&v["fields"])?;
+        let effects = array(&v["effects"])?;
+        let observed = controls
+            .iter()
+            .filter(|e| e["status"] == "observed")
+            .count();
+        let short = |x: &Value| {
+            x.as_str()
+                .unwrap_or("")
+                .chars()
+                .take(150)
+                .collect::<String>()
+        };
+        let steps:Vec<_>=edges.iter().take(100).map(|e|json!({"op":short(&e["op"]),"from":short(&e["from"]),"to":short(&e["to"]),"target":short(&e["target"]["name"]),"outcome":short(&e["outcome"])})).collect();
+        let calls:Vec<_>=effects.iter().take(50).map(|e|json!({"phase":short(&e["phase"]),"method":short(&e["method"]),"route":short(&e["route"]),"width":e["fields"].as_array().map_or(0,Vec::len)})).collect();
+        return Ok(
+            json!({"schema":"agentos.discovery.graph.v1","origin":v["origin"],"digest":digest,"nodes":nodes.len(),"edges":edges.len(),"candidates":controls.len(),"observed":observed,"fields":fields.len(),"steps":steps,"effects":calls,"ready":v["proposal"]["ready"]==true}),
+        );
+    }
+    let mut result = evidence::summarize(&v)?;
+    result["digest"] = json!(digest);
+    if let Ok(root) = local_exec::root() {
+        if bundle::Manifest::load(&root)
+            .and_then(|m| m.verify_file(&root, EXE))
+            .is_ok()
+        {
+            result["config"] = json!({"mcpServers":{"agentos-review":{"command":root.join(EXE),"args":["serve","--pack",file,"--digest",digest]}}});
+        }
+    }
+    Ok(result)
+}
 
 // Share the standalone compiler's pure contract logic, never its transport.
 type V = Value;
@@ -155,7 +213,7 @@ fn choose(owner: usize, save: bool) -> Result<Option<String>> {
     let title: Vec<_> = if save {
         "另存为新的业务工具包\0"
     } else {
-        "选择本机业务工具包\0"
+        "选择本机业务工具包或核验记录\0"
     }
     .encode_utf16()
     .collect();

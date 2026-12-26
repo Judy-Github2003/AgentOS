@@ -15,9 +15,16 @@ const PLAYWRIGHT: &str = "labs/observed/node_modules/playwright-core/package.jso
 
 fn validate(args: &[String]) -> R<()> {
     let (cmd, tail) = args.split_first().ok_or("missing command")?;
+    let tail = if cmd == "explore" && tail.last().is_some_and(|v| v == "--allow-create") {
+        &tail[..tail.len() - 1]
+    } else {
+        tail
+    };
     let required: &[&str] = match cmd.as_str() {
+        "explore" => &["--url", "--kind", "--name", "--out"],
         "observe" => &["--url", "--out"],
         "compile" => &["--trace", "--recipe", "--out"],
+        "discover" => &["--trace", "--out"],
         "serve" => &["--pack", "--digest"],
         _ => return Err("unsupported observed command".into()),
     };
@@ -25,7 +32,8 @@ fn validate(args: &[String]) -> R<()> {
     let mut options = tail.chunks_exact(2);
     for pair in &mut options {
         let (key, value) = (pair[0].as_str(), pair[1].as_str());
-        let optional = cmd == "serve" && key == "--journal";
+        let optional = (cmd == "serve" && key == "--journal")
+            || (cmd == "discover" && matches!(key, "--views" | "--recipe"));
         if !(optional || required.contains(&key))
             || !seen.insert(key)
             || value.trim().is_empty()
@@ -36,7 +44,9 @@ fn validate(args: &[String]) -> R<()> {
         if key == "--url" {
             contract::origin(value.strip_suffix('/').unwrap_or(value))?;
         }
-        if key == "--out" && fs::symlink_metadata(value).is_ok() {
+        if (key == "--out" || (cmd == "discover" && key == "--recipe"))
+            && fs::symlink_metadata(value).is_ok()
+        {
             return Err("output exists, use a new file".into());
         }
     }
@@ -187,7 +197,23 @@ fn verified_script(root: &Path) -> R<PathBuf> {
 pub(super) fn run(args: &[String]) -> R<()> {
     validate(args)?;
     let exe = env::current_exe().map_err(|_| "cannot locate installation")?;
-    let script = verified_script(exe.parent().ok_or("missing installation directory")?)?;
+    let parent = exe.parent().ok_or("missing installation directory")?;
+    let script = verified_script(parent)?;
+    let script = if args[0] == "explore" {
+        let explore = parent.join("labs/observed/explore.mjs");
+        if !plain(&explore)?.is_file() {
+            return Err("explorer unavailable".into());
+        }
+        explore
+    } else if args[0] == "discover" {
+        let graph = parent.join("labs/observed/graph.cjs");
+        if !plain(&graph)?.is_file() {
+            return Err("graph unavailable".into());
+        }
+        graph
+    } else {
+        script
+    };
     let node = node()?;
     if check_parents(&node).is_err() || !plain(&node).is_ok_and(|info| info.is_file()) {
         return Err("system Node.js missing or unsafe".into());
@@ -204,9 +230,13 @@ pub(super) fn run(args: &[String]) -> R<()> {
             command.env_remove(key);
         }
     }
+    command.arg(script);
+    if args[0] == "explore" {
+        command.arg("--exe").arg(&exe).args(&args[1..]);
+    } else {
+        command.args(args);
+    }
     let status = command
-        .arg(script)
-        .args(args)
         .stdin(Stdio::inherit())
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit())
@@ -234,6 +264,12 @@ mod tests {
 
     #[test]
     fn allowlisted_options_only() {
+        assert!(valid(
+            "explore --url http://127.0.0.1:8054/ --kind folder --name HH --out new-test --allow-create"
+        ));
+        assert!(!valid(
+            "explore --url http://127.0.0.1:8054/ --kind folder --name HH --out new-test --exe other"
+        ));
         assert!(valid("serve --pack pack --digest hash"));
         assert!(valid("serve --digest hash --journal ledger --pack pack"));
         assert!(valid(

@@ -1,4 +1,12 @@
-# AgentOS MCP Console 0.5.0 · Windows x64
+# AgentOS MCP Console 0.5.4 · Windows x64
+
+## 发现与核验
+
+打开「系统发现 → 发现与核验」，选择本机的 graph.json 查看页面状态、实际操作、候选控件以及网站发起的请求。候选数量按状态统计，重复出现的控件会多次计入。图中没有执行过的控件尚未得到验证。
+
+选择 evidence.json 时，Studio 从事件记录重新核对操作号、请求号、目标和结果。勾选「只看未完整核验的操作」可查看缺失或冲突项。对账找回表示派发回执未知，但独立记录符合预期。不要重新提交。仅有内核或 ETW 事件不会被视为业务成功。文件的提供者应当可信。
+
+点「复制核验 MCP 配置」可让 AI 客户端用 evidence.review 查询该文件，不需要运行测试站点。工具包仍从「业务工具包」页接入。AgentOS-Business.exe 增加 explore、discover、promote、reconcile 命令，详见源码的 docs/verification-054.md。浏览器自动探索本轮验证了单字段创建目录，其他流程需要单独验证。
 
 ## 没有接口文档时怎样接入
 

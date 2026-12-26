@@ -348,6 +348,7 @@ fn main() {
             remote_control,
             business_pack::choose_business_pack,
             business_pack::preview_business_pack,
+            business_pack::review_business_evidence,
             business_pack::generate_business_pack,
             live::live_center,
             discover_api,

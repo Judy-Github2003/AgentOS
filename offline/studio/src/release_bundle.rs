@@ -121,6 +121,9 @@ impl Manifest {
         let parsed = crate::studio_update::version(version)?;
         if (parsed >= [0, 3, 0] && !self.0.contains_key("labs/notion/agentos-notion-mcp.exe"))
             || (parsed >= [0, 4, 6] && !self.0.contains_key(crate::business_pack::EXE))
+            || (parsed >= [0, 5, 4]
+                && (!self.0.contains_key("labs/observed/graph.cjs")
+                    || !self.0.contains_key("labs/observed/explore.mjs")))
             || (parsed >= [0, 5, 0]
                 && (!self.0.contains_key("labs/observed/observed.cjs")
                     || !self

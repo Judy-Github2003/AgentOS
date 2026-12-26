@@ -80,7 +80,7 @@ try {
     New-Item "$WorkDir/observer" -ItemType Directory | Out-Null
     Copy-Item lab/fedora040/browser/package*.json "$WorkDir/observer"
     npm.cmd ci --prefix "$WorkDir/observer" --ignore-scripts --no-audit --no-fund
-    node --test lab/observed050/test-observed.cjs
+    node --test lab/observed050/test-observed.cjs lab/discovery054/graph.test.cjs lab/discovery054/explore.test.mjs
     pwsh -NoProfile -File scripts/package-studio029.ps1 -BrowserModules "$WorkDir/observer/node_modules" -LiveRuntime "$WorkDir/live-runtime" -DesktopDir "$WorkDir/desktop" -StudioDir $release -BaseDir "$WorkDir/base" -LabsDir "$WorkDir/labs" -OpenApiExe "$release/agentos-openapi-mcp.exe" -NotionExe $notionExe -OutDir "$WorkDir/out"
     $oldArchive = $env:AGENTOS_TEST_ARCHIVE
     $oldHash = $env:AGENTOS_TEST_SHA256

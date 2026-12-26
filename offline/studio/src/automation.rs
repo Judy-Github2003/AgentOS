@@ -9,16 +9,76 @@ type Result<T> = std::result::Result<T, String>;
 
 fn capabilities() -> Value {
     let ops = [
-        ("remote.list", "", "none", "local", "列出远程设备和可复制的 MCP 启动参数，不含密码"),
-        ("remote.save", "--stdin", "json", "profile", "新增或修改本机设备配置，传入 node。连接目标改变会清除已保存的密码"),
-        ("remote.remove", "--stdin", "json", "revoke", "按 id 删除本机配置及凭据，不删除远端数据"),
-        ("remote.forget", "--stdin", "json", "revoke", "按 id 清除本机加密凭据"),
-        ("remote.probe", "--stdin", "json", "ssh", "按 id 检查 SSH 和资源，可提供 password；remember=true 且验证通过才在本机加密保存"),
-        ("remote.verify", "--stdin", "json", "ssh", "按 id 实调接口发现、隔离计算器、临时编辑器和可用的工作空间服务，写入未知时不重放"),
-        ("pad.settings", "", "none", "local", "只读查看已打开的 Power Automate 设置面板覆盖范围"),
-        ("desktop.status", "", "none", "local", "查看桌面助手状态和当前窗口授权"),
-        ("desktop.observe", "--stdin", "json", "local", "读取已选窗口的控件，传入 session"),
-        ("desktop.stop", "--stdin", "json", "revoke", "断开桌面助手当前窗口，传入 session"),
+        (
+            "remote.list",
+            "",
+            "none",
+            "local",
+            "列出远程设备和可复制的 MCP 启动参数，不含密码",
+        ),
+        (
+            "remote.save",
+            "--stdin",
+            "json",
+            "profile",
+            "新增或修改本机设备配置，传入 node。连接目标改变会清除已保存的密码",
+        ),
+        (
+            "remote.remove",
+            "--stdin",
+            "json",
+            "revoke",
+            "按 id 删除本机配置及凭据，不删除远端数据",
+        ),
+        (
+            "remote.forget",
+            "--stdin",
+            "json",
+            "revoke",
+            "按 id 清除本机加密凭据",
+        ),
+        (
+            "remote.probe",
+            "--stdin",
+            "json",
+            "ssh",
+            "按 id 检查 SSH 和资源，可提供 password；remember=true 且验证通过才在本机加密保存",
+        ),
+        (
+            "remote.verify",
+            "--stdin",
+            "json",
+            "ssh",
+            "按 id 实调接口发现、隔离计算器、临时编辑器和可用的工作空间服务，写入未知时不重放",
+        ),
+        (
+            "pad.settings",
+            "",
+            "none",
+            "local",
+            "只读查看已打开的 Power Automate 设置面板覆盖范围",
+        ),
+        (
+            "desktop.status",
+            "",
+            "none",
+            "local",
+            "查看桌面助手状态和当前窗口授权",
+        ),
+        (
+            "desktop.observe",
+            "--stdin",
+            "json",
+            "local",
+            "读取已选窗口的控件，传入 session",
+        ),
+        (
+            "desktop.stop",
+            "--stdin",
+            "json",
+            "revoke",
+            "断开桌面助手当前窗口，传入 session",
+        ),
         (
             "pad.status",
             "",
@@ -81,6 +141,13 @@ fn capabilities() -> Value {
             "json",
             "local",
             "解析本地 OpenAPI JSON，不请求目标系统",
+        ),
+        (
+            "business.review",
+            "--stdin",
+            "json",
+            "local",
+            "按操作号核对本机事件或读取已发现页面的关系图，不调用目标网站",
         ),
         (
             "business.preview",
@@ -194,16 +261,24 @@ fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
     match args {
         [] | ["capabilities"] => Ok(capabilities()),
         ["remote.list"] => crate::remote::request(json!({"action":"list"})),
-        [op @ ("remote.save"|"remote.remove"|"remote.forget"|"remote.probe"|"remote.verify"), "--stdin"] => {
-            let mut req:Value=serde_json::from_str(&from_stdin(input,8192)?).map_err(|_|INVALID)?;
-            if !req.is_object() || req.get("action").is_some() {return Err(INVALID.into());}
-            req["action"]=json!(&op[7..]);
+        [
+            op @ ("remote.save" | "remote.remove" | "remote.forget" | "remote.probe"
+            | "remote.verify"),
+            "--stdin",
+        ] => {
+            let mut req: Value =
+                serde_json::from_str(&from_stdin(input, 8192)?).map_err(|_| INVALID)?;
+            if !req.is_object() || req.get("action").is_some() {
+                return Err(INVALID.into());
+            }
+            req["action"] = json!(&op[7..]);
             crate::remote::request(req)
         }
         ["pad.settings"] => agentos_desktop::request("pad", json!({}), false),
         ["desktop.status"] => agentos_desktop::request("status", json!({}), false),
         [method @ ("desktop.observe" | "desktop.stop"), "--stdin"] => {
-            let args: Value = serde_json::from_str(&from_stdin(input, 1024)?).map_err(|_| INVALID)?;
+            let args: Value =
+                serde_json::from_str(&from_stdin(input, 1024)?).map_err(|_| INVALID)?;
             agentos_desktop::request(&method["desktop.".len()..], args, true)
         }
         ["pad.status"] => crate::pad::request("status", ""),
@@ -233,15 +308,19 @@ fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
             }
             discovery_center::discover(&text)
         }
-        ["business.preview", "--stdin"] => {
+        [method @ ("business.preview" | "business.review"), "--stdin"] => {
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
             struct Request {
                 path: String,
             }
-            let request: Request = serde_json::from_str(&from_stdin(input, 8192)?)
-                .map_err(|_| INVALID)?;
-            crate::business_pack::preview(&request.path)
+            let request: Request =
+                serde_json::from_str(&from_stdin(input, 8192)?).map_err(|_| INVALID)?;
+            if *method == "business.review" {
+                crate::business_pack::review(&request.path)
+            } else {
+                crate::business_pack::preview(&request.path)
+            }
         }
         [method @ ("notion.status" | "notion.test" | "notion.sync")] => {
             notion030::management(&method[7..])
@@ -320,10 +399,20 @@ mod tests {
     fn static_contract_and_local_parser() {
         let value = run(&[], b"").unwrap();
         let methods = value["methods"].as_array().unwrap();
-        assert_eq!(methods.len(), 30);
-        let preview = methods.iter().find(|m| m["name"] == "business.preview").unwrap();
+        assert_eq!(methods.len(), 31);
+        let preview = methods
+            .iter()
+            .find(|m| m["name"] == "business.preview")
+            .unwrap();
         assert!(preview["writesLocal"] == false && preview["network"] == false);
-        assert_eq!(run(&["business.preview", "--stdin"], br#"{"path":"x","command":"y"}"#).unwrap_err(), INVALID);
+        assert_eq!(
+            run(
+                &["business.preview", "--stdin"],
+                br#"{"path":"x","command":"y"}"#
+            )
+            .unwrap_err(),
+            INVALID
+        );
         assert!(methods.iter().all(|m| m["writesCloud"] == false));
         let catalog = run(&["environment.catalog"], b"").unwrap();
         let id = catalog[0]["id"].as_str().unwrap();
