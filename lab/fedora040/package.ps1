@@ -17,6 +17,7 @@ $files = @(
     'lab/fedora040/run_desktop.py'
     'lab/fedora040/desktop-mcp.sh'
     'lab/fedora040/install-local.sh'
+    'lab/fedora040/prepare-system.sh'
     'lab/fedora040/test_profiles.py'
     'lab/fedora040/check_editor.py'
     'adapters/atspi_backend.py'

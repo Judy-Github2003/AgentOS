@@ -4,7 +4,7 @@ Windows 客户端通过 OpenSSH 的标准输入输出调用此程序。每次连
 
 ## 从源码或精简包安装
 
-使用 Fedora 普通账户，准备新目录。安装器不会使用 sudo、改动系统软件包、配置 SSH、注册服务或打开监听端口。编译和测试 Rust 组件时，Cargo 默认从网络获取锁定的依赖。仅当本机已缓存所有依赖时才加 `--offline`。
+使用 Fedora 普通账户，准备新目录。节点部署脚本 `install-local.sh` 不会使用 sudo、改动系统软件包、配置 SSH、注册服务或打开监听端口。编译和测试 Rust 组件时，Cargo 默认从网络获取锁定的依赖。仅当本机已缓存所有依赖时才加 `--offline`。
 
 ### 安装前提
 
@@ -12,6 +12,24 @@ Windows 客户端通过 OpenSSH 的标准输入输出调用此程序。每次连
 - Python 3、Python MCP SDK 1.x、jsonschema、PyGObject、pyatspi、GLibUnix、AT-SPI2、D-Bus 以及 gdbus。Fedora 的相关包包括 `python3-mcp python3-jsonschema python3-gobject python3-pyatspi at-spi2-core dbus-daemon glib2`。
 - 私有显示环境使用 `xorg-x11-server-Xvfb xorg-x11-xauth xdotool openbox`。两款真实应用需要 `gnome-calculator gnome-text-editor`。本版本按 Fedora 的 /usr/bin 和 /usr/libexec 目录检查应用和无障碍服务。
 - 可以完全使用系统安装的依赖，此时桌面进程调用 `/usr/bin/python3`。也可加 `--base` 指向可信的已有运行目录，复用其中的 `env.sh` 和依赖。该脚本将在当前用户权限下执行。旧目录只提供依赖，四个上游 Python 模块都从正在安装的源码中生成。复用方式须保留旧依赖目录。
+
+### Fedora 45 系统依赖准备
+
+如果选择复用已有依赖环境，可跳过本节。全新 Fedora 45 主机可用下面的独立脚本准备原生依赖。在完整仓库或精简包根目录以普通用户运行。默认模式为只读检查，脚本不会自行申请管理员权限。
+
+```sh
+bash lab/fedora040/prepare-system.sh --check
+bash lab/fedora040/prepare-system.sh --plan
+# 仅在确认可以安装系统包后使用
+bash lab/fedora040/prepare-system.sh --install
+bash lab/fedora040/prepare-system.sh --check
+```
+
+- 检查和计划使用系统目录中的工具、RPM 数据库和隔离模式的系统 Python。不会把旧版用户目录里的工具误判为系统已安装。计划列出缺失的直接依赖，实际安装时 DNF 还会解析必需的关联包。已有 RPM 但功能检查失败时，脚本停止并提示排查。
+- 只有 `--install` 且确实存在缺项时才会通过 sudo 执行一次 DNF 安装。只启用官方 `fedora` 基础仓库，强制校验 RPM 签名，关闭弱依赖。基础仓库不可用时请先检查该仓库及网络，不会自动切换到 updates、第三方仓库或重试。未执行系统整体升级，不调整安全策略、系统时钟或服务开关。
+- 系统存在更新标记、有效离线事务或无法确认的离线状态时，会阻止自动安装。DNF 明确报告已失效的旧事务只提示，不清理、不重新安排、不触发重启。系统包操作后自动重新检查。已具备全部能力时再次运行不会重复安装。
+- 返回码 0 表示检查通过、计划成功生成或安装复验通过，1 表示安装事务失败，2 表示调用方式或系统不匹配，3 表示有缺项，4 表示已装组件未通过验证，5 表示系统离线事务状态阻止安装。节点源码部署仍使用普通用户的 `install-local.sh`。
+
 
 ### 打包与安装
 

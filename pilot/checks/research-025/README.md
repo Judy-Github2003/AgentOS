@@ -22,3 +22,16 @@ Frida Gum 检查使用本地链接的 API，回调只附加到当前程序自己
 - Gum 的正常退出路径支持 3 次反复挂接，每轮 8 次进入和 8 次返回，分离后无新增回调。带 hook 退出路径预期退出码 0。
 - LD_PRELOAD 的 128 次调用前后分别检查有无包装计数与返回值、`errno` 等价性。
 - CE 审核保留项目来源及精确标签、源文档哈希和已验 Debian 制品元数据，具体许可边界见 [高级组件验收说明](../../../docs/components/research-0.2.5.md)。
+
+## 在另一台机器复核已有记录
+
+`audit-owned.rs` 只读取文件，无须管理员权限。它不启动探针，也不连接目标机器。请先核对交付清单的 SHA-256，再在源码根目录编译。参数是**单次**测试的结果目录。
+
+```sh
+rustc --edition=2024 -D warnings pilot/checks/research-025/audit-owned.rs -o audit-owned
+./audit-owned /path/to/evidence/admin
+```
+
+目录应有 `uprobe-serial.log`、`uprobe-parallel.log`、`owned-elf-provenance.txt` 和两份原始退出码。外层运行器分别将 `check-uprobes.sh` 和 `offline/studio/environment/ebpf-array.c` 对应程序的实际退出码记录到 `uprobe.exit`、`ebpf-array.exit`。不要补写缺失的回执。缺失、权限失败或结果不符的实验不计通过。
+
+校验器检查 ELF 符号偏移、线程归属、序号、时间顺序、每次调用的参数与返回值、丢失计数及回收回执。单线程和四线程记录各在内存中生成 12 份错误副本，全部拒绝后才报告通过。原始文件不会改动。它能验证日志内部是否一致，不能证明来源真实性。临时 eBPF 数组仅核对测试程序的自检退出码，不代表验证过挂载的 eBPF 程序。
