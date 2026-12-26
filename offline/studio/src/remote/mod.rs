@@ -23,11 +23,26 @@ fn valid_capacity(v: &V) -> bool {
     ) else {
         return false;
     };
-    v.as_object().is_some_and(|obj| obj.len() == 4)
-        && v["version"] == "0.4.1"
-        && (1..=u16::MAX as u64).contains(&capacity)
-        && active <= capacity
-        && available == capacity - active
+    if !(1..=u16::MAX as u64).contains(&capacity)
+        || active > capacity
+        || available != capacity - active
+    {
+        return false;
+    }
+    match v["version"].as_str() {
+        Some("0.4.1") => v.as_object().is_some_and(|obj| obj.len() == 4),
+        Some("0.4.2") => {
+            let browser = &v["browser"];
+            v.as_object().is_some_and(|obj| obj.len() == 5)
+                && browser.as_object().is_some_and(|obj| obj.len() == 3)
+                && browser["version"] == "0.4.2"
+                && browser["installed"].is_boolean()
+                && browser["configuredOrigins"]
+                    .as_u64()
+                    .is_some_and(|n| n <= u32::MAX as u64)
+        }
+        _ => false,
+    }
 }
 
 #[derive(Deserialize, Serialize, Clone, PartialEq)]

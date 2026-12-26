@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
-  Calculator, ChevronRight, Code2, FileText, Layers, Network, Pencil, Plus,
+  Calculator, ChevronRight, Code2, FileText, Globe, Layers, Network, Pencil, Plus,
   RefreshCw, Server, ShieldCheck, Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ const services = [
   { key: "editor", installed: "editor", label: "文本编辑器", icon: FileText },
 ] as const;
 type Service = typeof services[number]["key"];
+type BrowserStatus = { version: string; installed: boolean; configuredOrigins: number };
 type Report = {
   id: string;
   checkedAt: string;
@@ -26,7 +27,7 @@ type Report = {
   freeMiB?: number;
   ntp?: string;
   installed?: { openapi: boolean; desktop: boolean; editor: boolean; workspaces?: boolean };
-  workspaces?: { version: string; capacity: number; active: number; available: number };
+  workspaces?: { version: string; capacity: number; active: number; available: number; browser?: BrowserStatus };
   outcome: "READY" | "PARTIAL" | "VERIFIED" | "FAILED" | "UNKNOWN";
   message: string;
   checks?: Array<{
@@ -119,7 +120,7 @@ function DeviceForm({ device, busy, cancel, save }: {
           <div className="rd-row">
             <p>远程机器上实际存在的绝对路径。</p>
             <button className="link-button" type="button" disabled={!user.trim()}
-              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/node-041")}>
+              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/node-042")}>
               填入标准目录
             </button>
           </div>
@@ -133,7 +134,7 @@ function DeviceForm({ device, busy, cancel, save }: {
   );
 }
 
-function WorkspaceGuide() {
+function WorkspaceGuide({ browser }: { browser: boolean }) {
   return (
     <div className="rd-guide">
       <h3>怎么让多个 AI 分开工作？</h3>
@@ -143,7 +144,7 @@ function WorkspaceGuide() {
         <summary>查看工具和调用顺序</summary>
         <ol>
           <li><code>workspace.status</code> 查看节点容量，<code>workspace.list</code> 列出本连接的空间。</li>
-          <li><code>workspace.open</code> 用 <code>profile</code> 选择接口发现（openapi）、计算器（calculator）或文本编辑器（editor），记下返回的 <code>workspace_id</code>。</li>
+          <li><code>workspace.open</code> 用 <code>profile</code> 选择{browser && "浏览器（browser）、"}接口发现（openapi）、计算器（calculator）或文本编辑器（editor），记下返回的 <code>workspace_id</code>。</li>
           <li>用该编号查询 <code>workspace.tools</code>，再向 <code>workspace.call</code> 传入编号、工具名和参数。</li>
           <li><code>workspace.close</code> 释放用完的空间。</li>
         </ol>
@@ -159,7 +160,7 @@ function Services({ device }: { device: Device }) {
     <section className="panel rd-services" aria-label="远程 MCP">
       <div className="rd-heading">
         <h2>远程 MCP</h2>
-        <p>{report?.installed?.workspaces && "并行处理多个任务时，选「工作空间」。"}展开服务可复制 Codex 配置。</p>
+        <p>{report?.installed?.workspaces && (report.workspaces?.browser ? "使用浏览器或并行处理任务，选「工作空间」。" : "并行处理多个任务时，选「工作空间」。")}展开服务可复制 Codex 配置。</p>
       </div>
       {services.map(({ key, label, installed, icon: Icon }) => {
         const check = report?.checks?.find(c => c.service === key);
@@ -190,19 +191,45 @@ function Services({ device }: { device: Device }) {
               {check?.detail && <p className="rd-detail">{check.detail}</p>}
               {spaces && !present
                 ? <p>{present === false
-                  ? "此目录下没有可用的工作空间服务。部署 0.4.1 节点后，核对目录并检查连接。其他已安装的服务仍可单独使用。"
+                  ? "此目录下没有可用的工作空间服务。部署 0.4.2 节点后，核对目录并检查连接。其他已安装的服务仍可单独使用。"
                   : "先点「检查连接」，确认这台设备支持多个 AI 同时工作。"}</p>
                 : <>
                   <p>将以下内容加入 Codex 的 config.toml，再重新加载 MCP。自动连接需要 SSH 密钥或本机加密凭据。</p>
                   <pre>{config}</pre>
                   <CopyAction text={config} label="复制 Codex 配置" />
-                  {spaces && <WorkspaceGuide />}
+                  {spaces && <WorkspaceGuide browser={!!report?.workspaces?.browser?.installed} />}
                 </>}
             </div>
           </details>
         );
       })}
     </section>
+  );
+}
+
+function BrowserSummary({ status }: { status?: BrowserStatus }) {
+  if (!status || status.version !== "0.4.2" || typeof status.installed !== "boolean"
+      || !Number.isSafeInteger(status.configuredOrigins) || status.configuredOrigins < 0) {
+    return <p className="rd-warning">浏览器配置未知，请重新检查连接。</p>;
+  }
+  const n = status.configuredOrigins;
+  return (
+    <div className="rd-browser">
+      <div className="rd-row">
+        <strong><Globe size={15} aria-hidden="true" />浏览器工作空间 <small>{status.version}</small></strong>
+        <span className={!status.installed || !n ? "rd-warning" : undefined}>
+          {status.installed ? "组件已安装" : "组件未安装"} · {n ? "已配置 " + n + " 个来源" : "未配置来源"}
+        </span>
+      </div>
+      <p>{!status.installed ? "请先在节点补齐 Chromium 与 Playwright 依赖。" :
+        n ? "仅核对安装和配置，未测试网站访问或登录。" : "尚不能打开网页。请先在节点添加允许访问的来源。"}</p>
+      <details>
+        <summary>如何配置和使用浏览器？</summary>
+        <p>在 Fedora 节点安装目录的 <code>browser/origins.json</code> 中，用 JSON 字符串数组列出允许的来源。每项只填协议、主机名和端口，不填路径、参数或登录信息。新开空间后生效，点「检查连接」更新显示。</p>
+        <p>复制下方「工作空间」的 MCP 配置。让 AI 调用 <code>workspace.open</code>，将 <code>profile</code> 设为 <code>browser</code>。每个浏览器占一个名额，关闭后不保留登录状态。</p>
+        <p>用 <code>workspace.call</code> 调用 <code>browser.open</code> 打开页面，<code>browser.observe</code> 读取控件。根据控件引用，用 <code>browser.fill</code> 填写、<code>browser.select</code> 选择、<code>browser.invoke</code> 触发操作。完成后重新读取结果。</p>
+      </details>
+    </div>
   );
 }
 
@@ -222,6 +249,8 @@ function WorkspaceCapacity({ report }: { report: Report }) {
       </div>
       <meter aria-label="已占用的工作空间" min={0} max={slots.capacity} value={slots.active} />
       <p>{full && "请先关闭用完的空间。"}仅统计本节点的工作空间，点「检查连接」更新。</p>
+      {slots.version === "0.4.2" ? <BrowserSummary status={slots.browser} /> :
+        <p>浏览器工作空间需要 0.4.2 节点。当前版本可继续使用原有工具。</p>}
     </div>
   );
 }

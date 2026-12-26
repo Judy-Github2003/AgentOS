@@ -4,15 +4,19 @@ set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 src=$(cd -- "$here/../.." && pwd -P)
-prefix="$HOME/.local/share/agentos/node-041"
+prefix="$HOME/.local/share/agentos/node-042"
 base=''
+browser=''
+origins=''
 network=()
 fail() { printf 'AgentOS: %s\n' "$*" >&2; exit 1; }
-usage() { echo 'install-local.sh [--prefix NEW_DIRECTORY] [--base EXISTING_RUNTIME] [--offline]'; }
+usage() { echo 'install-local.sh [--prefix NEW_DIRECTORY] [--base EXISTING_RUNTIME] [--browser-runtime RUNTIME] [--origins ORIGINS_JSON] [--offline]'; }
 while (($#)); do
     case "$1" in
         --prefix|--dest) [[ $# -ge 2 && -n "$2" ]] || fail 'Missing --prefix directory'; prefix=$2; shift 2 ;;
         --base) [[ $# -ge 2 && -n "$2" ]] || fail 'Missing --base directory'; base=$2; shift 2 ;;
+        --browser-runtime) browser=$(realpath -e -- "$2"); shift 2 ;;
+        --origins) origins=$(realpath -e -- "$2"); shift 2 ;;
         --offline) network=(--offline); shift ;;
         --help|-h) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
@@ -25,6 +29,12 @@ prefix=$(realpath -m -- "$prefix")
 [[ "$prefix" != *:* && "$prefix" != *$'\n'* ]] || fail 'Invalid destination path.'
 if [[ -f "$src/SHA256SUMS" ]]; then
     (cd -- "$src" && sha256sum --quiet --check --strict SHA256SUMS)
+fi
+if [[ -n "$browser" ]]; then
+    [[ "$browser" != *:* && "$browser" != *$'\n'* && -f "$browser/SHA256SUMS" ]] || fail 'Invalid managed browser runtime.'
+    (cd -- "$browser" && sha256sum --quiet --check --strict SHA256SUMS)
+elif [[ -n "$origins" ]]; then
+    fail 'Specify --browser-runtime when using --origins.'
 fi
 if [[ -n "$base" ]]; then
     base=$(realpath -e -- "$base")
@@ -94,10 +104,26 @@ ENV
     "$py" -B "$dest/prepare.py" "$dest" --source "$src"
     printf '%s\n' "$prefix" > "$dest/runtime/agentos-040-base"
 fi
+browser_files=()
+if [[ -n "$browser" ]]; then
+    mkdir -m 700 "$dest/browser"
+    install -m 700 "$here/browser-mcp.sh" "$dest/"
+    install -m 600 "$here/browser/agentos-browser.cjs" "$dest/browser/"
+    printf '%s\n' "$browser" > "$dest/runtime/browser-base"
+    if [[ -n "$origins" ]]; then
+        install -m 600 "$origins" "$dest/browser/origins.json"
+    else
+        printf '[]\n' > "$dest/browser/origins.json"
+    fi
+    count=$("$dest/browser-mcp.sh" --check) || fail 'Browser runtime unavailable.'
+    if [[ -n "$origins" && "$count" == 0 ]]; then fail 'No valid browser origins configured.'; fi
+    printf 'Browser configured for %s origin(s).\n' "$count"
+    browser_files=(browser-mcp.sh browser/agentos-browser.cjs runtime/browser-base)
+fi
 (
     cd "$dest"
     bash -n desktop-mcp.sh
-    sha256sum bin/agentos-openapi-mcp bin/agentos-spaces desktop-mcp.sh run_desktop.py app_profiles.py runtime/*/*.py > SHA256SUMS
+    sha256sum bin/agentos-openapi-mcp bin/agentos-spaces desktop-mcp.sh run_desktop.py app_profiles.py runtime/*/*.py "${browser_files[@]}" > SHA256SUMS
     sha256sum --quiet --check SHA256SUMS
 )
 mv -T --no-clobber -- "$dest" "$prefix"

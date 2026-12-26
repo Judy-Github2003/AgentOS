@@ -1,6 +1,6 @@
 # AgentOS 开发指南
 
-这个分支是 0.4.1 开发版。请在当前源码根目录执行构建与自检，不要重新克隆旧版本。若要对照下载包，请查看[对应版本标签](https://github.com/Judy-Github2003/AgentOS/tree/agentos-v0.3.7-preview.1)。当前提供 0.3.7 预览包，客户端的正式更新通道仍指向 0.2.9。
+这个分支是 0.4.2 开发版。请在当前源码根目录执行构建与自检，不要重新克隆旧版本。若要对照下载包，请查看[对应版本标签](https://github.com/Judy-Github2003/AgentOS/tree/agentos-v0.3.7-preview.1)。当前提供 0.3.7 预览包，客户端的正式更新通道仍指向 0.2.9。
 
 | 目录 | 包含内容 |
 | --- | --- |
@@ -21,10 +21,10 @@ $root = Join-Path $env:TEMP ("agentos-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $root | Out-Null
 Invoke-WebRequest -Uri "https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.2.8/AgentOS-MCP-Console-0.2.8.zip" -OutFile "$root/AgentOS-MCP-Console-0.2.8.zip"
 ./scripts/ci029/Build.ps1 -BaseArchive "$root/AgentOS-MCP-Console-0.2.8.zip" -WorkDir "$root/build"
-./scripts/ci029/Check-Bundle.ps1 -Version 0.4.1 -PackageDir "$root/build/out" -ExtractTo "$root/check"
+./scripts/ci029/Check-Bundle.ps1 -Version 0.4.2 -PackageDir "$root/build/out" -ExtractTo "$root/check"
 ```
 
-另可运行 `./lab/fedora040/package.ps1 -OutputPath "$root/AgentOS-Fedora-0.4.1.tar.gz"` 制作 Linux 端源码部署包。详见[节点安装说明](../lab/fedora040/README.md)和[0.4.0 验收](verification-040.md)。
+另可运行 `./lab/fedora040/package.ps1 -OutputPath "$root/AgentOS-Fedora-0.4.2.tar.gz"` 制作 Linux 端源码部署包。详见[节点安装说明](../lab/fedora040/README.md)和[0.4.0 验收](verification-040.md)。
 
 已有解压包时，直接在安装目录执行 `.\AgentOS-Studio.exe --verify-bundle` 检查内置清单。另可执行 `.\AgentOS-Studio.exe --api capabilities` 查看控制台本机 API 的参数和影响。桌面 MCP 的工具清单由 MCP 客户端单独获取。
 

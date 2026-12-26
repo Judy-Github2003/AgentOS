@@ -82,7 +82,7 @@ w.__TAURI_INTERNALS__ = {
         installed: { openapi: true, desktop: true, editor: true, workspaces: spacesInstalled },
         workspaces: slots && {...slots},
         checks: action === "verify" ? ["openapi","calculator","editor",...(spacesInstalled ? ["workspaces"] : [])].map((key, i) => ({
-          service:key, version: i === 3 ? "0.4.1" : "0.4.0", tools:[2,5,6,6][i],
+          service:key, version: i === 3 ? slots?.version ?? "0.4.1" : "0.4.0", tools:[2,5,6,6][i],
           status: i < 2 || outcome === "VERIFIED" ? "PASS" : outcome === "UNKNOWN" ? "UNKNOWN" : "FAILED",
           detail:"<script>ignored</script> " + key,
         })) : [],
@@ -98,7 +98,7 @@ async function add(name, host) {
   await fill("[name=user]", "operator");
   await fill("[name=host]", host);
   await click("填入标准目录");
-  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/node-041");
+  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/node-042");
   await click("保存设备");
   await until(() => q(".rd-page .profile-head h2")?.textContent === name, "Node selection");
 }
@@ -180,6 +180,8 @@ async function test() {
   assert(q(".rd-snapshot time"));
   assert.equal(q(".rd-capacity meter").value, 1);
   assert.equal(q(".rd-capacity meter").max, 4);
+  assert(!q(".rd-browser"));
+  assert.match(q(".rd-capacity").textContent, /需要 0\.4\.2 节点/);
   assert.match(q(spaceRow + " summary").textContent, /0\.4\.1.*未验证/);
   slots.active = 4;
   slots.available = 0;
@@ -205,6 +207,33 @@ async function test() {
   slots = undefined;
   await click("检查连接");
   assert.match(text(), /工作空间容量未知/);
+  slots = {version:"0.4.2", capacity:4, active:0, available:4};
+  await click("检查连接");
+  assert.match(text(), /浏览器配置未知/);
+  slots.browser = {version:"0.4.2", installed:false, configuredOrigins:0};
+  await click("检查连接");
+  assert.match(q(".rd-browser").textContent, /组件未安装.*未配置来源/);
+  assert.match(q(".rd-browser").textContent, /Chromium.*Playwright/);
+  slots.browser.installed = true;
+  await click("检查连接");
+  assert.match(q(".rd-browser").textContent, /组件已安装.*未配置来源/);
+  assert.match(q(".rd-browser").textContent, /尚不能打开网页/);
+  assert.match(q(".rd-browser details").textContent, /browser\/origins\.json/);
+  slots.browser.configuredOrigins = 2;
+  await click("验证远程 MCP");
+  assert.equal(all(".rd-service").length, 4);
+  assert(!q(".rd-service[data-service=browser]"));
+  assert.match(q(".rd-browser").textContent, /已配置 2 个来源/);
+  assert.match(q(".rd-browser").textContent, /未测试网站访问或登录/);
+  assert.match(q(spaceRow+" summary").textContent, /0\.4\.2.*6 个工具验证通过/);
+  assert.match(q(spaceRow+" .rd-guide").textContent, /浏览器（browser）/);
+  for (const tool of ["open", "observe", "fill", "select", "invoke"])
+    assert(q(".rd-browser details").textContent.includes("browser." + tool));
+  assert(!q(".rd-browser").textContent.includes("验证通过"));
+  slots.browser.configuredOrigins = -1;
+  await click("检查连接");
+  assert(!q(".rd-browser"));
+  assert.match(text(), /浏览器配置未知/);
   await click("清除凭据");
   await click("确认清除");
   assert(!find("清除凭据"));
@@ -228,6 +257,6 @@ async function test() {
   assert.equal(actions.at(-1), "list");
   assert.equal(all(".rd-service").length, 3);
   assert(!q(spaceRow));
-  console.log("remote UI passed: list, add/edit/remove, probe/verify, UNKNOWN, credentials, TOML, isolated state, capacity snapshots, full/idle/unavailable, legacy nodes, workspaces guide");
+  console.log("remote UI passed: list, add/edit/remove, probe/verify, UNKNOWN, credentials, TOML, isolated state, capacity snapshots, full/idle/unavailable, legacy nodes, workspaces guide, managed browser setup and origins");
 }
 test().catch(e => {console.error(e); process.exitCode = 1;}).finally(() => w.close());

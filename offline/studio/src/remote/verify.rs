@@ -216,7 +216,11 @@ impl<R: BufRead, W: Write> Session<R, W> {
                 CONTRACT,
             )?;
             self.workspaces = Some(status);
-            return Ok("已核对 6 个工作空间工具，并读取可用容量。此次检查未新建工作空间。");
+            return Ok(if version == "0.4.2" {
+                "已核对 6 个工作空间工具，读取容量及浏览器配置。未启动浏览器或访问网站。"
+            } else {
+                "已核对 6 个工作空间工具，并读取可用容量。此次检查未新建工作空间。"
+            });
         }
         let id_path = "/inputSchema/properties/instance_id/const";
         let id = string(tools[0].pointer(id_path).ok_or(SESSION)?)?;
@@ -502,6 +506,27 @@ mod tests {
         assert_eq!(sent.matches("tools/call").count(), 1);
         assert!(sent.contains("workspace.status"));
         assert!(!sent.contains("workspace.open"));
+        let mut browser = replies.clone();
+        browser[0]["serverInfo"]["version"] = json!("0.4.2");
+        browser[2]["structuredContent"]["version"] = json!("0.4.2");
+        browser[2]["structuredContent"]["browser"] =
+            json!({"version":"0.4.2","installed":true,"configuredOrigins":0});
+        let mut current = session(browser.clone());
+        let current_report = current.report("workspaces");
+        assert_eq!(current_report["status"], "PASS");
+        assert_eq!(
+            current_report["workspaces"],
+            browser[2]["structuredContent"]
+        );
+        assert!(
+            !String::from_utf8(current.writer)
+                .unwrap()
+                .contains("workspace.open")
+        );
+        browser[2]["structuredContent"]["browser"]["origin"] = json!("private-site");
+        let malformed = session(browser).report("workspaces");
+        assert_eq!(malformed["status"], "FAILED");
+        assert!(!malformed.to_string().contains("private-site"));
         for (index, path, value) in [
             (0, "/serverInfo/name", json!("other")),
             (0, "/serverInfo/version", json!("0.4.0")),

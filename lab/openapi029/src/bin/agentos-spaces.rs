@@ -13,7 +13,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-const VERSION: &str = "0.4.1";
+const VERSION: &str = "0.4.2";
 const CAPACITY: usize = 4;
 const MAX_FRAME: u64 = 13 * 1024 * 1024;
 const UNK: &str = "UNKNOWN: Check the workspace and read back state before any further write.";
@@ -33,15 +33,15 @@ fn schema() -> V {
     let rid = json!({"type":"string","pattern":"^[a-zA-Z0-9._:-]{1,96}$","description":"Unique per connection. Same ID and same payload returns the recorded result. Never retry an UNKNOWN write."});
     let tool = |name: &str, description: &str, props: V, read: bool| {
         let keys: Vec<_> = props.as_object().unwrap().keys().collect();
-        json!({"name":name,"description":description,"annotations":{"readOnlyHint":read,"openWorldHint":false},
+        json!({"name":name,"description":description,"annotations":{"readOnlyHint":read,"openWorldHint":name=="workspace.call"},
  "inputSchema":{"type":"object","additionalProperties":false,"properties":props,"required":keys}})
     };
     json!({"tools":[
     tool("workspace.status","Node capacity snapshot for managed workspaces only. No peer details.",json!({}),true),
     tool("workspace.list","List live workspaces owned by this connection.",json!({}),true),
-    tool("workspace.open","Reserve one slot and start a private application or an offline OpenAPI parser. Returns tools, workspace_id and instance_id. Unsaved content is temporary.",json!({"request_id":rid,"profile":{"type":"string","enum":["editor","calculator","openapi"]}}),false),
+    tool("workspace.open","Reserve one slot and start a private application, fresh browser or offline OpenAPI parser. Returns tools, workspace_id and instance_id. Unsaved content is temporary.",json!({"request_id":rid,"profile":{"type":"string","enum":["editor","calculator","openapi","browser"]}}),false),
     tool("workspace.tools","Read the exact tool contracts for an active workspace.",json!({"workspace_id":wid}),true),
-    tool("workspace.call","Call one advertised tool. Copy the instance_id constant into desktop arguments. Inspect state after changes. The operation can modify this isolated application.",json!({"workspace_id":wid,"request_id":rid,"tool":{"type":"string"},"arguments":{"type":"object"}}),false),
+    tool("workspace.call","Call one advertised tool. Copy the instance_id constant into desktop arguments. Inspect state after changes. Observe browser controls before interacting. This can change real remote data, confirm the intended effect and read back.",json!({"workspace_id":wid,"request_id":rid,"tool":{"type":"string"},"arguments":{"type":"object"}}),false),
     tool("workspace.close","Stop one owned child, discard temporary documents, verify cleanup and release the slot.",json!({"workspace_id":wid}),false)
     ]})
 }
@@ -75,9 +75,25 @@ fn admission(root: &Path, reserve: bool) -> R<(usize, Option<File>)> {
         Ok((active, None))
     }
 }
+fn browser_state(root: &Path) -> V {
+    let count = Command::new(root.join("browser-mcp.sh"))
+        .arg("--check")
+        .current_dir(root)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()
+        .filter(|o| o.status.success() && o.stdout.len() < 10)
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .and_then(|s| s.trim().parse::<u32>().ok())
+        .filter(|n| *n <= 128);
+    json!({"version":VERSION,"installed":count.is_some(),"configuredOrigins":count.unwrap_or(0)})
+}
 fn status(root: &Path) -> R<V> {
     let n = admission(root, false)?.0;
-    Ok(json!({"version":VERSION,"capacity":CAPACITY,"active":n,"available":CAPACITY-n}))
+    Ok(
+        json!({"version":VERSION,"capacity":CAPACITY,"active":n,"available":CAPACITY-n,"browser":browser_state(root)}),
+    )
 }
 fn nonce() -> R<String> {
     let mut b = [0u8; 16];
@@ -119,6 +135,16 @@ impl Space {
     fn launch(root: &Path, profile: &str) -> R<Self> {
         let mut cmd = match profile {
             "openapi" => Command::new(root.join("bin/agentos-openapi-mcp")),
+            "browser" => {
+                let state = browser_state(root);
+                if state["installed"] != true {
+                    return Err("BROWSER_UNAVAILABLE");
+                }
+                if state["configuredOrigins"] == 0 {
+                    return Err("BROWSER_NO_ORIGINS");
+                }
+                Command::new(root.join("browser-mcp.sh"))
+            }
             "editor" | "calculator" => {
                 let mut c = Command::new(root.join("desktop-mcp.sh"));
                 c.arg(profile);
@@ -211,14 +237,17 @@ impl Space {
     fn initialize(&mut self) -> R<()> {
         let init=self.rpc("initialize",json!({"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"agentos-spaces","version":VERSION}}))?;
         let desktop = self.profile != "openapi";
-        let name = if desktop {
+        let browser = self.profile == "browser";
+        let name = if browser {
+            "agentos-browser"
+        } else if desktop {
             "agentos-fedora-desktop"
         } else {
             "agentos-openapi-mcp"
         };
         if init["protocolVersion"] != "2025-06-18"
             || init["serverInfo"]["name"] != name
-            || init["serverInfo"]["version"] != "0.4.0"
+            || init["serverInfo"]["version"] != if browser { VERSION } else { "0.4.0" }
         {
             return Err("ENDPOINT_MISMATCH");
         }
@@ -241,6 +270,13 @@ impl Space {
                 "element.inspect",
                 "element.invoke",
             ],
+            "browser" => &[
+                "browser.open",
+                "browser.observe",
+                "browser.fill",
+                "browser.select",
+                "browser.invoke",
+            ],
             _ => &["discover_openapi", "describe_operation"],
         };
         if tools.len() != expected.len()
@@ -261,6 +297,9 @@ impl Space {
                 .iter()
                 .all(|t| t.pointer(path).and_then(V::as_str) == Some(ins))
             {
+                return Err("BAD_INSTANCE");
+            }
+            if browser && !ins.starts_with("web-") {
                 return Err("BAD_INSTANCE");
             }
             self.instance = json!(ins);

@@ -1,0 +1,7 @@
+{
+  "name": "agentos-browser-runtime",
+  "private": true,
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

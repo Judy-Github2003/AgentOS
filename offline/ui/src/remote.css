@@ -87,6 +87,12 @@
 }
 .rd-capacity meter::-webkit-meter-bar { border: 0; background: var(--line); border-radius: 6px; }
 .rd-capacity meter::-webkit-meter-optimum-value { background: var(--usage-color); border-radius: 6px; }
+.rd-browser { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.rd-browser strong { display: inline-flex; align-items: center; gap: 6px; }
+.rd-browser svg, .rd-browser code { color: var(--accent); }
+.rd-browser small { color: var(--muted); font-weight: 400; }
+.rd-browser summary { margin-top: 6px; color: var(--accent); font-size: 12px; cursor: pointer; }
+.rd-browser details p { line-height: 1.65; }
 .rd-services .rd-heading { padding: 17px 20px 13px; }
 .rd-heading p { margin-top: 4px; }
 .rd-service { border-top: 1px solid var(--line); }

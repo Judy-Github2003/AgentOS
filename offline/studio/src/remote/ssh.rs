@@ -441,6 +441,39 @@ mod tests {
         assert!(broken.get("workspaces").is_none());
     }
     #[test]
+    fn browser_inventory_is_versioned_anonymous_and_distinct_from_site_access() {
+        let header =
+            "AOS4\nFedora Linux\n7.2\nx86_64\n12\n32000\n400000\nno\nyes\nyes\nyes\nspaces ";
+        let mut status = json!({"version":"0.4.2","capacity":4,"active":2,"available":2,
+            "browser":{"version":"0.4.2","installed":false,"configuredOrigins":0}});
+        for (installed, origins) in [(false, 0), (true, 0), (false, 2), (true, 2)] {
+            status["browser"]["installed"] = json!(installed);
+            status["browser"]["configuredOrigins"] = json!(origins);
+            let report = parse(&format!("{header}{status}\n")).unwrap();
+            assert_eq!(report["workspaces"], status);
+        }
+        for (key, value) in [
+            ("installed", json!("yes")),
+            ("configuredOrigins", json!(-1)),
+            ("configuredOrigins", json!(1.5)),
+            ("configuredOrigins", json!(u64::MAX)),
+            ("version", json!("0.4.1")),
+            ("origins", json!(["private-site"])),
+        ] {
+            let mut invalid = status.clone();
+            invalid["browser"][key] = value;
+            let report = parse(&format!("{header}{invalid}\n")).unwrap();
+            assert!(report.get("workspaces").is_none());
+            assert_eq!(report["installed"]["workspaces"], true);
+            assert!(!report.to_string().contains("private-site"));
+        }
+        status["version"] = json!("0.4.1");
+        assert!(!super::super::valid_capacity(&status));
+        status["version"] = json!("0.4.2");
+        status.as_object_mut().unwrap().remove("browser");
+        assert!(!super::super::valid_capacity(&status));
+    }
+    #[test]
     fn only_owner_binding() {
         let n = Node {
             id: "f".repeat(24),

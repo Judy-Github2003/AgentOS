@@ -36,15 +36,15 @@ bash lab/fedora040/prepare-system.sh --check
 已有完整源码仓库时可直接执行安装步骤。若要给另一台机器发送最小源码包，在 Windows 完整仓库根目录使用 PowerShell 7.4 或以上版本执行以下命令。输出路径必须是新文件。
 
 ```powershell
-./lab/fedora040/package.ps1 -OutputPath ./AgentOS-Fedora-0.4.1-src.tgz
+./lab/fedora040/package.ps1 -OutputPath ./AgentOS-Fedora-0.4.2-src.tgz
 ```
 
 脚本按文件白名单打包，输出 SHA-256。归档内仅含 Linux 端所需源码、锁文件、测试、说明和文件摘要，不包含用户目录、SSH 配置、安装环境或测试记录。收到文件后先核对公布的摘要，再解压到新目录。
 
 ```sh
-sha256sum AgentOS-Fedora-0.4.1-src.tgz
+sha256sum AgentOS-Fedora-0.4.2-src.tgz
 mkdir -m 700 agentos-node-src
-tar -xzf AgentOS-Fedora-0.4.1-src.tgz -C agentos-node-src
+tar -xzf AgentOS-Fedora-0.4.2-src.tgz -C agentos-node-src
 cd agentos-node-src
 sha256sum -c SHA256SUMS
 ```
@@ -52,7 +52,7 @@ sha256sum -c SHA256SUMS
 在完整仓库根目录或解压目录中任选一种安装方式。目标目录必须尚不存在，避免覆盖已有节点。
 
 ```sh
-NODE="$HOME/.local/share/agentos/node-041"
+NODE="$HOME/.local/share/agentos/node-042"
 # 使用已具备所列依赖的 Fedora 系统
 bash lab/fedora040/install-local.sh --prefix "$NODE"
 # 或复用现有依赖目录，BASE 需要换为实际位置
@@ -66,11 +66,38 @@ bash lab/fedora040/install-local.sh --prefix "$NODE" --base "$BASE"
 - 以上命令使用 MCP 标准输入输出。直接在终端启动会等待请求，关闭输入后停止。
 
 
+## 安装可选的浏览器运行环境
+
+需要 Linux x86_64、Node 20 或以上（实测 24）、npm、unzip 和 Chromium 所需系统库。以下命令在源码或解压后的精简包根目录执行，使用普通账户。运行环境与节点目录须分别选用未占用路径。可让多次升级使用同一版本的运行环境。
+
+```sh
+BASE="$HOME/.local/share/agentos/browser-runtime-042"
+NODE="$HOME/.local/share/agentos/node-042"
+bash lab/fedora040/install-browser.sh --prefix "$BASE"
+bash lab/fedora040/install-local.sh --prefix "$NODE" --browser-runtime "$BASE"
+"$NODE/bin/agentos-spaces" --status
+```
+
+`install-browser.sh` 使用 Playwright Core 1.66.1 和 Chrome for Testing Headless Shell 161.0.8219.4。安装器核对锁文件完整性及 Linux x64 浏览器压缩包 SHA-256。已有同一浏览器压缩包时可加 `--archive 文件路径`，同时有 npm 缓存时可加 `--offline`。精简包不含这些第三方二进制文件。保留运行环境中的原始许可证。
+
+`install-local.sh` 的 `--origins /path/to/origins.json` 可选。缺省清单为空。可在部署后编辑节点的 `browser/origins.json`，修改仅影响新会话。清单由节点管理员维护，不在 MCP 请求中传入。配置不计入程序文件的摘要。运行 `(cd "$BASE" && sha256sum --quiet -c SHA256SUMS)` 可另验依赖。
+
+## 用浏览器工作空间操作网站
+
+在「远程设备」选择部署了 0.4.2 的节点，点击「检查连接」。展开「工作空间」，查看浏览器组件及已配置的来源数，并复制 MCP 启动配置给你的 AI 客户端。状态只表示组件与配置可用。网站是否在线、是否已登录、能否办理业务需要另行核验。
+
+1. 节点管理员在安装目录的 `browser/origins.json` 配置授权来源，使用 JSON 字符串数组。每项只写协议、主机和非默认端口。没有路径、结尾斜杠、通配符或登录信息。修改后新建空间生效。未配置时不能打开浏览器工作空间。
+2. AI 调用 `workspace.open` 时将 `profile` 设为 `browser`，用 `workspace.call` 传入实际工具。每个空间独占一个名额，并使用全新的临时 Chromium。它不会继承个人 Firefox 或 ChatGPT 登录状态。
+3. 用 `browser.open` 打开授权页面，`browser.observe` 读取文字、控件名称和引用。根据最新观察，用 `browser.fill` 填字段，`browser.select` 选条目，`browser.invoke` 触发控件。每次重新观察后更新引用，不自行拼接选择器。
+4. 提交之前核对操作和预期影响，提交之后用新的观察核对结果。能读取账本或独立业务回执时再复核一次。没有明确结果就标记 UNKNOWN，禁止自动重复提交。用完关闭空间，未带走的临时状态会丢弃。
+
+适用范围为已授权、使用标准 HTML 控件的网页。当前不支持在浏览器中接管个人登录、自动输入密码、批量下载、任意脚本、跨源弹窗或要求真实键鼠事件的网站。来源清单限制页面访问，不承担跨租户系统隔离。
+
 ## 多个 Agent 怎样同时工作
 
-1. 使用 0.4.1 的节点，点击「检查连接」或「验证远程 MCP」，查看上一次检查的可用名额。旧版节点保留三项直连服务。
+1. 使用 0.4.1 或更高版本的节点，点击「检查连接」或「验证远程 MCP」，查看上一次检查的可用名额。旧版节点保留三项直连服务。
 2. 展开「工作空间」，把启动配置分别交给需要的 AI 客户端。每个 Agent 单独连接。每条连接有自己的工作空间列表，每个空间占用一个名额。不同连接可以同时执行，同一条连接内的请求按顺序处理。
-3. 先用 `workspace.status` 查看容量，用 `workspace.open` 选择 `editor`、`calculator` 或 `openapi`。每次创建或调用都传入新的 `request_id`。节点会返回 `workspace_id`、工具清单和桌面的 `instance_id`。
+3. 先用 `workspace.status` 查看容量，用 `workspace.open` 选择 `editor`、`calculator`、`openapi` 或已安装的 `browser`。每次创建或调用都传入新的 `request_id`。节点会返回 `workspace_id`、工具清单和桌面的 `instance_id`。
 4. 用 `workspace.list` 找到本连接开出的空间，用 `workspace.tools` 核对操作及参数，再用 `workspace.call` 传入 `workspace_id`、`request_id`、`tool` 和 `arguments`。桌面操作的 `arguments` 还要带该空间的 `instance_id`。写入后另发读取请求核实内容。
 5. 先把需要的结果读回客户端，再用 `workspace.close` 释放空间。临时文档会丢弃。清理字段为 `verified` 时已确认结束。连接正常关闭也会回收本连接的空间。进程被强杀或设备掉电时，需要检查节点回执。
 
