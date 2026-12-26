@@ -1,6 +1,47 @@
 .sp-current-path {
   margin-top: 14px;
 }
+.sp-builder fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sp-builder fieldset p { margin-top: 7px; }
+.sp-build-filter, .sp-build-footer, .sp-build-row label, .sp-build-filter label,
+.sp-build-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sp-build-filter, .sp-build-footer { justify-content: space-between; gap: 12px; margin-top: 16px; }
+.sp-build-filter input[type=search], .sp-build-choice input[type=text] {
+  flex: 1 1 210px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+.sp-builder input[type=checkbox] { margin: 0; }
+.sp-build-list {
+  max-height: min(48vh, 500px);
+  overflow-y: auto;
+  margin-top: 10px;
+  font-size: 13px;
+  border-block: 1px solid var(--line);
+}
+.sp-build-list > p { padding: 10px 0; }
+.sp-build-row { padding: 12px 4px; }
+.sp-build-row + .sp-build-row { border-top: 1px solid var(--line); }
+.sp-build-row label { cursor: pointer; }
+.sp-build-row code { color: var(--accent); }
+.sp-build-row small { color: var(--warning); }
+.sp-build-choice {
+  margin: 9px 0 0 19px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--inset);
+  gap: 11px 18px;
+}
+.sp-build-choice > label:first-child { flex: 1 1 265px; }
+.sp-build-choice > p { flex-basis: 100%; }
 .sp-paste textarea {
   display: block;
   width: 100%;

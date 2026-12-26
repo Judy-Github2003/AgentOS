@@ -925,6 +925,7 @@ function App() {
                 <details>
                   <summary>怎样了解新系统支持哪些操作？</summary>
                   <p>在「系统发现」导入 OpenAPI JSON，核对参数、鉴权和写入风险。导入不会调用列出的业务接口。切到「MCP 工具」可测试随包工具，或在隔离实例验证合成业务流程。</p>
+                  <p>已有业务工具包时，切到「业务工具包」，选择本机 JSON 文件。确认服务地址、工具说明和入参后，可复制 MCP 启动配置。</p>
                 </details>
                 <details>
                   <summary>怎样更新或回退 Studio？</summary>

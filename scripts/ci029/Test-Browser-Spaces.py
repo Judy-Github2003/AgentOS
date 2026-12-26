@@ -18,8 +18,8 @@ import time
 import warnings
 
 ORIGIN = 'http://127.0.0.1:18742'
-TOOLS = {'browser.' + t for t in ('open', 'observe', 'fill', 'select', 'invoke')}
-VERSION = '0.4.2'
+TOOLS = {'browser.' + t for t in ('open', 'observe', 'fill', 'select', 'invoke', 'learn', 'resolve')}
+VERSION = '0.4.6'
 DENIALS = {'origin':'ORIGIN_DENIED', 'stale':'STALE_REF', 'foreign':'WORKSPACE_NOT_FOUND'}
 
 
@@ -120,7 +120,7 @@ class Client:
         tools = self.mcp('tools', workspace_id=self.wid)['tools']
         check(ws['profile'] == 'browser' and self.instance.startswith('web-') and ws['tools']==tools,
               'browser instance')
-        check(len(tools)==5 and {t['name'] for t in tools}==TOOLS and
+        check(len(tools)==7 and {t['name'] for t in tools}==TOOLS and
               all(t['inputSchema']['properties']['instance_id']['const']==self.instance
                   and 'instance_id' in t['inputSchema']['required'] for t in tools), 'browser tool schema')
         check([s['workspace_id'] for s in self.mcp('list')['workspaces']]==[self.wid], 'foreign list entry')

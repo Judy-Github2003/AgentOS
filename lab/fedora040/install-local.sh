@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 src=$(cd -- "$here/../.." && pwd -P)
-prefix="$HOME/.local/share/agentos/node-042"
+prefix="$HOME/.local/share/agentos/node-046"
 base=''
 browser=''
 origins=''
@@ -108,7 +108,7 @@ browser_files=()
 if [[ -n "$browser" ]]; then
     mkdir -m 700 "$dest/browser"
     install -m 700 "$here/browser-mcp.sh" "$dest/"
-    install -m 600 "$here/browser/agentos-browser.cjs" "$dest/browser/"
+    install -m 600 "$here/browser/agentos-browser.cjs" "$here/browser/semantic-match.cjs" "$dest/browser/"
     printf '%s\n' "$browser" > "$dest/runtime/browser-base"
     if [[ -n "$origins" ]]; then
         install -m 600 "$origins" "$dest/browser/origins.json"
@@ -118,7 +118,7 @@ if [[ -n "$browser" ]]; then
     count=$("$dest/browser-mcp.sh" --check) || fail 'Browser runtime unavailable.'
     if [[ -n "$origins" && "$count" == 0 ]]; then fail 'No valid browser origins configured.'; fi
     printf 'Browser configured for %s origin(s).\n' "$count"
-    browser_files=(browser-mcp.sh browser/agentos-browser.cjs runtime/browser-base)
+    browser_files=(browser-mcp.sh browser/agentos-browser.cjs browser/semantic-match.cjs runtime/browser-base)
 fi
 (
     cd "$dest"

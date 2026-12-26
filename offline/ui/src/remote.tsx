@@ -120,7 +120,7 @@ function DeviceForm({ device, busy, cancel, save }: {
           <div className="rd-row">
             <p>远程机器上实际存在的绝对路径。</p>
             <button className="link-button" type="button" disabled={!user.trim()}
-              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/node-042")}>
+              onClick={() => setRoot("/home/" + user.trim() + "/.local/share/agentos/node-046")}>
               填入标准目录
             </button>
           </div>
@@ -191,7 +191,7 @@ function Services({ device }: { device: Device }) {
               {check?.detail && <p className="rd-detail">{check.detail}</p>}
               {spaces && !present
                 ? <p>{present === false
-                  ? "此目录下没有可用的工作空间服务。部署 0.4.2 节点后，核对目录并检查连接。其他已安装的服务仍可单独使用。"
+                  ? "此目录下没有可用的工作空间服务。部署 0.4.6 节点后，核对目录并检查连接。其他已安装的服务仍可单独使用。"
                   : "先点「检查连接」，确认这台设备支持多个 AI 同时工作。"}</p>
                 : <>
                   <p>将以下内容加入 Codex 的 config.toml，再重新加载 MCP。自动连接需要 SSH 密钥或本机加密凭据。</p>
@@ -208,7 +208,7 @@ function Services({ device }: { device: Device }) {
 }
 
 function BrowserSummary({ status }: { status?: BrowserStatus }) {
-  if (!status || status.version !== "0.4.2" || typeof status.installed !== "boolean"
+  if (!status || !["0.4.2", "0.4.6"].includes(status.version) || typeof status.installed !== "boolean"
       || !Number.isSafeInteger(status.configuredOrigins) || status.configuredOrigins < 0) {
     return <p className="rd-warning">浏览器配置未知，请重新检查连接。</p>;
   }
@@ -228,6 +228,7 @@ function BrowserSummary({ status }: { status?: BrowserStatus }) {
         <p>在 Fedora 节点安装目录的 <code>browser/origins.json</code> 中，用 JSON 字符串数组列出允许的来源。每项只填协议、主机名和端口，不填路径、参数或登录信息。新开空间后生效，点「检查连接」更新显示。</p>
         <p>复制下方「工作空间」的 MCP 配置。让 AI 调用 <code>workspace.open</code>，将 <code>profile</code> 设为 <code>browser</code>。每个浏览器占一个名额，关闭后不保留登录状态。</p>
         <p>用 <code>workspace.call</code> 调用 <code>browser.open</code> 打开页面，<code>browser.observe</code> 读取控件。根据控件引用，用 <code>browser.fill</code> 填写、<code>browser.select</code> 选择、<code>browser.invoke</code> 触发操作。完成后重新读取结果。</p>
+        {status.version === "0.4.6" && <p>用 <code>browser.learn</code> 保存控件特征。页面更新后，先观察再用 <code>browser.resolve</code> 找回控件。无法唯一识别时停止操作。</p>}
       </details>
     </div>
   );
@@ -249,8 +250,8 @@ function WorkspaceCapacity({ report }: { report: Report }) {
       </div>
       <meter aria-label="已占用的工作空间" min={0} max={slots.capacity} value={slots.active} />
       <p>{full && "请先关闭用完的空间。"}仅统计本节点的工作空间，点「检查连接」更新。</p>
-      {slots.version === "0.4.2" ? <BrowserSummary status={slots.browser} /> :
-        <p>浏览器工作空间需要 0.4.2 节点。当前版本可继续使用原有工具。</p>}
+      {["0.4.2", "0.4.6"].includes(slots.version) ? <BrowserSummary status={slots.browser} /> :
+        <p>浏览器工作空间需要 0.4.2 或 0.4.6 节点。当前版本可继续使用原有工具。</p>}
     </div>
   );
 }

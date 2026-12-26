@@ -14,12 +14,37 @@ use std::{
     time::Duration,
 };
 
-pub fn discover(input: &str) -> Result<Value, String> {
+fn source(input: String) -> Result<String, String> {
     let url = input.trim();
     if url.starts_with("https://") || url.starts_with("http://") {
-        return parser::parse(&download(url)?);
+        return download(url);
     }
-    parser::parse(input)
+    Ok(input)
+}
+
+pub fn discover(input: &str) -> Result<Value, String> {
+    parser::parse(&source(input.to_owned())?)
+}
+
+// Keep one in-memory source for the current Studio window only. Generation
+// must never re-fetch an address or trust a catalogue supplied by the webview.
+static CURRENT: Mutex<Option<String>> = Mutex::new(None);
+const REIMPORT: &str = "接口描述已变化，请重新导入后再选择操作。";
+
+pub fn import(input: String) -> Result<Value, String> {
+    let raw = source(input)?;
+    let result = parser::parse(&raw)?;
+    *CURRENT.lock().map_err(|_| REIMPORT)? = Some(raw);
+    Ok(result)
+}
+
+pub fn reparse(digest: &str) -> Result<Value, String> {
+    let source = CURRENT.lock().map_err(|_| REIMPORT)?;
+    let doc = parser::parse(source.as_deref().ok_or(REIMPORT)?)?;
+    if doc["sourceSha256"] != digest {
+        return Err(REIMPORT.into());
+    }
+    Ok(doc)
 }
 
 fn public(ip: Ipv4Addr) -> bool {

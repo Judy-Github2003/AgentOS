@@ -22,10 +22,11 @@ try {
     $version = (Get-Content -LiteralPath offline/studio/tauri.conf.json -Raw | ConvertFrom-Json).version
     $ui = Get-Content -LiteralPath offline/ui/package.json -Raw | ConvertFrom-Json
     if ($ui.version -cne $version) { throw 'UI and Tauri versions disagree.' }
-    $manifests = 'offline/studio/Cargo.toml', 'lab/desktop034/Cargo.toml', 'lab/openapi029/Cargo.toml', 'lab/notion030/Cargo.toml'
+    $manifests = 'offline/studio/Cargo.toml', 'lab/desktop034/Cargo.toml', 'lab/openapi029/Cargo.toml', 'lab/notion030/Cargo.toml', 'lab/business046/Cargo.toml'
     foreach ($manifest in $manifests) {
         $metadata = cargo metadata --locked --format-version 1 --no-deps --manifest-path $manifest | ConvertFrom-Json
-        if ($metadata.packages.Count -ne 1 -or $metadata.packages[0].version -cne $version) {
+        $expectedVersion = if ($manifest -in 'offline/studio/Cargo.toml','lab/business046/Cargo.toml') { $version } else { '0.4.0' }
+        if ($metadata.packages.Count -ne 1 -or $metadata.packages[0].version -cne $expectedVersion) {
             throw "Version mismatch in $manifest"
         }
     }
@@ -43,6 +44,8 @@ try {
         node tests/pad.cjs
         node tests/desktop.cjs
         node tests/remote.cjs
+        node tests/business-pack.cjs
+        node --test ../../lab/fedora040/browser/test-semantic-match.cjs
     } finally {
         Pop-Location
     }

@@ -107,6 +107,7 @@ if ([version]$version -ge [version]'0.3.6') {
 Add-StudioInput 'desktop/agent-desktop.exe' (Get-StudioInputFile $DesktopDir 'agent-desktop.exe') '48a53a92809ea506985ae67d3961327474670964899307e0657ca65ae811192c'
 Add-StudioInput 'desktop/LICENSE' (Get-StudioInputFile $DesktopDir 'LICENSE') 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
 Add-StudioInput 'AgentOS-Studio.exe' (Get-StudioInputFile $StudioDir 'AgentOS-Studio.exe')
+Add-StudioInput 'AgentOS-Business.exe' (Get-StudioInputFile $StudioDir 'agentos-business.exe')
 Add-StudioInput 'labs/openapi/agentos-openapi-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($OpenApiExe)) ([IO.Path]::GetFileName($OpenApiExe)))
 Add-StudioInput 'labs/notion/agentos-notion-mcp.exe' (Get-StudioInputFile ([IO.Path]::GetDirectoryName($NotionExe)) ([IO.Path]::GetFileName($NotionExe)))
 Add-StudioInput '开始使用.md' (Get-StudioInputFile $repo 'docs/studio-031.md')

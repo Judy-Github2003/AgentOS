@@ -60,7 +60,7 @@ class Agent:
             self.write({'password': secret})
         reply = self.rpc('initialize', protocolVersion='2025-06-18', capabilities={},
                          clientInfo={'name': 'agentos-e2e-' + self.name, 'version': '0.4.1'})
-        check(reply['serverInfo']['version'] in ('0.4.1','0.4.2'), 'unexpected workspace version')
+        check(reply['serverInfo']['version'] in ('0.4.1','0.4.2','0.4.6'), 'unexpected workspace version')
         self.rpc('notifications/initialized')
         tools = self.rpc('tools/list')['tools']
         check(len(tools) == 6 and {t['name'] for t in tools} == ROOT_TOOLS, 'workspace tools')
@@ -165,7 +165,7 @@ class Agent:
 
     def count(self, expected):
         status = self.mcp('status')
-        check(status['version'] in ('0.4.1','0.4.2') and status['capacity'] == 4
+        check(status['version'] in ('0.4.1','0.4.2','0.4.6') and status['capacity'] == 4
               and status['active'] == expected and status['available'] == 4 - expected,
               f'{self.name}: expected {expected} active workspaces, got {status["active"]}')
         return status

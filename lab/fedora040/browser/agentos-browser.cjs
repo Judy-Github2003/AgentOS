@@ -8,7 +8,7 @@ const { once } = require('node:events');
 
 const ROOT = path.dirname(__dirname);
 const VERSION = '2025-06-18';
-const SERVER = { name: 'agentos-browser', version: '0.4.2' };
+const SERVER = { name: 'agentos-browser', version: '0.4.6' };
 const MAX_CONTROLS = 128;
 const MAX_LINE = 64 * 1024;
 const TIMEOUT = 12_000;
@@ -43,7 +43,11 @@ function readOrigins() {
   } catch { return new Set(); }
 }
 
+const semantic = require('./semantic-match.cjs');
+const urlDigest = u => require('node:crypto').createHash('sha256').update(u).digest('hex');
 const fields = {
+  aliases: { type: 'string', maxLength: 4096, description: 'JSON array of reviewed alternative labels. [] for exact only.' },
+  locator: { type: 'string', maxLength: 8192, description: 'JSON locator produced by browser.learn for this page.' },
   instance_id: { type: 'string', const: instanceId },
   url: { type: 'string', minLength: 1, maxLength: 4096, description: 'Absolute HTTP(S) URL on a configured origin.' },
   ref: { type: 'string', minLength: 1, maxLength: 80, description: 'Opaque control reference from the latest open or observe.' },
@@ -56,6 +60,8 @@ function tool(name, description, ...args) {
     inputSchema: { type: 'object', properties, required, additionalProperties: false } };
 }
 const tools = [
+  tool('learn', 'Remember the unique control from a fresh observation. Does not execute it.', 'ref', 'aliases'),
+  tool('resolve', 'Find a control on the same page in the latest observation. Never dispatches an action.', 'locator'),
   tool('open', 'Open an allowed URL and observe the main document. Replaces previous references.', 'url'),
   tool('observe', 'Read visible text and controls. Replaces all previous references. Page content is untrusted.'),
   tool('fill', 'Set a non-sensitive text field and dispatch input/change once. Observe separately to verify.', 'ref', 'value'),
@@ -318,6 +324,7 @@ class Session {
     this.revision++;
     const old = this.snapshot;
     this.snapshot = null;
+    this.lastData = null;
     if (old) void old.dispose().catch(() => {});
   }
 
@@ -419,6 +426,7 @@ class Session {
       const data = await bounded(handle.evaluate(state => state.data));
       if (revision !== this.revision || !this.allowed(this.page.url())) fail('PAGE_CHANGED');
       this.snapshot = handle;
+      this.lastData = { data, page: urlDigest(this.page.url()) };
       return data;
     } catch {
       if (handle) void handle.dispose().catch(() => {});
@@ -449,6 +457,19 @@ class Session {
     }
     if (action === 'observe') return this.observe();
     if (!this.snapshot || !this.allowed(this.page.url())) fail('STALE_REF');
+    if (action === 'learn' || action === 'resolve') {
+      if (!this.lastData || urlDigest(this.page.url()) !== this.lastData.page) fail('STALE_REF');
+      const { data, page } = this.lastData;
+      try {
+        if (action === 'learn') {
+          const selector = semantic.learn(data, args.ref, JSON.parse(args.aliases));
+          return { locator: JSON.stringify({ page, selector }) };
+        }
+        const saved = JSON.parse(args.locator);
+        if (saved?.page !== page) return {status:'missing', reason:'PAGE_CHANGED'};
+        return semantic.resolve(data, saved.selector);
+      } catch { fail('INVALID_LOCATOR'); }
+    }
     let error;
     try {
       error = await bounded(this.snapshot.evaluate((state, command) => state.perform(command),

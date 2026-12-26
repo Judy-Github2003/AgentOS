@@ -31,11 +31,11 @@ fn valid_capacity(v: &V) -> bool {
     }
     match v["version"].as_str() {
         Some("0.4.1") => v.as_object().is_some_and(|obj| obj.len() == 4),
-        Some("0.4.2") => {
+        Some("0.4.2" | "0.4.6") => {
             let browser = &v["browser"];
             v.as_object().is_some_and(|obj| obj.len() == 5)
                 && browser.as_object().is_some_and(|obj| obj.len() == 3)
-                && browser["version"] == "0.4.2"
+                && browser["version"] == v["version"]
                 && browser["installed"].is_boolean()
                 && browser["configuredOrigins"]
                     .as_u64()

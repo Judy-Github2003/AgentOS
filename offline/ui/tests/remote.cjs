@@ -98,7 +98,7 @@ async function add(name, host) {
   await fill("[name=user]", "operator");
   await fill("[name=host]", host);
   await click("填入标准目录");
-  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/node-042");
+  assert.equal(q("[name=root]").value, "/home/operator/.local/share/agentos/node-046");
   await click("保存设备");
   await until(() => q(".rd-page .profile-head h2")?.textContent === name, "Node selection");
 }
@@ -181,7 +181,7 @@ async function test() {
   assert.equal(q(".rd-capacity meter").value, 1);
   assert.equal(q(".rd-capacity meter").max, 4);
   assert(!q(".rd-browser"));
-  assert.match(q(".rd-capacity").textContent, /需要 0\.4\.2 节点/);
+  assert.match(q(".rd-capacity").textContent, /需要 0\.4\.2 或 0\.4\.6 节点/);
   assert.match(q(spaceRow + " summary").textContent, /0\.4\.1.*未验证/);
   slots.active = 4;
   slots.available = 0;

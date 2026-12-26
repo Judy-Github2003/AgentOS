@@ -13,7 +13,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-const VERSION: &str = "0.4.2";
+const VERSION: &str = "0.4.6";
 const CAPACITY: usize = 4;
 const MAX_FRAME: u64 = 13 * 1024 * 1024;
 const UNK: &str = "UNKNOWN: Check the workspace and read back state before any further write.";
@@ -276,6 +276,8 @@ impl Space {
                 "browser.fill",
                 "browser.select",
                 "browser.invoke",
+                "browser.learn",
+                "browser.resolve",
             ],
             _ => &["discover_openapi", "describe_operation"],
         };

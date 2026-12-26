@@ -83,6 +83,13 @@ fn capabilities() -> Value {
             "解析本地 OpenAPI JSON，不请求目标系统",
         ),
         (
+            "business.preview",
+            "--stdin",
+            "json",
+            "local",
+            "传入 path 指定本机工具包 JSON 完整路径，预览工具和 MCP 配置，不执行或写入",
+        ),
+        (
             "notion.status",
             "",
             "none",
@@ -226,6 +233,16 @@ fn invoke(args: &[&str], input: &mut dyn Read) -> Result<Value> {
             }
             discovery_center::discover(&text)
         }
+        ["business.preview", "--stdin"] => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Request {
+                path: String,
+            }
+            let request: Request = serde_json::from_str(&from_stdin(input, 8192)?)
+                .map_err(|_| INVALID)?;
+            crate::business_pack::preview(&request.path)
+        }
         [method @ ("notion.status" | "notion.test" | "notion.sync")] => {
             notion030::management(&method[7..])
         }
@@ -303,7 +320,10 @@ mod tests {
     fn static_contract_and_local_parser() {
         let value = run(&[], b"").unwrap();
         let methods = value["methods"].as_array().unwrap();
-        assert_eq!(methods.len(), 29);
+        assert_eq!(methods.len(), 30);
+        let preview = methods.iter().find(|m| m["name"] == "business.preview").unwrap();
+        assert!(preview["writesLocal"] == false && preview["network"] == false);
+        assert_eq!(run(&["business.preview", "--stdin"], br#"{"path":"x","command":"y"}"#).unwrap_err(), INVALID);
         assert!(methods.iter().all(|m| m["writesCloud"] == false));
         let catalog = run(&["environment.catalog"], b"").unwrap();
         let id = catalog[0]["id"].as_str().unwrap();
@@ -329,6 +349,7 @@ mod tests {
             &["notion.preview", "a"],
             &["tools.test", "../../user.exe"],
             &["tools.run"],
+            &["business.preview", secret],
             &["pad.run"],
             &["pad.status", "extra"],
             &["pad.validate", "file"],

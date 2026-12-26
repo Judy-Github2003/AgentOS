@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { version } from "../package.json";
+import { PackBuilder } from "./pack-builder";
 import "./studio-pages.css";
 
 const risks = {
@@ -25,7 +26,7 @@ const risks = {
   delete: "可能删除",
   unknown: "影响未知",
 };
-type Operation = {
+export type Operation = {
   id: string;
   method: string;
   path: string;
@@ -40,7 +41,8 @@ type Operation = {
   auth: string[];
   params: { name: string; location: string; required: boolean; kind: string }[];
 };
-type Contract = {
+export type Contract = {
+  sourceSha256: string;
   title: string;
   version: string;
   format: string;
@@ -160,7 +162,9 @@ export function ConfirmAction({
   );
 }
 
-function ContractView({ doc }: { doc: Contract }) {
+type SavePack = (result: PackPreview) => void;
+function ContractView({ doc, saved }: { doc: Contract; saved: SavePack }) {
+  const [building, setBuilding] = useState(false);
   const [query, setQuery] = useState("");
   const [risk, setRisk] = useState("");
   const filtered = doc.operations.filter(
@@ -178,6 +182,7 @@ function ContractView({ doc }: { doc: Contract }) {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  if (building) return <PackBuilder doc={doc} saved={saved} close={() => setBuilding(false)} />;
   const json = JSON.stringify(doc, null, 2);
   function download() {
     const url = URL.createObjectURL(
@@ -200,6 +205,10 @@ function ContractView({ doc }: { doc: Contract }) {
           </p>
         </div>
         <div className="buttons">
+          <button className="primary" onClick={() => setBuilding(true)}>
+            <PackageOpen size={15} />
+            生成业务工具包
+          </button>
           <CopyAction text={json} label="复制清单" />
           <button className="action" onClick={download}>
             <Download size={15} />
@@ -307,7 +316,7 @@ function ContractView({ doc }: { doc: Contract }) {
   );
 }
 
-function ImportPanel() {
+function ImportPanel({ saved }: { saved: SavePack }) {
   const [url, setUrl] = useState("");
   const [pasted, setPasted] = useState("");
   const pastePanel = useRef<HTMLDetailsElement>(null);
@@ -448,7 +457,7 @@ function ImportPanel() {
         <Feedback error={!!error} text={busy ? "正在解析描述…" : error} />
       </section>
       {doc ? (
-        <ContractView doc={doc} />
+        <ContractView doc={doc} saved={saved} />
       ) : (
         !busy &&
         !error && (
@@ -640,8 +649,186 @@ function LabPanel() {
   );
 }
 
+export type PackPreview = {
+  file: string;
+  digest: string;
+  config: object | null;
+  pack: {
+    title: string;
+    version: string;
+    origin: string;
+    spec_sha256: string;
+    tools: Array<{
+      name: string;
+      method: string;
+      path: string;
+      description: string;
+      auth: boolean;
+      inputSchema: {
+        properties: Record<string, { type: string; description: string }>;
+        required: string[];
+      };
+    }>;
+  };
+};
+
+function PackDetails({ preview }: { preview: PackPreview }) {
+  const { pack, digest, config } = preview;
+  const writes = pack.tools.filter((tool) => tool.method !== "GET").length;
+  const json = JSON.stringify(config, null, 2);
+  return (
+    <>
+      <section className="panel sp-card">
+        <header className="panel-heading">
+          <div>
+            <h2>{pack.title || "业务工具包"}</h2>
+            <p>版本 {pack.version || "未标明"} · {pack.tools.length} 个工具 · {writes} 个可能写入</p>
+          </div>
+          <span className="pill">只读预览 · 未测试连接</span>
+        </header>
+        <p>服务地址　<code>{pack.origin}</code></p>
+        {writes > 0 && (
+          <p>写入工具默认只预览，明确传入 <code>_execute=true</code> 才会提交。结果未知时，先按业务操作号 <code>_operation</code> 核对回执，避免重复提交。</p>
+        )}
+        <details>
+          <summary>查看 SHA-256 摘要</summary>
+          <p>本机工具包　<code>{digest}</code></p>
+          <p>接口描述（包内声明）　<code>{pack.spec_sha256}</code></p>
+        </details>
+        {pack.tools.map((tool) => {
+          const { properties, required } = tool.inputSchema;
+          const fields = Object.entries(properties);
+          const write = tool.method !== "GET";
+          return (
+            <details className="sp-op" key={tool.name}>
+              <summary>
+                <code>{tool.method}</code>
+                <span>
+                  {tool.name}
+                  <small>{tool.path} · {tool.auth ? "需要认证" : "不发送认证"} · {fields.length} 个入参</small>
+                </span>
+                <span className={write ? "pill warn" : "pill"}>{write ? "可能写入" : "读取"}</span>
+              </summary>
+              <div className="sp-info">
+                <p>{tool.description || "未提供工具说明"}</p>
+                {fields.length ? (
+                  <table>
+                    <thead><tr><th>入参</th><th>类型</th><th>说明</th><th>必填</th></tr></thead>
+                    <tbody>
+                      {fields.map(([name, field]) => (
+                        <tr key={name}>
+                          <td><code>{name}</code></td>
+                          <td>{field.type}</td>
+                          <td>{field.description || "—"}</td>
+                          <td>{required.includes(name) ? "是" : "否"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : <p>无入参</p>}
+              </div>
+            </details>
+          );
+        })}
+      </section>
+      <section className="panel sp-card">
+        <header className="panel-heading">
+          <div><h2>本机 MCP 启动配置</h2></div>
+          {config && <CopyAction text={json} label="复制 MCP 配置" />}
+        </header>
+        {config ? (
+          <>
+            <p>先启动本机隔离业务实例或 SSH 隧道，核对上方服务地址。需要认证时，请让 MCP 进程通过环境变量 <code>AGENTOS_BUSINESS_TOKEN</code> 读取凭据。</p>
+            <p>手动合并到支持 JSON 的客户端配置中。启动时会核对工具包摘要，文件变更后请重新预览并复制。</p>
+            <details>
+              <summary>查看 JSON 配置</summary>
+              <pre>{json}</pre>
+            </details>
+          </>
+        ) : (
+          <Feedback error text="未找到 AgentOS-Business.exe 或文件校验失败。请重新解压完整客户端，再预览工具包。" />
+        )}
+      </section>
+    </>
+  );
+}
+
+function BusinessPackPanel({ generated }: { generated: PackPreview | null }) {
+  const [path, setPath] = useState("");
+  const [preview, setPreview] = useState<PackPreview | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (generated) {
+      setPath(generated.file);
+      setPreview(generated);
+      setError("");
+    }
+  }, [generated]);
+  function edit(next: string) {
+    setPath(next);
+    setPreview(null);
+    setError("");
+  }
+  async function read(choose: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const file = choose ? await invoke<string | null>("choose_business_pack") : path.trim();
+      if (!file) return;
+      edit(file);
+      const result = await invoke<PackPreview>("preview_business_pack", { path: file });
+      setPath(result.file);
+      setPreview(result);
+    } catch (e) {
+      setPreview(null);
+      setError(typeof e === "string" ? e : "读取失败，请检查工具包文件和本机组件。");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="sp-business" aria-busy={busy}>
+      <section className="panel sp-card">
+        <header className="panel-heading">
+          <div>
+            <h2>预览业务工具包</h2>
+            <p>选择已生成的本机 JSON 文件，最大 8 MiB。只读取文件，不执行工具或修改客户端配置。</p>
+          </div>
+          <button className="primary" disabled={busy} onClick={() => void read(true)}>
+            <FolderOpen size={16} />选择工具包
+          </button>
+        </header>
+        <form className="sp-input" onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy && path.trim()) void read(false);
+        }}>
+          <label>
+            <FileJson size={16} />
+            <input
+              aria-label="业务工具包路径"
+              placeholder="输入本机 JSON 文件的完整路径"
+              value={path}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={busy}
+              onChange={(event) => edit(event.target.value)}
+            />
+          </label>
+          <button className="action" disabled={busy || !path.trim()}>读取工具包</button>
+          {path && <button type="button" className="link-button" disabled={busy} onClick={() => edit("")}>清空路径</button>}
+        </form>
+        <Feedback error={!!error} text={busy ? "正在读取工具包…" : error} />
+        {preview && preview === generated && <Feedback text="已生成新文件，读回的工具包摘要与生成时一致。" />}
+      </section>
+      {preview && !busy && <PackDetails preview={preview} />}
+    </div>
+  );
+}
+
 export function DiscoveryPage() {
-  const [tab, setTab] = useState<"api" | "lab">("api");
+  const [generated, setGenerated] = useState<PackPreview | null>(null);
+  const [tab, setTab] = useState<"api" | "lab" | "pack">("api");
   const [opened, setOpened] = useState(false);
   return (
     <div className="studio-extra discovery">
@@ -653,6 +840,9 @@ export function DiscoveryPage() {
         <div className="segments" role="group" aria-label="发现方式">
           <button aria-pressed={tab === "api"} onClick={() => setTab("api")}>
             接口清单
+          </button>
+          <button aria-pressed={tab === "pack"} onClick={() => setTab("pack")}>
+            业务工具包
           </button>
           <button
             aria-pressed={tab === "lab"}
@@ -666,7 +856,14 @@ export function DiscoveryPage() {
         </div>
       </header>
       <div hidden={tab !== "api"}>
-        <ImportPanel />
+        <ImportPanel saved={(result) => {
+          setGenerated(result);
+          setTab("pack");
+          window.scrollTo(0, 0);
+        }} />
+      </div>
+      <div hidden={tab !== "pack"}>
+        <BusinessPackPanel generated={generated} />
       </div>
       {opened && (
         <div hidden={tab !== "lab"}>

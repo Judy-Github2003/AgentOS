@@ -216,7 +216,7 @@ impl<R: BufRead, W: Write> Session<R, W> {
                 CONTRACT,
             )?;
             self.workspaces = Some(status);
-            return Ok(if version == "0.4.2" {
+            return Ok(if version == "0.4.2" || version == "0.4.6" {
                 "已核对 6 个工作空间工具，读取容量及浏览器配置。未启动浏览器或访问网站。"
             } else {
                 "已核对 6 个工作空间工具，并读取可用容量。此次检查未新建工作空间。"

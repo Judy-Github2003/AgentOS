@@ -382,7 +382,11 @@ mod tests {
             "VERSION",
             "labs/openapi/agentos-openapi-mcp.exe",
             "labs/notion/agentos-notion-mcp.exe",
+            crate::business_pack::EXE,
         ] {
+            if name == crate::business_pack::EXE && version(v).unwrap() < [0, 4, 6] {
+                continue;
+            }
             zip.start_file(name, opts).unwrap();
             zip.write_all(v.as_bytes()).unwrap();
             manifest.push_str(&format!(
@@ -405,12 +409,20 @@ mod tests {
     }
     #[test]
     fn side_by_side_and_rollback() {
+        check_upgrade("0.2.8");
+    }
+    #[test]
+    fn upgrade_from_042_preserves_original_without_business_exe() {
+        check_upgrade("0.4.2");
+    }
+    fn check_upgrade(old_version: &str) {
         let base = std::env::temp_dir().join(local_exec::nonce().unwrap());
         fs::create_dir(&base).unwrap();
         let src = base.join("source");
         let old = base.join("a.zip");
-        zip(&old, "0.2.8", None);
-        bundle::extract(&old, &src, "0.2.8").unwrap();
+        zip(&old, old_version, None);
+        bundle::extract(&old, &src, old_version).unwrap();
+        assert!(!src.join(crate::business_pack::EXE).exists());
         fs::write(src.join("personal.json"), "private").unwrap();
         let new = base.join("b.zip");
         let r = zip(&new, VERSION, None);
@@ -418,19 +430,25 @@ mod tests {
         let staging = base.join("staging");
         let mut bad = r.clone();
         bad.digest = "0".repeat(64);
-        assert!(prepare(&src, "0.2.8", &bad, &new, &staging, &unit).is_err());
+        assert!(prepare(&src, old_version, &bad, &new, &staging, &unit).is_err());
         assert!(!unit.exists());
         assert!(prepare(&src, VERSION, &r, &new, &staging, &unit).is_err());
-        prepare(&src, "0.2.8", &r, &new, &staging, &unit).unwrap();
+        prepare(&src, old_version, &r, &new, &staging, &unit).unwrap();
         let (_, p) = active(&unit.join("current"), &base).unwrap().unwrap();
-        assert_eq!(p.old_version, "0.2.8");
+        assert_eq!(p.old_version, old_version);
+        let current = unit.join("current");
+        check_copy(&current, VERSION, &p.new_manifest).unwrap();
+        let mut incomplete = Manifest::load(&current).unwrap();
+        assert!(incomplete.0.remove(crate::business_pack::EXE).is_some());
+        assert!(incomplete.verify(&current, VERSION).is_err());
         let previous = unit.join("previous");
+        assert!(!previous.join(crate::business_pack::EXE).exists());
         assert!(!previous.join("personal.json").exists());
         assert!(src.join("personal.json").exists());
         check_copy(&previous, &p.old_version, &p.old_manifest).unwrap();
         fs::write(previous.join(EXE), b"edited").unwrap();
         assert!(check_copy(&previous, &p.old_version, &p.old_manifest).is_err());
-        bundle::verify(&src, "0.2.8").unwrap();
+        bundle::verify(&src, old_version).unwrap();
         fs::remove_dir_all(base).unwrap();
     }
     #[test]

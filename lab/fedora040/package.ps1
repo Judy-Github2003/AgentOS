@@ -3,7 +3,7 @@
 param(
     [Parameter(Position = 0)]
     [Alias('OutFile','Output')]
-    [string] $OutputPath = 'AgentOS-Fedora-0.4.2-src.tgz'
+    [string] $OutputPath = 'AgentOS-Fedora-0.4.6-src.tgz'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -23,6 +23,8 @@ $files = @(
     'lab/fedora040/browser/package.json'
     'lab/fedora040/browser/package-lock.json'
     'lab/fedora040/browser/test-browser.cjs'
+    'lab/fedora040/browser/semantic-match.cjs'
+    'lab/fedora040/browser/test-semantic-match.cjs'
     'lab/fedora040/prepare-system.sh'
     'lab/fedora040/test_profiles.py'
     'lab/fedora040/check_editor.py'

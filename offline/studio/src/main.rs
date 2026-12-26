@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod automation;
+mod business_pack;
 mod remote;
 
 #[tauri::command]
@@ -44,7 +45,7 @@ async fn notion_center(action: String, input: serde_json::Value) -> Result<serde
 
 #[tauri::command]
 async fn discover_api(input: String) -> Result<serde_json::Value, String> {
-    tauri::async_runtime::spawn_blocking(move || discovery_center::discover(&input))
+    tauri::async_runtime::spawn_blocking(move || discovery_center::import(input))
         .await
         .map_err(|_| "接口分析已中断".to_owned())?
 }
@@ -345,6 +346,9 @@ fn main() {
             pad_center,
             desktop_center,
             remote_control,
+            business_pack::choose_business_pack,
+            business_pack::preview_business_pack,
+            business_pack::generate_business_pack,
             live::live_center,
             discover_api,
             notion_center,

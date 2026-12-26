@@ -35,7 +35,7 @@ pub fn is_digest(s: &str) -> bool {
         && s.bytes()
             .all(|x| x.is_ascii_digit() || (b'a'..=b'f').contains(&x))
 }
-fn valid_path(name: &str) -> bool {
+pub(crate) fn valid_path(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 512
         && !name
@@ -118,8 +118,9 @@ impl Manifest {
         Ok(())
     }
     pub fn verify(&self, root: &Path, version: &str) -> Result<()> {
-        if crate::studio_update::version(version)? >= [0, 3, 0]
-            && !self.0.contains_key("labs/notion/agentos-notion-mcp.exe")
+        let parsed = crate::studio_update::version(version)?;
+        if (parsed >= [0, 3, 0] && !self.0.contains_key("labs/notion/agentos-notion-mcp.exe"))
+            || (parsed >= [0, 4, 6] && !self.0.contains_key(crate::business_pack::EXE))
         {
             return Err(BAD.into());
         }

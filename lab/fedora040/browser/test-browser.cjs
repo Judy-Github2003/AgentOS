@@ -125,12 +125,12 @@ function start(mode) {
   }
   async function connect() {
     const hello = await rpc('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-    assert.deepEqual(hello.serverInfo, { name: 'agentos-browser', version: '0.4.2' });
+    assert.deepEqual(hello.serverInfo, { name: 'agentos-browser', version: '0.4.6' });
     assert.equal(hello.protocolVersion, PROTOCOL);
     child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
     assert.deepEqual(await rpc('ping'), {});
     const { tools } = await rpc('tools/list');
-    assert.deepEqual(tools.map(t => t.name), ['browser.open', 'browser.observe', 'browser.fill', 'browser.select', 'browser.invoke']);
+    assert.deepEqual(tools.map(t => t.name), ['browser.learn', 'browser.resolve', 'browser.open', 'browser.observe', 'browser.fill', 'browser.select', 'browser.invoke']);
     instance = tools[0].inputSchema.properties.instance_id.const;
     assert.match(instance, /^web-[a-f0-9]{32}$/);
     for (const { inputSchema: schema } of tools) {
@@ -322,6 +322,10 @@ async function realTests() {
       assert.doesNotMatch(JSON.stringify(d), /HIDE_/);
       assert.equal(new Set(d.controls.map(c => c.ref)).size, d.controls.length);
       const subject = field(d, '主题');
+      const learned = await call('learn', {ref:subject.ref, aliases:'["主题名称"]'});
+      assert.equal((await call('resolve', {locator:learned.locator})).ref,subject.ref);
+      assert.equal((await call('resolve', {locator:'{}'})).status,'missing');
+      await call('learn', {ref:subject.ref,aliases:'bad'},'INVALID_LOCATOR');
       assert.equal(subject.required, true);
       assert.equal(subject.role, 'textbox');
       assert.equal(subject.maxLength, 12);

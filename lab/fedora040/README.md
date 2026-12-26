@@ -36,15 +36,15 @@ bash lab/fedora040/prepare-system.sh --check
 已有完整源码仓库时可直接执行安装步骤。若要给另一台机器发送最小源码包，在 Windows 完整仓库根目录使用 PowerShell 7.4 或以上版本执行以下命令。输出路径必须是新文件。
 
 ```powershell
-./lab/fedora040/package.ps1 -OutputPath ./AgentOS-Fedora-0.4.2-src.tgz
+./lab/fedora040/package.ps1 -OutputPath ./AgentOS-Fedora-0.4.6-src.tgz
 ```
 
 脚本按文件白名单打包，输出 SHA-256。归档内仅含 Linux 端所需源码、锁文件、测试、说明和文件摘要，不包含用户目录、SSH 配置、安装环境或测试记录。收到文件后先核对公布的摘要，再解压到新目录。
 
 ```sh
-sha256sum AgentOS-Fedora-0.4.2-src.tgz
+sha256sum AgentOS-Fedora-0.4.6-src.tgz
 mkdir -m 700 agentos-node-src
-tar -xzf AgentOS-Fedora-0.4.2-src.tgz -C agentos-node-src
+tar -xzf AgentOS-Fedora-0.4.6-src.tgz -C agentos-node-src
 cd agentos-node-src
 sha256sum -c SHA256SUMS
 ```
@@ -52,7 +52,7 @@ sha256sum -c SHA256SUMS
 在完整仓库根目录或解压目录中任选一种安装方式。目标目录必须尚不存在，避免覆盖已有节点。
 
 ```sh
-NODE="$HOME/.local/share/agentos/node-042"
+NODE="$HOME/.local/share/agentos/node-046"
 # 使用已具备所列依赖的 Fedora 系统
 bash lab/fedora040/install-local.sh --prefix "$NODE"
 # 或复用现有依赖目录，BASE 需要换为实际位置
@@ -72,7 +72,7 @@ bash lab/fedora040/install-local.sh --prefix "$NODE" --base "$BASE"
 
 ```sh
 BASE="$HOME/.local/share/agentos/browser-runtime-042"
-NODE="$HOME/.local/share/agentos/node-042"
+NODE="$HOME/.local/share/agentos/node-046"
 bash lab/fedora040/install-browser.sh --prefix "$BASE"
 bash lab/fedora040/install-local.sh --prefix "$NODE" --browser-runtime "$BASE"
 "$NODE/bin/agentos-spaces" --status
@@ -84,7 +84,7 @@ bash lab/fedora040/install-local.sh --prefix "$NODE" --browser-runtime "$BASE"
 
 ## 用浏览器工作空间操作网站
 
-在「远程设备」选择部署了 0.4.2 的节点，点击「检查连接」。展开「工作空间」，查看浏览器组件及已配置的来源数，并复制 MCP 启动配置给你的 AI 客户端。状态只表示组件与配置可用。网站是否在线、是否已登录、能否办理业务需要另行核验。
+在「远程设备」选择部署了 0.4.6 的节点，点击「检查连接」。展开「工作空间」，查看浏览器组件及已配置的来源数，并复制 MCP 启动配置给你的 AI 客户端。状态只表示组件与配置可用。网站是否在线、是否已登录、能否办理业务需要另行核验。
 
 1. 节点管理员在安装目录的 `browser/origins.json` 配置授权来源，使用 JSON 字符串数组。每项只写协议、主机和非默认端口。没有路径、结尾斜杠、通配符或登录信息。修改后新建空间生效。未配置时不能打开浏览器工作空间。
 2. AI 调用 `workspace.open` 时将 `profile` 设为 `browser`，用 `workspace.call` 传入实际工具。每个空间独占一个名额，并使用全新的临时 Chromium。它不会继承个人 Firefox 或 ChatGPT 登录状态。
@@ -145,3 +145,12 @@ ssh -T -o StrictHostKeyChecking=yes user@host /path/to/fedora040/desktop-mcp.sh 
 - 关闭标准输入结束会话。程序核查应用 PID、启动时刻、可执行文件和进程组，停止专属进程组后再删除临时目录。用 `logs/lan-sessions.jsonl` 中相同的实例号核对退出及清理结果。强制结束进程或突然断电可能留下临时文件，不能将没有回执当作清理成功。
 
 独立会话隔离显示、应用配置与控件归属。应用仍使用登录账户的文件和网络权限。只在可信内网和受控账户下处理已授权的数据，本模块未提供文件系统沙箱。
+
+### 页面字段改名时
+
+在浏览器工作空间中先观察，调用 browser.learn，参数包括 instance_id、当前 ref 和 aliases（一个 JSON 数组的字符串，如 ["New task title"]）。保留返回的 locator 字符串。重新打开相同地址、观察后调用 browser.resolve，参数为 instance_id 与 locator。此步骤只匹配，不执行动作。
+
+- exact 返回同名控件的新引用。recovered 返回经提供的别名匹配的唯一新引用。
+- ambiguous 或 missing 没有可执行的引用。检查目标、权限和业务上下文，不能根据第一个同名按钮猜测。
+- 网址摘要、页面标题、允许来源、同页其他字段、类型或约束不匹配时停止。控件信息无法证明表单提交给相同的业务对象，业务层仍需核对对象 ID。
+- 匹配仅针对一次新观察。原有五个操作继续可用。已有 0.4.2 节点需单独部署新目录才能使用新工具。
