@@ -4,82 +4,41 @@
 </h1>
 
 <p align="center">
-  <strong>让 AI 操作 Windows 软件和独立的 Fedora 桌面，做完再核对结果。</strong>
+  <strong>让 AI 先看懂软件能做什么，再执行操作、核对结果。</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.3.7-preview.1/AgentOS-MCP-Console-0.3.7.zip"><strong>下载 Windows x64 版 ↓</strong></a>
-  &nbsp; · &nbsp; <a href="docs/AgentOS-0.3.7-Overview.pdf">一页介绍</a>
-  &nbsp; · &nbsp; <a href="docs/studio-031.md">使用手册</a>
+  <a href="docs/studio-031.md">Windows 0.5.4 使用手册</a>
+  &nbsp; · &nbsp; <a href="lab/fedora055/README.md">Fedora 无障碍启动</a>
   &nbsp; · &nbsp; <a href="docs/build.md">从源码构建</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Judy-Github2003/AgentOS/releases">全部下载</a>
 </p>
 
-<p align="center">0.3.7 公开预览　·　85.4 MiB　·　<a href="https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.3.7-preview.1/AgentOS-MCP-Console-0.3.7.zip.sha256">SHA-256</a></p>
+AgentOS 把 Windows 控件、网页操作和业务接口接到 Codex 等支持 MCP 的 AI 客户端。AI 可以先查看可用操作、必填字段和读写影响，再调用工具。提交后若没有收到回执，AgentOS 会保留 `UNKNOWN`，方便你独立核对，避免重复写入。
 
-> “切到库存系统的「入库记录」标签，确认切对了再告诉我。遇到重名就停。”
+**当前源码为 Windows 0.5.4**，另附 Fedora 控件实验。Windows 的新预览包正在[云端构建](https://github.com/Judy-Github2003/AgentOS/actions/runs/52053268821)。现有 [0.3.7 预览包](https://github.com/Judy-Github2003/AgentOS/releases/tag/agentos-v0.3.7-preview.1) 仅适合体验早期桌面功能。
 
-AgentOS 通过 MCP 把本机软件接给 Codex 等 AI 客户端。它能读出标签名、按钮和输入框，按名称找到目标，再检查哪个标签真的被选中了。只要应用提供这些控件信息，整个过程就不需要截图、OCR 或坐标点击。
-
-![AgentOS 桌面助手，在库存窗口中选中「入库记录」并显示可用操作](docs/media/desktop-assistant.png)
-
-*桌面助手 · 用 0.3.7 客户端和合成库存数据演示控件识别。*
-
-## 0.5.4 开发版 · 从探索到独立核验
-
-在「系统发现 → 发现与核验」打开页面关系图，查看哪些操作确实触发过。打开联合核验记录，查看每笔操作的实际回执、独立读回及差异。AI 客户端可以用 `evidence.review` 查看相同的结果。
-
-- **网页**　从本机测试入口和创建目录的意图出发，识别登录框、创建按钮和输入框，生成提交与核验两个 MCP 工具。实测 [File Browser 单字段创建](lab/discovery054/README.md)。
-- **接口**　从成功请求中挑选动作与字段后，由 Rust 编译出 API 工具包。在 Homebox 成功登记并查回，实际调用不需要浏览器。
-- **桌面**　[Windows 交接单](lab/native054/README.md)在窗口关闭后收到未知结果，使用独立文件核对。原始状态保留，不重放操作。
-- **系统事件**　[独立 Fedora 日历服务](lab/fedora054/README.md)与 [WSL 文件实验](lab/fedora054/wsl/README.md)分开验证。系统活动只提供线索。
-
-[上手与验收](docs/verification-054.md) · [构建指南](docs/build.md) · [客户端手册](docs/studio-031.md)
-
-## 0.5.0 开发版 · 从陌生网页生成 MCP 工具
-
-没有接口说明时，AI 可以在隔离账号里读页面、查出必填项、试办一次业务，再将成功步骤编译成能重复调用的工具。Studio 的「系统发现 → 业务工具包」支持预览和复制 MCP 配置。观察与编译由随包的 AgentOS-Business.exe 完成。
-
-这次使用本地 Homebox 验证，得到查找、查数量、登记和盘点四个工具。换一件从未演练的物品，MCP 登记 3 盏，盘点改为 5 盏，独立数据库确认只有一条同名记录。全程没有截图、OCR 或坐标点击。页面整表单保存会把六个空字段从 NULL 改为空串，使用前请看核验范围。
-
-当前只接本机隔离站点，AI 要参与挑选步骤。生成后仍依赖目标页面。下面的 0.4.6 文档接口路径可以继续使用。
-
-[生成自己的工具包](lab/observed050/README.md) · [验收证据与限制](docs/verification-050.md) · [构建指南](docs/build.md)
-
-## 0.4.6 开发版 · 把选定的业务接口变成 MCP 工具
-
-在「系统发现」导入 OpenAPI 文档，勾选操作和字段，保存业务工具包，再将固定到文件摘要的配置复制给 AI 客户端。支持本机隔离实例和已连接的本地隧道。写入先预览，丢失应答时不自动重试。
-
-已在 Vikunja 完成两轮任务创建与分派，在 Gotify 发布并核对唯一一条合成消息。Fedora 浏览器可按已认可的别名重新识别字段，遇到同名歧义会停止。测试使用的业务映射仍需选择，尚未做到只给一个网址就能独立接管陌生系统。
-
-[开始使用](docs/studio-031.md) · [0.4.3 至 0.4.6 实测与限制](docs/verification-046.md) · [编译与复验](docs/build.md)
-
-## 0.4.2 · 浏览器工作空间
-
-Windows 客户端通过已有工作空间入口，在 Fedora 启动临时 Chromium。AI 可以观察控件、填写表单、选择选项、触发动作，再读回结果。每次连接独立分配会话，默认不复用个人浏览器登录。
-
-[浏览器操作指南](docs/studio-031.md#用浏览器工作空间操作网站) · [实测与边界](docs/verification-042.md)
-
-### 多 Agent 工作空间
-
-在「远程设备」里选一个 Fedora 节点，展开「工作空间」，将启动配置交给不同的 AI 客户端。每个客户端只能管理自己连接创建的空间。同一节点安装目录最多同时保留 4 个受管空间。可以分别操作两份临时文档、计算数值、解析接口描述。断开前先把结果读回，临时文档不会保存。
-
-[工作空间使用说明](docs/studio-031.md#多个-agent-怎样同时工作) · [实际测试与边界](docs/verification-041.md)
-
-Windows 控制台可以添加多台 Linux 设备，通过 SSH 启动远端 MCP。已实测从接口文档发现操作清单，把清单写入 Fedora 私有桌面的 GNOME 文本编辑器并读回，另一个会话同时操作计算器。两个桌面各自退出，不占用正在使用的桌面。
-
-[远程设备使用方法](docs/studio-031.md#连接-fedora-设备) · [Fedora 节点部署](lab/fedora040/README.md) · [跨机验收及边界](docs/verification-040.md)
-
-本分支包含 0.5.4 源码。上面的公开下载链接仍指向 0.3.7，远程功能需要用本分支构建。
+| 我想做什么 | 从哪里开始 |
+| --- | --- |
+| 先试一次，不接真实系统 | 用「系统发现 → 接口清单」打开 [库存接口文档](docs/inventory.openapi.json)，查看查询与新增需要哪些参数。 |
+| 让 AI 操作 Windows 软件 | 进入[桌面助手](docs/studio-031.md#桌面助手)，连接指定窗口，先读取标签或输入框。 |
+| 把测试网站的操作变成 MCP 工具 | 有 OpenAPI 时[选择操作和字段](docs/studio-031.md#把业务接口交给-ai)。缺少文档时可从[授权的浏览器操作](lab/observed050/README.md)中生成工具。 |
+| 给 AI 一个独立的 Linux 工作区 | 在「远程设备」接入 [Fedora 节点](lab/fedora040/README.md)，分配临时桌面或浏览器。 |
+| 在 Fedora 尝试无截图的控件读取 | 安装可选的 [Codex · AgentOS 无障碍](lab/fedora055/README.md) 启动入口。已测登录页和独立 GTK 窗口，登录后聊天收发尚未验证。 |
 
 ## 第一次试用
 
-[下载完整压缩包](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.3.7-preview.1/AgentOS-MCP-Console-0.3.7.zip)，核对[校验值](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.3.7-preview.1/AgentOS-MCP-Console-0.3.7.zip.sha256)后解压到新目录。预览版尚未做 Windows 数字签名，请保留 EXE 旁的 DLL 和子目录。
+完整解压 Windows x64 程序包，双击 `AgentOS-Studio.exe`。预览包未做 Windows 数字签名，请保留 EXE 旁的 DLL 和子目录。下文涉及远程工作空间和业务工具包的步骤需要 0.5.4。
 
 ### 先看看 AI 能读到什么
 
 1. 在 Chrome 打开两个普通网页，保持窗口可见。
 2. 双击 `AgentOS-Studio.exe`，进入 **桌面助手**，选择 Chrome 窗口并连接。
 3. 在控件列表选一个标签，点 **指给我看**。蓝框会标出它的位置。这个步骤不需要模型、账号或 API 密钥。
+
+![AgentOS 桌面助手，在库存窗口中选中「入库记录」并显示可用操作](docs/media/desktop-assistant.png)
+
+*截图来自 0.3.7 的合成库存窗口，展示了按名称识别控件的方式。*
 
 ### 让 Codex 动手
 
@@ -125,6 +84,51 @@ https://raw.githubusercontent.com/Judy-Github2003/AgentOS/main/docs/inventory.op
 | 重新打开应用，复用已验证的流程 | 重新定位控件，用新参数执行，账本与预期一致 |
 
 测试使用隔离环境和合成数据，覆盖工具执行与结果核对。模型自主规划、企业生产系统和自绘软件需要单独验证。[查看测试方法与原始回执摘录](docs/verification-037.md)
+
+## 0.5.4 · 发现、执行与独立核验
+
+在「系统发现 → 发现与核验」打开页面关系图，查看哪些操作确实触发过。打开联合核验记录，查看每笔操作的实际回执、独立读回及差异。AI 客户端可以用 `evidence.review` 查看相同的结果。
+
+- **网页**　从本机测试入口和创建目录的意图出发，识别登录框、创建按钮和输入框，生成提交与核验两个 MCP 工具。实测 [File Browser 单字段创建](lab/discovery054/README.md)。
+- **接口**　从成功请求中挑选动作与字段后，由 Rust 编译出 API 工具包。在 Homebox 成功登记并查回，实际调用不需要浏览器。
+- **桌面**　[Windows 交接单](lab/native054/README.md)在窗口关闭后收到未知结果，使用独立文件核对。原始状态保留，不重放操作。
+- **系统事件**　[独立 Fedora 日历服务](lab/fedora054/README.md)与 [WSL 文件实验](lab/fedora054/wsl/README.md)分开验证。系统活动只提供线索。
+
+[上手与验收](docs/verification-054.md) · [构建指南](docs/build.md) · [客户端手册](docs/studio-031.md)
+
+## 0.5.0 · 从陌生网页生成 MCP 工具
+
+没有接口说明时，AI 可以在隔离账号里读页面、查出必填项、试办一次业务，再将成功步骤编译成能重复调用的工具。Studio 的「系统发现 → 业务工具包」支持预览和复制 MCP 配置。观察与编译由随包的 AgentOS-Business.exe 完成。
+
+这次使用本地 Homebox 验证，得到查找、查数量、登记和盘点四个工具。换一件从未演练的物品，MCP 登记 3 盏，盘点改为 5 盏，独立数据库确认只有一条同名记录。全程没有截图、OCR 或坐标点击。页面整表单保存会把六个空字段从 NULL 改为空串，使用前请看核验范围。
+
+当前只接本机隔离站点，AI 要参与挑选步骤。生成后仍依赖目标页面。下面的 0.4.6 文档接口路径可以继续使用。
+
+[生成自己的工具包](lab/observed050/README.md) · [验收证据与限制](docs/verification-050.md) · [构建指南](docs/build.md)
+
+## 0.4.6 · 把选定的业务接口变成 MCP 工具
+
+在「系统发现」导入 OpenAPI 文档，勾选操作和字段，保存业务工具包，再将固定到文件摘要的配置复制给 AI 客户端。支持本机隔离实例和已连接的本地隧道。写入先预览，丢失应答时不自动重试。
+
+已在 Vikunja 完成两轮任务创建与分派，在 Gotify 发布并核对唯一一条合成消息。Fedora 浏览器可按已认可的别名重新识别字段，遇到同名歧义会停止。测试使用的业务映射仍需选择，尚未做到只给一个网址就能独立接管陌生系统。
+
+[开始使用](docs/studio-031.md) · [0.4.3 至 0.4.6 实测与限制](docs/verification-046.md) · [编译与复验](docs/build.md)
+
+## 0.4.2 · 浏览器工作空间
+
+Windows 客户端通过已有工作空间入口，在 Fedora 启动临时 Chromium。AI 可以观察控件、填写表单、选择选项、触发动作，再读回结果。每次连接独立分配会话，默认不复用个人浏览器登录。
+
+[浏览器操作指南](docs/studio-031.md#用浏览器工作空间操作网站) · [实测与边界](docs/verification-042.md)
+
+### 多 Agent 工作空间
+
+在「远程设备」里选一个 Fedora 节点，展开「工作空间」，将启动配置交给不同的 AI 客户端。每个客户端只能管理自己连接创建的空间。同一节点安装目录最多同时保留 4 个受管空间。可以分别操作两份临时文档、计算数值、解析接口描述。断开前先把结果读回，临时文档不会保存。
+
+[工作空间使用说明](docs/studio-031.md#多个-agent-怎样同时工作) · [实际测试与边界](docs/verification-041.md)
+
+Windows 控制台可以添加多台 Linux 设备，通过 SSH 启动远端 MCP。已实测从接口文档发现操作清单，把清单写入 Fedora 私有桌面的 GNOME 文本编辑器并读回，另一个会话同时操作计算器。两个桌面各自退出，不占用正在使用的桌面。
+
+[远程设备使用方法](docs/studio-031.md#连接-fedora-设备) · [Fedora 节点部署](lab/fedora040/README.md) · [跨机验收及边界](docs/verification-040.md)
 
 ## 继续了解
 
