@@ -1,6 +1,6 @@
 # AgentOS 开发指南
 
-这个分支是 0.5.4 开发版。请在当前源码根目录执行构建与自检，不要重新克隆旧版本。若要对照下载包，请查看[对应版本标签](https://github.com/Judy-Github2003/AgentOS/tree/agentos-v0.3.7-preview.1)。当前提供 0.3.7 预览包，客户端的正式更新通道仍指向 0.2.9。
+Windows 客户端当前提供 [0.5.4 公开预览包](https://github.com/Judy-Github2003/AgentOS/releases/tag/agentos-v0.5.4-preview.1)。可核对[构建源码](https://github.com/Judy-Github2003/AgentOS/tree/agentos-v0.5.4-preview.1)与[云端测试](https://github.com/Judy-Github2003/AgentOS/actions/runs/52053268821)。正式更新通道仍为 0.2.9。以下命令从仓库根目录执行。Fedora 桌面上的[无障碍入口](../lab/fedora055/README.md)可以单独安装，无需构建 Windows 客户端。
 
 | 目录 | 包含内容 |
 | --- | --- |

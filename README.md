@@ -16,7 +16,9 @@
 
 AgentOS 把 Windows 控件、网页操作和业务接口接到 Codex 等支持 MCP 的 AI 客户端。AI 可以先查看可用操作、必填字段和读写影响，再调用工具。提交后若没有收到回执，AgentOS 会保留 `UNKNOWN`，方便你独立核对，避免重复写入。
 
-**当前源码为 Windows 0.5.4**，另附 Fedora 控件实验。Windows 的新预览包正在[云端构建](https://github.com/Judy-Github2003/AgentOS/actions/runs/52053268821)。现有 [0.3.7 预览包](https://github.com/Judy-Github2003/AgentOS/releases/tag/agentos-v0.3.7-preview.1) 仅适合体验早期桌面功能。
+**Windows x64 预览版 0.5.4**　[下载完整程序（87.8 MiB）](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-MCP-Console-0.5.4.zip) · [SHA-256](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-MCP-Console-0.5.4.zip.sha256) · [发布说明](https://github.com/Judy-Github2003/AgentOS/releases/tag/agentos-v0.5.4-preview.1)
+
+**Fedora 可选入口**　[只下载 Codex 启动脚本](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-Fedora-Codex-Launcher.tar.gz) · [SHA-256](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-Fedora-Codex-Launcher.tar.gz.sha256) · [安装步骤](lab/fedora055/README.md)。这两个脚本不包含 ChatGPT 客户端或 Fedora 工作空间服务。
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
@@ -28,7 +30,12 @@ AgentOS 把 Windows 控件、网页操作和业务接口接到 Codex 等支持 M
 
 ## 第一次试用
 
-完整解压 Windows x64 程序包，双击 `AgentOS-Studio.exe`。预览包未做 Windows 数字签名，请保留 EXE 旁的 DLL 和子目录。下文涉及远程工作空间和业务工具包的步骤需要 0.5.4。
+下载上方的 Windows ZIP 和同名校验文件。在下载目录打开 PowerShell，执行以下命令。如果返回 `True`，将完整 ZIP 解压到新目录，双击 `AgentOS-Studio.exe`。预览包未做 Windows 数字签名，请保留 EXE 旁的 DLL 和子目录。
+
+```powershell
+$zip = 'AgentOS-MCP-Console-0.5.4.zip'
+(Get-FileHash $zip -Algorithm SHA256).Hash -eq ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
+```
 
 ### 先看看 AI 能读到什么
 

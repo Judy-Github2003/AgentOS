@@ -6,6 +6,17 @@
 
 在已经安装 ChatGPT / Codex 桌面客户端的 Fedora GNOME 上，使用当前桌面用户执行。需要 Bash、`desktop-file-validate` 和 `pgrep`。脚本会优先沿用 `~/.local/bin/chatgpt`，找不到时使用 `/usr/bin/chatgpt`。
 
+**只安装入口**　下载[两个启动脚本](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-Fedora-Codex-Launcher.tar.gz)和[校验文件](https://github.com/Judy-Github2003/AgentOS/releases/download/agentos-v0.5.4-preview.1/AgentOS-Fedora-Codex-Launcher.tar.gz.sha256)，在下载目录运行以下命令。
+
+```bash
+sha256sum -c AgentOS-Fedora-Codex-Launcher.tar.gz.sha256 &&
+mkdir -p agentos-launcher &&
+tar -xzf AgentOS-Fedora-Codex-Launcher.tar.gz -C agentos-launcher &&
+bash agentos-launcher/install-codex-entry.sh
+```
+
+**已有源码**　也可直接运行下方命令。两种安装方法任选一种。
+
 ```bash
 # 在 AgentOS 仓库根目录运行
 bash lab/fedora055/install-codex-entry.sh
